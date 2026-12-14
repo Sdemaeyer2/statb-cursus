@@ -8,13 +8,14 @@ Dit is een werkversie van een nieuwe cursus voor het vak "Statistiek B" aan de U
 
 ## Waarover gaat deze cursus?
 
-Deze cursus geeft een inleiding in de meest gebruikte bivariate en multivariate technieken uit de statistiek voor de menswetenschappen: kruistabellen, de t-test, ANOVA, correlatie en (meervoudige) regressieanalyse. Het belangrijkste doel: je *inzicht* verhogen. We lichten concepten zoveel mogelijk niet-wiskundig toe, met realistische voorbeelden uit de menswetenschappen.
+Deze cursus geeft een inleiding in de meest gebruikte bivariate en multivariate technieken uit de statistiek voor de menswetenschappen: de t-test, ANOVA, kruistabellen, correlatie en (meervoudige) regressieanalyse. Het belangrijkste doel: je *inzicht* verhogen. We lichten concepten zoveel mogelijk niet-wiskundig toe, met realistische voorbeelden uit de menswetenschappen.
 
 ## Wat is er nieuw?
 
 Tot vorig jaar werkten we met een Open Leerpakket (OLP) dat nu vervangen wordt door deze cursus. Hieronder de belangrijkste verschillen ten opzichte van het OLP. 
 
 - **Eén leidend voorbeeld.** Doorheen het boek volgen we één (gesimuleerde) studie: het effect van ondertitels op het leren van Engels (zie @sec-ondertitelstudie). Elke techniek beantwoordt een andere vraag over dezelfde studie. In de oefeningen werk je daarnaast met andere contexten.
+- **Een andere volgorde.** We starten met de t-test, waar we de basisideeën van het toetsen introduceren: nulhypothese, p-waarde, betrouwbaarheidsinterval en effectgrootte. Daarna volgen ANOVA en pas dan kruistabellen, die dezelfde logica toepassen op twee kwalitatieve variabelen.
 - **Moderne R-code.** We werken met de `tidyverse` en met gangbare packages die je op elke pc kan installeren. Het eigen functiebestand *OLP Functies.R* is niet meer nodig.
 - **Leesbare code.** Elke functie en elk argument staat op een eigen regel. Bij nieuwe code vind je een kader *Lees de code* dat regel per regel uitlegt wat er gebeurt.
 - **Oefening en respons samen.** De respons staat direct onder de oefening, niet meer achteraan het hoofdstuk. Online is de respons ingeklapt: probeer eerst zelf, klap dan open.

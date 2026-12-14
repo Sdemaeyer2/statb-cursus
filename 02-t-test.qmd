@@ -63,12 +63,12 @@ In de ondertitelstudie kunnen we op twee manieren gemiddelden vergelijken.
 - **Tussen groepen.** *Hebben studenten die met Engelse ondertitels keken op het einde een hogere fluency dan studenten zonder ondertitels?* We vergelijken twee **verschillende** groepen studenten: een *independent samples design*.
 - **Binnen dezelfde groep.** *Is de fluency van studenten met Engelse ondertitels op het einde hoger dan bij het begin?* We vergelijken twee metingen bij **dezelfde** studenten: een *repeated measures design*.
 
-In beide gevallen is de afhankelijke variabele kwantitatief (fluency) en vergelijken we twee condities of momenten. Dan gebruiken we een **t-test** (zie @tbl-bivariaat). Zijn er meer dan twee groepen, dan gebruik je ANOVA (hoofdstuk 4).
+In beide gevallen is de afhankelijke variabele kwantitatief (fluency) en vergelijken we twee condities of momenten. Dan gebruiken we een **t-test** (zie @tbl-bivariaat). Zijn er meer dan twee groepen, dan gebruik je ANOVA (@sec-anova).
 
 Het onderscheid tussen beide designs is niet vrijblijvend: de t-test wordt voor beide anders berekend. We starten met het independent samples design (@sec-independent) en bespreken daarna het repeated measures design (@sec-paired).
 
 ::: {.callout-note icon=false}
-## Oefening 3.1
+## Oefening 2.1
 
 Gaat het om een independent samples design of een repeated measures design?
 
@@ -82,7 +82,7 @@ d) In het vervolgonderzoek van de ondertitelstudie wordt de motivatie van vrouwe
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 3.1
+## Respons 2.1
 
 a) Independent samples: twee verschillende groepen kleuters.
 
@@ -258,7 +258,7 @@ Op de cursuswebsite bouwt de pagina [Betrouwbaarheidsintervallen](https://statb-
 :::
 
 ::: {.callout-note icon=false}
-## Oefening 3.2
+## Oefening 2.2
 
 Gebruik het vervolgonderzoek (`Ondertitels`, 240 studenten). Bereken en teken de 95%-betrouwbaarheidsintervallen naar voorkennis (`voorkennis`) voor `fluency_begin`, `motivatie` en `media_uren`. Wat besluit je?
 
@@ -266,7 +266,7 @@ Gebruik het vervolgonderzoek (`Ondertitels`, 240 studenten). Bereken en teken de
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 3.2
+## Respons 2.2
 
 ```{r}
 #| fig-width: 7
@@ -447,7 +447,7 @@ Studenten die met Engelse ondertitels keken, hadden na 26 weken een hogere fluen
 :::
 
 ::: {.callout-note icon=false}
-## Oefening 3.3
+## Oefening 2.3
 
 Gebruik het vervolgonderzoek (`Ondertitels`) en voer een t-test uit met `var.equal = TRUE`:
 
@@ -457,7 +457,7 @@ b) Verschilt de motivatie tussen vrouwen en mannen?
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 3.3
+## Respons 2.3
 
 ```{r}
 t.test(
@@ -508,7 +508,7 @@ Is de p-waarde kleiner dan 0.05, dan verschillen de varianties en gebruik je `va
 : Keuze van de t-test op basis van de Levene-test {#tbl-levene}
 
 ::: {.callout-note icon=false}
-## Oefening 3.4
+## Oefening 2.4
 
 In het vervolgonderzoek willen we weten hoeveel studenten **vooruitgaan** tussen begin en einde, en of die vooruitgang verschilt tussen condities.
 
@@ -520,7 +520,7 @@ c) Doe hetzelfde voor de Spaanse conditie tegenover de conditie zonder ondertite
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 3.4
+## Respons 2.4
 
 a) Met `mutate()` maak je de nieuwe variabele. We bewaren het resultaat opnieuw als `Ondertitels`.
 
@@ -657,7 +657,7 @@ einde |>
 Omdat *d* in standaardafwijkingen uitgedrukt is, kan je effecten vergelijken, ook als variabelen op een andere schaal gemeten zijn of als de steekproeven verschillen in grootte. Het minteken geeft enkel de richting aan; voor de grootte kijk je naar de absolute waarde.
 
 ::: {.callout-note icon=false}
-## Oefening 3.5
+## Oefening 2.5
 
 Bereken Cohen's *d* in het vervolgonderzoek voor:
 
@@ -671,7 +671,7 @@ Interpreteer en vergelijk.
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 3.5
+## Respons 2.5
 
 De code is telkens dezelfde; enkel de dataset, de afhankelijke variabele en de groepsvariabele veranderen.
 
@@ -721,14 +721,14 @@ a) *d* = −1.70: een groot effect (de eerste groep, lage voorkennis, start lage
 
 b) *d* = 0.03: een verwaarloosbaar effect.
 
-c) *d* = 1.29: een groot effect van Engelse ondertitels op de vooruitgang. Omdat de varianties hier verschillen (oefening 3.4), is de gepoolde standaardafwijking een benadering; de grootte-orde blijft duidelijk.
+c) *d* = 1.29: een groot effect van Engelse ondertitels op de vooruitgang. Omdat de varianties hier verschillen (oefening 2.4), is de gepoolde standaardafwijking een benadering; de grootte-orde blijft duidelijk.
 
 Bij b) is `drop_na(motivatie)` nodig: zonder die regel geven `mean()` en `sd()` `NA` voor een groep met ontbrekende waarden.
 :::
 
 ### Significantie en effectgrootte samen
 
-Een t-test kan significant zijn terwijl het effect verwaarloosbaar klein is: dat gebeurt bij zeer grote steekproeven. Het omgekeerde kan ook: bij een kleine steekproef kan een klein of middelgroot effect toch niet significant zijn (zie oefening 3.6). Kijk daarom altijd naar **beide**: de t-test (is er een verschil in de populatie?) en de effectgrootte (hoe groot is het?).
+Een t-test kan significant zijn terwijl het effect verwaarloosbaar klein is: dat gebeurt bij zeer grote steekproeven. Het omgekeerde kan ook: bij een kleine steekproef kan een klein of middelgroot effect toch niet significant zijn (zie oefening 2.6). Kijk daarom altijd naar **beide**: de t-test (is er een verschil in de populatie?) en de effectgrootte (hoe groot is het?).
 
 ## Repeated measures design: de paired samples t-test {#sec-paired}
 
@@ -835,13 +835,13 @@ Bij gepaarde metingen tonen de intervallen in deze grafiek de onzekerheid over e
 :::
 
 ::: {.callout-note icon=false}
-## Oefening 3.6
+## Oefening 2.6
 
 Gaan ook de studenten **zonder** ondertitels vooruit tussen begin en einde? Voer de paired samples t-test uit en bereken Cohen's *d*. Wat besluit je?
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 3.6
+## Respons 2.6
 
 ```{r}
 geen <- Ondertitels_kern_breed |>
@@ -885,13 +885,13 @@ Dat lijkt tegenstrijdig, maar het is een typisch gevolg van een kleine steekproe
 ## In een andere context
 
 ::: {.callout-note icon=false}
-## Oefening 3.7: PISA
+## Oefening 2.7: PISA
 
 `Pisa.RData` bevat echte gegevens van Vlaamse 15-jarigen uit PISA 2009. Verschillen jongens en meisjes (`Sex`) in wiskunde (`Wiskunde`) en in wetenschappen (`Wetenschappen`)? Volg het stappenplan: Levene-test, t-test en Cohen's *d*. Wat valt je op als je de twee vergelijkt?
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 3.7
+## Respons 2.7
 
 ```{r}
 leveneTest(
@@ -938,15 +938,15 @@ Pisa |>
 
 In beide gevallen zijn de varianties gelijk (Levene: *p* = 0.73 en *p* = 0.11). Jongens scoren significant hoger in wiskunde, *t*(4413) = −7.66, *p* < 0.001, met een klein effect (*d* = −0.23). Ook in wetenschappen scoren jongens significant hoger, *t*(4413) = −2.73, *p* = 0.006, maar het effect is verwaarloosbaar (*d* = −0.08).
 
-Dat is het spiegelbeeld van oefening 3.6: met meer dan 4000 leerlingen wordt zelfs een verwaarloosbaar klein verschil significant.
+Dat is het spiegelbeeld van oefening 2.6: met meer dan 4000 leerlingen wordt zelfs een verwaarloosbaar klein verschil significant.
 :::
 
 ## Code lezen
 
 ::: {.callout-note icon=false}
-## Oefening 3.8: voorspel
+## Oefening 2.8: voorspel
 
-Voorspel, zonder de code uit te voeren: hoeveel rijen en kolommen heeft het resultaat, en wat staat erin?
+Voorspel, zonder de code uit te voeren: hoeveel rijen en kolommen heeft het resultaat, en wat staat erin? *Tip:* `count()` telt het aantal rijen per categorie.
 
 ```r
 Ondertitels |>
@@ -956,7 +956,7 @@ Ondertitels |>
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 3.8
+## Respons 2.8
 
 Neem `Ondertitels`, *en dan* houd enkel de studenten over die niveau B2 haalden, *en dan* tel per conditie. Het resultaat heeft drie rijen (Engels, Spaans, Geen) en twee kolommen: `conditie` en `n`, het aantal studenten dat B2 haalde.
 
@@ -966,11 +966,11 @@ Ondertitels |>
   count(conditie)
 ```
 
-Of die verschillen significant zijn, onderzoek je met een kruistabel (hoofdstuk 2).
+Of die verschillen significant zijn, onderzoek je met een kruistabel (@sec-kruistabellen).
 :::
 
 ::: {.callout-note icon=false}
-## Oefening 3.9: zoek de fout
+## Oefening 2.9: zoek de fout
 
 Deze code moet Cohen's *d* geven voor het verschil in fluency op het einde tussen lage en hoge voorkennis. Ze geeft een resultaat zonder foutmelding, maar het resultaat klopt niet. Waar zit de fout?
 
@@ -991,7 +991,7 @@ Ondertitels |>
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 3.9
+## Respons 2.9
 
 `sd = sd(fluency_begin)` moet `sd = sd(fluency_einde)` zijn. De code werkt, want `fluency_begin` bestaat in de dataset, maar de noemer gebruikt nu de spreiding van een andere variabele. Zulke fouten ontstaan vaak bij kopiëren en aanpassen, en ook in code van een AI-assistent. R geeft geen foutmelding: enkel lezen helpt.
 :::
@@ -999,9 +999,9 @@ Ondertitels |>
 ## Werken met AI
 
 ::: {.callout-note icon=false}
-## Oefening 3.10: laat AI de output uitleggen, en controleer de uitleg
+## Oefening 2.10: laat AI de output uitleggen, en controleer de uitleg
 
-1. Voer de t-test uit voor de winst in de Engelse conditie tegenover geen ondertitels (oefening 3.4b).
+1. Voer de t-test uit voor de winst in de Engelse conditie tegenover geen ondertitels (oefening 2.4b).
 2. Kopieer de output naar een AI-assistent naar keuze, met deze prompt:
 
 ```text
@@ -1020,11 +1020,11 @@ Formuleer daarna een besluit van maximaal drie zinnen.
     - Wordt het betrouwbaarheidsinterval correct gelezen: als een interval voor het *verschil* in gemiddelden?
     - Legt de AI uit waarom de vrijheidsgraden geen geheel getal zijn?
     - Zegt het besluit iets over de *grootte* van het verschil? Kan dat op basis van deze output alleen?
-4. Verbeter het besluit waar nodig, en vul het aan met de effectgrootte uit oefening 3.5.
+4. Verbeter het besluit waar nodig, en vul het aan met de effectgrootte uit oefening 2.5.
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 3.10
+## Respons 2.10
 
 Een correct besluit luidt bijvoorbeeld: *Studenten die met Engelse ondertitels keken, gingen gemiddeld 13.1 punten vooruit in fluency, tegenover 3.5 punten zonder ondertitels. Het verschil is statistisch significant, t(118.2) = 8.14, p < 0.001, 95%-BI [7.2, 11.9], en groot (d = 1.29).*
 
@@ -1157,7 +1157,7 @@ Met `var.equal = TRUE` voegt de t-test de varianties van beide groepen samen tot
 
 Bernard Welch (1947) bedacht daarvoor een formule die de vrijheidsgraden aanpast aan hoe sterk de varianties en groepsgroottes verschillen. Je hoeft die formule niet te kennen. Onthoud wel twee dingen:
 
-- het resultaat is meestal geen geheel getal, zoals de 118.2 vrijheidsgraden in oefening 3.4b;
+- het resultaat is meestal geen geheel getal, zoals de 118.2 vrijheidsgraden in oefening 2.4b;
 - het aantal vrijheidsgraden ligt altijd tussen de kleinste groep min 1 (hier 79) en $n_1 + n_2 - 2$ (hier 158). Hoe sterker de groepen verschillen in variantie (en grootte), hoe minder vrijheidsgraden, en hoe strenger de toets.
 
 Veel statistici raden aan om altijd de Welch-versie te gebruiken, ook als de varianties gelijk lijken: bij gelijke varianties geeft ze bijna hetzelfde resultaat, bij ongelijke varianties beschermt ze tegen een te optimistische p-waarde. In dit boek volgen we de klassieke werkwijze met de Levene-test, zodat je beide versies leert herkennen.

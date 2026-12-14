@@ -15,9 +15,9 @@ book:
     - index.qmd
     - 00-aan-de-slag.qmd
     - 01-analysetechniek.qmd
-    - 02-kruistabellen.qmd
-    - 03-t-test.qmd
-    - 04-anova.qmd
+    - 02-t-test.qmd
+    - 03-anova.qmd
+    - 04-kruistabellen.qmd
     - 05-correlatie.qmd
     - 06-bivariate-regressie.qmd
     - 07-assumpties.qmd

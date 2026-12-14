@@ -378,7 +378,7 @@ Sommige onderzoeksvragen passen in geen van de drie tabellen.
 
 - **Tussenliggende variabelen** onderzoek je met padanalyse (zie @sec-verbanden).
 - **Meerdere afhankelijke variabelen tegelijk**, bv. heeft het soort ondertitels een effect op fluency én op woordenschat? Daarvoor bestaan uitbreidingen van de technieken in dit boek.
-- **Afhankelijke metingen**, bv. drie metingen bij dezelfde studenten, of leerlingen binnen klassen. De gepaarde t-test (hoofdstuk 3) is een eerste stap; voor complexere situaties bestaan gemengde (multilevel) modellen.
+- **Afhankelijke metingen**, bv. drie metingen bij dezelfde studenten, of leerlingen binnen klassen. De gepaarde t-test (hoofdstuk 2) is een eerste stap; voor complexere situaties bestaan gemengde (multilevel) modellen.
 
 In dit boek beperken we ons tot één afhankelijke variabele, en onafhankelijke metingen (op de gepaarde t-test na).
 

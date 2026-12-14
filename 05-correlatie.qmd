@@ -468,7 +468,7 @@ De output heeft drie delen:
 
 - `Correlation matrix`: alle correlaties. De matrix is symmetrisch: de correlatie van A met B staat zowel rechtsboven als linksonder. Op de diagonaal staat 1: elke variabele correleert perfect met zichzelf.
 - `Sample Size`: het aantal studenten per paar. Bij paren met `motivatie` zijn dat er 234, bij de andere 240. `corr.test()` gebruikt per paar alle studenten met een score op beide (*pairwise*).
-- `Probability values`: de p-waarden. **Onder** de diagonaal staan de gewone p-waarden, **boven** de diagonaal p-waarden met een correctie voor het aantal toetsen (standaard Holm, zie oefening 4.6). Met `adjust = "none"` zet je die correctie uit.
+- `Probability values`: de p-waarden. **Onder** de diagonaal staan de gewone p-waarden, **boven** de diagonaal p-waarden met een correctie voor het aantal toetsen (standaard Holm, zie oefening 3.6). Met `adjust = "none"` zet je die correctie uit.
 
 `psych` rondt p-waarden af op twee decimalen: `0.00` betekent dus *p* < 0.005, niet *p* = 0.
 :::
@@ -495,7 +495,7 @@ a) Hoe sterk hangen de scores voor wiskunde (`Wiskunde`) en lezen (`Lezen`) same
 
 b) Hangt de attitude tegenover school (`Attitudeschoolz`) samen met de leesscore?
 
-c) In oefening 4.4 deelden we het memoriseren op in drie groepen. Bereken nu rechtstreeks de correlatie tussen `Memoriserenz` en `Wiskunde`.
+c) In oefening 3.4 deelden we het memoriseren op in drie groepen. Bereken nu rechtstreeks de correlatie tussen `Memoriserenz` en `Wiskunde`.
 
 d) Maak een correlatiematrix van de drie toetsscores (`Wiskunde`, `Lezen`, `Wetenschappen`).
 :::

@@ -427,7 +427,7 @@ De gemiddelde vooruitgang in fluency was het grootst met Engelse ondertitels (*M
 :::
 
 ::: {.callout-note icon=false}
-## Oefening 4.1
+## Oefening 3.1
 
 a) Een onderzoeker vergelijkt vijf scholen. Hoeveel paren kan ze vergelijken? Hoe groot is de kans dat ze minstens één keer ten onrechte een verschil vindt, als ze alle paren met een gewone t-test vergelijkt ($\alpha$ = 0.05)? Gebruik de formule uit @sec-uitdieping-alfa.
 
@@ -435,7 +435,7 @@ b) Bij een Bonferroni-correctie met die vijf scholen vindt ze voor één paar ee
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 4.1
+## Respons 3.1
 
 a) Met vijf groepen zijn er 5 × 4 / 2 = 10 paren. De kans op minstens één ten onrechte significant verschil is 1 − 0.95^10^ = 0.40, of 40%.
 
@@ -447,13 +447,13 @@ b) Gecorrigeerd: 0.012 × 10 = 0.12. Dat is groter dan 0.05: na correctie is het
 :::
 
 ::: {.callout-note icon=false}
-## Oefening 4.2: een randomisatiecheck
+## Oefening 3.2: een randomisatiecheck
 
 In een experiment worden studenten willekeurig over de condities verdeeld. Dan verwacht je dat de groepen *bij de start* niet verschillen. Ga met een ANOVA na of de fluency bij het begin (`fluency_begin`) verschilt tussen de condities. Volg het stappenplan (@sec-anova-stappenplan) en bereken ook $\eta^2$.
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 4.2
+## Respons 3.2
 
 ```{r}
 Ondertitels |>
@@ -486,13 +486,13 @@ De varianties zijn gelijk (Levene: *p* = 0.391), dus de gewone ANOVA mag. De con
 :::
 
 ::: {.callout-note icon=false}
-## Oefening 4.3
+## Oefening 3.3
 
 Verschilt de motivatie (`motivatie`) tussen de condities? Let op: bij 6 studenten ontbreekt de motivatie.
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 4.3
+## Respons 3.3
 
 ```{r}
 Ondertitels |>
@@ -534,7 +534,7 @@ De Levene-test is net significant (*p* = 0.042), dus we kiezen de Welch-ANOVA. D
 ## In een andere context
 
 ::: {.callout-note icon=false}
-## Oefening 4.4: PISA
+## Oefening 3.4: PISA
 
 In PISA 2009 gaven leerlingen aan hoe vaak ze *memoriseren* als leerstrategie (`Memoriserenz`, een gestandaardiseerde schaalscore). Verdeel de leerlingen in drie even grote groepen (laag, midden, hoog) en ga na of hun wiskundescore verschilt tussen die groepen. Gebruik daarvoor:
 
@@ -554,7 +554,7 @@ Volg het stappenplan. Wat besluit je? En waarom zijn de drie groepen niet precie
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 4.4
+## Respons 3.4
 
 ```{r}
 Pisa_memo <- Pisa |>
@@ -605,7 +605,7 @@ Twee kanttekeningen. Een kwantitatieve variabele opdelen in groepen kost informa
 ## Code lezen
 
 ::: {.callout-note icon=false}
-## Oefening 4.5: voorspel
+## Oefening 3.5: voorspel
 
 Voorspel, zonder de code uit te voeren: wat geeft deze code als resultaat? Is het getal groter of kleiner dan $\eta^2$ voor de vooruitgang (0.26)?
 
@@ -622,7 +622,7 @@ aov(
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 4.5
+## Respons 3.5
 
 Hetzelfde als in het hoofdstuk, maar voor de fluency op het einde in plaats van de vooruitgang: één getal, $\eta^2$. Het is kleiner dan 0.26. De fluency op het einde hangt ook sterk af van de fluency bij het begin, en die verschilt *binnen* elke conditie. Daardoor is $SS_{binnen}$ groter, en het aandeel van de conditie kleiner. Door met de vooruitgang te werken, haal je die verschillen bij de start weg. In @sec-lingua-franca zie je een andere manier: de fluency bij het begin als controlevariabele opnemen.
 
@@ -639,7 +639,7 @@ aov(
 :::
 
 ::: {.callout-note icon=false}
-## Oefening 4.6: zoek de fout
+## Oefening 3.6: zoek de fout
 
 Deze code moet nagaan welke condities verschillen in vooruitgang. Ze geeft een resultaat zonder foutmelding, maar wie het rapporteert, maakt een fout. Welke?
 
@@ -652,7 +652,7 @@ pairwise.t.test(
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 4.6
+## Respons 3.6
 
 Er staan twee standaardinstellingen in die je niet ziet:
 
@@ -665,7 +665,7 @@ Code die werkt, doet dus niet altijd wat je denkt. Kijk in de hulp (`?pairwise.t
 ## Werken met AI
 
 ::: {.callout-note icon=false}
-## Oefening 4.7: laat AI de analyse uitvoeren, en controleer de keuzes
+## Oefening 3.7: laat AI de analyse uitvoeren, en controleer de keuzes
 
 1. Geef een AI-assistent naar keuze deze prompt:
 
@@ -691,7 +691,7 @@ Zet elke functie en elk argument op een eigen regel.
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 4.7
+## Respons 3.7
 
 Veel AI-assistenten schrijven een Levene-test, en voeren daarna toch de gewone `aov()` uit met `TukeyHSD()`, ook al is de Levene-test significant. Ze "vergeten" dus hun eigen controle. Andere voeren de Games-Howell-toets uit, een goede post-hoc-toets bij ongelijke varianties, maar met een package dat je misschien niet hebt (`rstatix` of `PMCMRplus`). In dit boek gebruiken we `pairwise.t.test()` met `pool.sd = FALSE`, omdat die in basis-R zit.
 

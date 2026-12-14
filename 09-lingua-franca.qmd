@@ -701,7 +701,7 @@ Het intercept is nu het gemiddelde van Geen met hoge voorkennis (4.65). `conditi
 ::: {.callout-note icon=false}
 ## Oefening 9.4: PISA
 
-a) Verschillen jongens en meisjes in wiskunde (`Wiskunde ~ Sex`)? Voer de analyse uit als regressie. Vergelijk met de t-test uit oefening 3.7. Wat is de referentiecategorie?
+a) Verschillen jongens en meisjes in wiskunde (`Wiskunde ~ Sex`)? Voer de analyse uit als regressie. Vergelijk met de t-test uit oefening 2.7. Wat is de referentiecategorie?
 
 b) Hangt het verband tussen memoriseren (`Memoriserenz`) en de wiskundescore af van het geslacht? `Memoriserenz` is al gestandaardiseerd: moet je nog centreren?
 :::

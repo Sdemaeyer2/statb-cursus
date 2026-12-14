@@ -2,17 +2,23 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="nl" xml:lang="nl"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.6.42">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>4&nbsp; ANOVA – Bivariate en multivariate statistiek</title>
+<title>3&nbsp; ANOVA – Bivariate en multivariate statistiek</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -21,8 +27,9 @@ ul.task-list li input[type="checkbox"] {
   vertical-align: middle;
 }
 /* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -33,7 +40,7 @@ div.sourceCode { overflow: auto; }
 }
 @media print {
 pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
 }
 pre.numberSource code
   { counter-reset: source-line 0; }
@@ -64,17 +71,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./05-correlatie.html" rel="next">
-<link href="./03-t-test.html" rel="prev">
-<script src="site_libs/quarto-html/quarto.js"></script>
+<link href="./04-kruistabellen.html" rel="next">
+<link href="./02-t-test.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-143c0eed703e8b865dd62e6df5846b82.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-569f3f020f1bae5de4295d52e955d654.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -104,7 +113,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -117,7 +126,7 @@ const typesetMath = (el) => {
     var macros = [];
     for (var i = 0; i < mathElements.length; i++) {
       var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN") {
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
         window.katex.render(texText.data, mathElements[i], {
           displayMode: mathElements[i].classList.contains('display'),
           throwOnError: false,
@@ -135,17 +144,17 @@ window.Quarto = {
 
 </head>
 
-<body class="nav-sidebar floating">
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Ga naar de hoofdinhoud</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Werkbalk">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04-anova.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">ANOVA</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Pad"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-anova.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">ANOVA</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Zoeken" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -156,10 +165,14 @@ window.Quarto = {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Website">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="./">Bivariate en multivariate statistiek</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/Sdemaeyer2/statb-cursus" title="Broncode" class="quarto-navigation-tool px-1" aria-label="Broncode"><i class="bi bi-github"></i></a>
+    <a href="./Bivariate-en-multivariate-statistiek.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -189,20 +202,20 @@ window.Quarto = {
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./02-kruistabellen.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Kruistabellen</span></span></a>
+  <a href="./02-t-test.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">De t-test</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./03-t-test.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">De t-test</span></span></a>
+  <a href="./03-anova.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">ANOVA</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./04-anova.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">ANOVA</span></span></a>
+  <a href="./04-kruistabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Kruistabellen</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -237,13 +250,10 @@ window.Quarto = {
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Bijlagen</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Schakel sectie">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Bijlagen</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./98-ondertitelstudie.html" class="sidebar-item-text sidebar-link">
@@ -264,43 +274,43 @@ window.Quarto = {
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">Inhoudsopgave</h2>
    
   <ul>
-  <li><a href="#meer-dan-twee-groepen" id="toc-meer-dan-twee-groepen" class="nav-link active" data-scroll-target="#meer-dan-twee-groepen"><span class="header-section-number">4.1</span> Meer dan twee groepen</a>
+  <li><a href="#meer-dan-twee-groepen" id="toc-meer-dan-twee-groepen" class="nav-link active" data-scroll-target="#meer-dan-twee-groepen"><span class="header-section-number">3.1</span> Meer dan twee groepen</a>
   <ul class="collapse">
-  <li><a href="#waarom-geen-drie-t-testen" id="toc-waarom-geen-drie-t-testen" class="nav-link" data-scroll-target="#waarom-geen-drie-t-testen"><span class="header-section-number">4.1.1</span> Waarom geen drie t-testen?</a></li>
+  <li><a href="#waarom-geen-drie-t-testen" id="toc-waarom-geen-drie-t-testen" class="nav-link" data-scroll-target="#waarom-geen-drie-t-testen"><span class="header-section-number">3.1.1</span> Waarom geen drie t-testen?</a></li>
   </ul></li>
-  <li><a href="#beschrijven" id="toc-beschrijven" class="nav-link" data-scroll-target="#beschrijven"><span class="header-section-number">4.2</span> Beschrijven</a></li>
-  <li><a href="#de-logica-van-variantieanalyse" id="toc-de-logica-van-variantieanalyse" class="nav-link" data-scroll-target="#de-logica-van-variantieanalyse"><span class="header-section-number">4.3</span> De logica van variantieanalyse</a>
+  <li><a href="#beschrijven" id="toc-beschrijven" class="nav-link" data-scroll-target="#beschrijven"><span class="header-section-number">3.2</span> Beschrijven</a></li>
+  <li><a href="#de-logica-van-variantieanalyse" id="toc-de-logica-van-variantieanalyse" class="nav-link" data-scroll-target="#de-logica-van-variantieanalyse"><span class="header-section-number">3.3</span> De logica van variantieanalyse</a>
   <ul class="collapse">
-  <li><a href="#kwadratensommen" id="toc-kwadratensommen" class="nav-link" data-scroll-target="#kwadratensommen"><span class="header-section-number">4.3.1</span> Kwadratensommen</a></li>
-  <li><a href="#van-kwadratensom-naar-f" id="toc-van-kwadratensom-naar-f" class="nav-link" data-scroll-target="#van-kwadratensom-naar-f"><span class="header-section-number">4.3.2</span> Van kwadratensom naar F</a></li>
-  <li><a href="#anova-in-r" id="toc-anova-in-r" class="nav-link" data-scroll-target="#anova-in-r"><span class="header-section-number">4.3.3</span> ANOVA in R</a></li>
-  <li><a href="#sec-anova-levene" id="toc-sec-anova-levene" class="nav-link" data-scroll-target="#sec-anova-levene"><span class="header-section-number">4.3.4</span> Gelijke varianties?</a></li>
-  <li><a href="#de-effectgrootte-eta2" id="toc-de-effectgrootte-eta2" class="nav-link" data-scroll-target="#de-effectgrootte-eta2"><span class="header-section-number">4.3.5</span> De effectgrootte: <span class="math inline">\(\eta^2\)</span></a></li>
+  <li><a href="#kwadratensommen" id="toc-kwadratensommen" class="nav-link" data-scroll-target="#kwadratensommen"><span class="header-section-number">3.3.1</span> Kwadratensommen</a></li>
+  <li><a href="#van-kwadratensom-naar-f" id="toc-van-kwadratensom-naar-f" class="nav-link" data-scroll-target="#van-kwadratensom-naar-f"><span class="header-section-number">3.3.2</span> Van kwadratensom naar F</a></li>
+  <li><a href="#anova-in-r" id="toc-anova-in-r" class="nav-link" data-scroll-target="#anova-in-r"><span class="header-section-number">3.3.3</span> ANOVA in R</a></li>
+  <li><a href="#sec-anova-levene" id="toc-sec-anova-levene" class="nav-link" data-scroll-target="#sec-anova-levene"><span class="header-section-number">3.3.4</span> Gelijke varianties?</a></li>
+  <li><a href="#de-effectgrootte-eta2" id="toc-de-effectgrootte-eta2" class="nav-link" data-scroll-target="#de-effectgrootte-eta2"><span class="header-section-number">3.3.5</span> De effectgrootte: <span class="math inline">\(\eta^2\)</span></a></li>
   </ul></li>
-  <li><a href="#sec-posthoc" id="toc-sec-posthoc" class="nav-link" data-scroll-target="#sec-posthoc"><span class="header-section-number">4.4</span> Welke groepen verschillen?</a></li>
-  <li><a href="#sec-anova-stappenplan" id="toc-sec-anova-stappenplan" class="nav-link" data-scroll-target="#sec-anova-stappenplan"><span class="header-section-number">4.5</span> Stappenplan</a></li>
-  <li><a href="#in-een-andere-context" id="toc-in-een-andere-context" class="nav-link" data-scroll-target="#in-een-andere-context"><span class="header-section-number">4.6</span> In een andere context</a></li>
-  <li><a href="#code-lezen" id="toc-code-lezen" class="nav-link" data-scroll-target="#code-lezen"><span class="header-section-number">4.7</span> Code lezen</a></li>
-  <li><a href="#werken-met-ai" id="toc-werken-met-ai" class="nav-link" data-scroll-target="#werken-met-ai"><span class="header-section-number">4.8</span> Werken met AI</a></li>
-  <li><a href="#sec-uitdiepingen-anova" id="toc-sec-uitdiepingen-anova" class="nav-link" data-scroll-target="#sec-uitdiepingen-anova"><span class="header-section-number">4.9</span> Uitdiepingen</a>
+  <li><a href="#sec-posthoc" id="toc-sec-posthoc" class="nav-link" data-scroll-target="#sec-posthoc"><span class="header-section-number">3.4</span> Welke groepen verschillen?</a></li>
+  <li><a href="#sec-anova-stappenplan" id="toc-sec-anova-stappenplan" class="nav-link" data-scroll-target="#sec-anova-stappenplan"><span class="header-section-number">3.5</span> Stappenplan</a></li>
+  <li><a href="#in-een-andere-context" id="toc-in-een-andere-context" class="nav-link" data-scroll-target="#in-een-andere-context"><span class="header-section-number">3.6</span> In een andere context</a></li>
+  <li><a href="#code-lezen" id="toc-code-lezen" class="nav-link" data-scroll-target="#code-lezen"><span class="header-section-number">3.7</span> Code lezen</a></li>
+  <li><a href="#werken-met-ai" id="toc-werken-met-ai" class="nav-link" data-scroll-target="#werken-met-ai"><span class="header-section-number">3.8</span> Werken met AI</a></li>
+  <li><a href="#sec-uitdiepingen-anova" id="toc-sec-uitdiepingen-anova" class="nav-link" data-scroll-target="#sec-uitdiepingen-anova"><span class="header-section-number">3.9</span> Uitdiepingen</a>
   <ul class="collapse">
-  <li><a href="#sec-uitdieping-alfa" id="toc-sec-uitdieping-alfa" class="nav-link" data-scroll-target="#sec-uitdieping-alfa"><span class="header-section-number">4.9.1</span> Alfa-inflatie</a></li>
-  <li><a href="#sec-uitdieping-F" id="toc-sec-uitdieping-F" class="nav-link" data-scroll-target="#sec-uitdieping-F"><span class="header-section-number">4.9.2</span> De F-verdeling</a></li>
+  <li><a href="#sec-uitdieping-alfa" id="toc-sec-uitdieping-alfa" class="nav-link" data-scroll-target="#sec-uitdieping-alfa"><span class="header-section-number">3.9.1</span> Alfa-inflatie</a></li>
+  <li><a href="#sec-uitdieping-F" id="toc-sec-uitdieping-F" class="nav-link" data-scroll-target="#sec-uitdieping-F"><span class="header-section-number">3.9.2</span> De F-verdeling</a></li>
   </ul></li>
-  <li><a href="#functies-in-dit-hoofdstuk" id="toc-functies-in-dit-hoofdstuk" class="nav-link" data-scroll-target="#functies-in-dit-hoofdstuk"><span class="header-section-number">4.10</span> Functies in dit hoofdstuk</a></li>
+  <li><a href="#functies-in-dit-hoofdstuk" id="toc-functies-in-dit-hoofdstuk" class="nav-link" data-scroll-target="#functies-in-dit-hoofdstuk"><span class="header-section-number">3.10</span> Functies in dit hoofdstuk</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span id="sec-anova" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">ANOVA</span></span></h1>
+<h1 class="title"><span id="sec-anova" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">ANOVA</span></span></h1>
 </div>
 
 
@@ -323,7 +333,7 @@ window.Quarto = {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Doelstellingen
+<span class="screen-reader-only">Opmerking</span>Doelstellingen
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -346,7 +356,7 @@ Doelstellingen
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Nodige bestanden en packages
+<span class="screen-reader-only">Opmerking</span>Nodige bestanden en packages
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -356,44 +366,44 @@ Nodige bestanden en packages
 <li>Packages: <code>tidyverse</code>, <code>car</code> en <code>broom</code> (<code>broom</code> wordt met de <code>tidyverse</code> mee geïnstalleerd, maar moet je apart laden).</li>
 </ul>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Ondertitels.RData"</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Pisa.RData"</span>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Pisa.RData"</span>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
-<section id="meer-dan-twee-groepen" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="meer-dan-twee-groepen"><span class="header-section-number">4.1</span> Meer dan twee groepen</h2>
-<p>In <a href="03-t-test.html" class="quarto-xref"><span>Hoofdstuk 3</span></a> vergeleken we twee condities. Maar de ondertitelstudie heeft er drie: Engelse ondertitels, Spaanse ondertitels en geen ondertitels. We stellen de vraag: <em>verschilt de vooruitgang in fluency tussen de drie condities?</em></p>
+<section id="meer-dan-twee-groepen" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="meer-dan-twee-groepen"><span class="header-section-number">3.1</span> Meer dan twee groepen</h2>
+<p>In <a href="02-t-test.html" class="quarto-xref"><span>Hoofdstuk 2</span></a> vergeleken we twee condities. Maar de ondertitelstudie heeft er drie: Engelse ondertitels, Spaanse ondertitels en geen ondertitels. We stellen de vraag: <em>verschilt de vooruitgang in fluency tussen de drie condities?</em></p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="04-anova_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="576"></p>
+<p><img src="03-anova_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="576"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>De onafhankelijke variabele is kwalitatief met drie categorieën, de afhankelijke is kwantitatief. Dan is <strong>variantieanalyse</strong> de gepaste techniek, afgekort <strong>ANOVA</strong> (<em>analysis of variance</em>, zie <a href="01-analysetechniek.html#tbl-bivariaat" class="quarto-xref">Tabel&nbsp;<span>1.3</span></a>).</p>
-<section id="waarom-geen-drie-t-testen" class="level3" data-number="4.1.1">
-<h3 data-number="4.1.1" class="anchored" data-anchor-id="waarom-geen-drie-t-testen"><span class="header-section-number">4.1.1</span> Waarom geen drie t-testen?</h3>
-<p>Je zou drie t-testen kunnen uitvoeren: Engels tegenover Spaans, Engels tegenover Geen, en Spaans tegenover Geen. Het probleem: bij elke toets neem je een kans van 5% om H0 ten onrechte te verwerpen. Voer je er drie uit, dan loopt de kans dat je <em>minstens één keer</em> ten onrechte een verschil vindt op tot ongeveer 14%. Hoe meer groepen, hoe groter dat probleem. Dat heet <strong>alfa-inflatie</strong>; de berekening vind je in <a href="#sec-uitdieping-alfa" class="quarto-xref"><span>Paragraaf 4.9.1</span></a>.</p>
+<section id="waarom-geen-drie-t-testen" class="level3" data-number="3.1.1">
+<h3 data-number="3.1.1" class="anchored" data-anchor-id="waarom-geen-drie-t-testen"><span class="header-section-number">3.1.1</span> Waarom geen drie t-testen?</h3>
+<p>Je zou drie t-testen kunnen uitvoeren: Engels tegenover Spaans, Engels tegenover Geen, en Spaans tegenover Geen. Het probleem: bij elke toets neem je een kans van 5% om H0 ten onrechte te verwerpen. Voer je er drie uit, dan loopt de kans dat je <em>minstens één keer</em> ten onrechte een verschil vindt op tot ongeveer 14%. Hoe meer groepen, hoe groter dat probleem. Dat heet <strong>alfa-inflatie</strong>; de berekening vind je in <a href="#sec-uitdieping-alfa" class="quarto-xref"><span>Paragraaf 3.9.1</span></a>.</p>
 <p>ANOVA lost dat op met één toets voor de vraag: <em>verschillen de groepen, ergens?</em></p>
 <ul>
 <li><strong>H0</strong>: de gemiddelden van alle groepen zijn gelijk in de populatie.</li>
 <li><strong>H1</strong>: minstens twee groepsgemiddelden verschillen.</li>
 </ul>
-<p>Pas als die ene toets significant is, zoek je uit <em>welke</em> groepen verschillen (<a href="#sec-posthoc" class="quarto-xref"><span>Paragraaf 4.4</span></a>).</p>
+<p>Pas als die ene toets significant is, zoek je uit <em>welke</em> groepen verschillen (<a href="#sec-posthoc" class="quarto-xref"><span>Paragraaf 3.4</span></a>).</p>
 </section>
 </section>
-<section id="beschrijven" class="level2" data-number="4.2">
-<h2 data-number="4.2" class="anchored" data-anchor-id="beschrijven"><span class="header-section-number">4.2</span> Beschrijven</h2>
+<section id="beschrijven" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="beschrijven"><span class="header-section-number">3.2</span> Beschrijven</h2>
 <p>We berekenen eerst de vooruitgang (<code>winst</code>) van elke student: de fluency op het einde min de fluency bij het begin. Omdat <code>Ondertitels</code> in breed formaat staat, met elke meting in een eigen kolom, kan dat met één <code>mutate()</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="ot">&lt;-</span> Ondertitels <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="ot">&lt;-</span> Ondertitels <span class="sc">|&gt;</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">winst =</span> fluency_einde <span class="sc">-</span> fluency_begin</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  )</span>
@@ -407,9 +417,9 @@ Nodige bestanden en packages
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> sd <span class="sc">/</span> <span class="fu">sqrt</span>(n),</span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">ondergrens =</span> gemiddelde <span class="sc">-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se,</span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">bovengrens =</span> gemiddelde <span class="sc">+</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 x 7
+<pre><code># A tibble: 3 × 7
   conditie gemiddelde    sd     n    se ondergrens bovengrens
   &lt;fct&gt;         &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt; &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
 1 Engels        13.1   9.31    80 1.04       11.0       15.1 
@@ -418,12 +428,12 @@ Nodige bestanden en packages
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de code
+<span class="screen-reader-only">Opmerking</span>Lees de code
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -432,13 +442,13 @@ Lees de code
 <ul>
 <li><code>Ondertitels &lt;- Ondertitels |&gt; mutate(...)</code>: voeg de kolom <code>winst</code> toe en bewaar het resultaat <strong>onder dezelfde naam</strong>. Zo kan je <code>winst</code> in de rest van het hoofdstuk gebruiken.</li>
 <li><code>winst = fluency_einde - fluency_begin</code>: per student het verschil tussen beide metingen.</li>
-<li>De <code>summarise()</code> kent je uit <a href="03-t-test.html" class="quarto-xref"><span>Hoofdstuk 3</span></a>: gemiddelde, standaardafwijking, aantal, standaardfout en de grenzen van het 95%-betrouwbaarheidsinterval.</li>
+<li>De <code>summarise()</code> kent je uit <a href="02-t-test.html" class="quarto-xref"><span>Hoofdstuk 2</span></a>: gemiddelde, standaardafwijking, aantal, standaardfout en de grenzen van het 95%-betrouwbaarheidsinterval.</li>
 </ul>
 </div>
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(winst),</span>
@@ -458,24 +468,24 @@ Lees de code
 <span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
 <span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Conditie"</span>,</span>
 <span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Vooruitgang in fluency"</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-anova-winst" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-anova-winst-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-anova_files/figure-html/fig-anova-winst-1.png" class="img-fluid figure-img" width="480">
+<img src="03-anova_files/figure-html/fig-anova-winst-1.png" class="img-fluid figure-img" width="480">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-anova-winst-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figuur&nbsp;4.1: Gemiddelde vooruitgang in fluency met 95%-betrouwbaarheidsinterval per conditie
+Figuur&nbsp;3.1: Gemiddelde vooruitgang in fluency met 95%-betrouwbaarheidsinterval per conditie
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Met Engelse ondertitels gingen studenten gemiddeld 13.1 punten vooruit, met Spaanse 6.9 en zonder ondertitels 3.5. Merk ook op dat de spreiding in de Engelse conditie bijna dubbel zo groot is (<em>SD</em> = 9.3) als in de andere twee (<em>SD</em> = 5.0 en 4.8). Daar komen we op terug in <a href="#sec-anova-levene" class="quarto-xref"><span>Paragraaf 4.3.4</span></a>.</p>
+<p>Met Engelse ondertitels gingen studenten gemiddeld 13.1 punten vooruit, met Spaanse 6.9 en zonder ondertitels 3.5. Merk ook op dat de spreiding in de Engelse conditie bijna dubbel zo groot is (<em>SD</em> = 9.3) als in de andere twee (<em>SD</em> = 5.0 en 4.8). Daar komen we op terug in <a href="#sec-anova-levene" class="quarto-xref"><span>Paragraaf 3.3.4</span></a>.</p>
 </section>
-<section id="de-logica-van-variantieanalyse" class="level2" data-number="4.3">
-<h2 data-number="4.3" class="anchored" data-anchor-id="de-logica-van-variantieanalyse"><span class="header-section-number">4.3</span> De logica van variantieanalyse</h2>
+<section id="de-logica-van-variantieanalyse" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="de-logica-van-variantieanalyse"><span class="header-section-number">3.3</span> De logica van variantieanalyse</h2>
 <p>De naam is verwarrend: we willen <em>gemiddelden</em> vergelijken, maar we analyseren <em>varianties</em>. Hoe zit dat?</p>
 <p>Kijk naar alle 240 studenten samen. Hun vooruitgang verschilt: de ene gaat 20 punten vooruit, de andere nauwelijks. Die totale variatie kunnen we opdelen in twee stukken:</p>
 <ul>
@@ -483,8 +493,8 @@ Figuur&nbsp;4.1: Gemiddelde vooruitgang in fluency met 95%-betrouwbaarheidsinter
 <li><strong>variatie binnen de groepen</strong>: ook binnen dezelfde conditie verschillen studenten. Dat is de <em>ruis</em>: alles wat we niet verklaren.</li>
 </ul>
 <p>Is de variatie tussen de groepen groot ten opzichte van de variatie binnen de groepen, dan liggen de groepsgemiddelden ver uit elkaar in vergelijking met de spreiding rond die gemiddelden. Dan is het onwaarschijnlijk dat de verschillen toeval zijn. Het idee is dus hetzelfde als bij de t-test: signaal gedeeld door ruis.</p>
-<section id="kwadratensommen" class="level3" data-number="4.3.1">
-<h3 data-number="4.3.1" class="anchored" data-anchor-id="kwadratensommen"><span class="header-section-number">4.3.1</span> Kwadratensommen</h3>
+<section id="kwadratensommen" class="level3" data-number="3.3.1">
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="kwadratensommen"><span class="header-section-number">3.3.1</span> Kwadratensommen</h3>
 <p>Variatie meten we met een <strong>kwadratensom</strong> (<em>sum of squares</em>, <em>SS</em>): de som van de gekwadrateerde afwijkingen ten opzichte van een gemiddelde. Er zijn er drie, en ze passen in elkaar:</p>
 <p><span class="math display">\[
 SS_{totaal} = SS_{tussen} + SS_{binnen}
@@ -498,7 +508,7 @@ SS_{tussen} = \sum_{j} n_j (\bar{y}_j - \bar{y})^2 \qquad\qquad SS_{binnen} = \s
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de formule
+<span class="screen-reader-only">Tip</span>Lees de formule
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -604,7 +614,7 @@ Lees de formule
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>algemeen <span class="ot">&lt;-</span> <span class="fu">mean</span>(Ondertitels<span class="sc">$</span>winst)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>algemeen <span class="ot">&lt;-</span> <span class="fu">mean</span>(Ondertitels<span class="sc">$</span>winst)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
@@ -616,21 +626,21 @@ Lees de formule
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">ss_tussen =</span> <span class="fu">sum</span>(n <span class="sc">*</span> (gemiddelde <span class="sc">-</span> algemeen)<span class="sc">^</span><span class="dv">2</span>),</span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">ss_binnen =</span> <span class="fu">sum</span>((n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> variantie)</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 x 2
+<pre><code># A tibble: 1 × 2
   ss_tussen ss_binnen
       &lt;dbl&gt;     &lt;dbl&gt;
 1     3740.    10670.</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de code
+<span class="screen-reader-only">Opmerking</span>Lees de code
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -644,9 +654,9 @@ Lees de code
 </div>
 </div>
 </section>
-<section id="van-kwadratensom-naar-f" class="level3" data-number="4.3.2">
-<h3 data-number="4.3.2" class="anchored" data-anchor-id="van-kwadratensom-naar-f"><span class="header-section-number">4.3.2</span> Van kwadratensom naar F</h3>
-<p>Een kwadratensom wordt groter naarmate je meer getallen optelt. Om eerlijk te vergelijken, delen we elke kwadratensom door haar <strong>vrijheidsgraden</strong> (zie <a href="03-t-test.html#sec-uitdieping-df" class="quarto-xref"><span>Paragraaf 3.8.1</span></a>). Dat geeft een <strong>gemiddelde kwadratensom</strong> (<em>mean square</em>, <em>MS</em>).</p>
+<section id="van-kwadratensom-naar-f" class="level3" data-number="3.3.2">
+<h3 data-number="3.3.2" class="anchored" data-anchor-id="van-kwadratensom-naar-f"><span class="header-section-number">3.3.2</span> Van kwadratensom naar F</h3>
+<p>Een kwadratensom wordt groter naarmate je meer getallen optelt. Om eerlijk te vergelijken, delen we elke kwadratensom door haar <strong>vrijheidsgraden</strong> (zie <a href="02-t-test.html#sec-uitdieping-df" class="quarto-xref"><span>Paragraaf 2.8.1</span></a>). Dat geeft een <strong>gemiddelde kwadratensom</strong> (<em>mean square</em>, <em>MS</em>).</p>
 <ul>
 <li>Tussen de groepen: aantal groepen − 1 = 3 − 1 = 2 vrijheidsgraden.</li>
 <li>Binnen de groepen: aantal studenten − aantal groepen = 240 − 3 = 237 vrijheidsgraden.</li>
@@ -661,7 +671,7 @@ F = \frac{MS_{tussen}}{MS_{binnen}} = \frac{SS_{tussen} / (k - 1)}{SS_{binnen} /
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de formule
+<span class="screen-reader-only">Tip</span>Lees de formule
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -701,29 +711,29 @@ Lees de formule
 <p>De variatie tussen de groepen is dus ruim 41 keer zo groot als je bij toeval zou verwachten.</p>
 </div>
 </div>
-<p>Net als bij de t-test zoeken we de p-waarde op in een verdeling: de <strong>F-verdeling</strong>. Die heeft twee soorten vrijheidsgraden, één voor de teller (2) en één voor de noemer (237). Hoe ze eruitziet, zie je in <a href="#sec-uitdieping-F" class="quarto-xref"><span>Paragraaf 4.9.2</span></a>.</p>
+<p>Net als bij de t-test zoeken we de p-waarde op in een verdeling: de <strong>F-verdeling</strong>. Die heeft twee soorten vrijheidsgraden, één voor de teller (2) en één voor de noemer (237). Hoe ze eruitziet, zie je in <a href="#sec-uitdieping-F" class="quarto-xref"><span>Paragraaf 3.9.2</span></a>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pf</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pf</span>(</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fl">41.54</span>,</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">df1 =</span> <span class="dv">2</span>,</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">df2 =</span> <span class="dv">237</span>,</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">lower.tail =</span> <span class="cn">FALSE</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 3.424067e-16</code></pre>
 </div>
 </div>
 </section>
-<section id="anova-in-r" class="level3" data-number="4.3.3">
-<h3 data-number="4.3.3" class="anchored" data-anchor-id="anova-in-r"><span class="header-section-number">4.3.3</span> ANOVA in R</h3>
+<section id="anova-in-r" class="level3" data-number="3.3.3">
+<h3 data-number="3.3.3" class="anchored" data-anchor-id="anova-in-r"><span class="header-section-number">3.3.3</span> ANOVA in R</h3>
 <p>In de praktijk doet <code>aov()</code> het rekenwerk. Met <code>summary()</code> krijg je de klassieke ANOVA-tabel.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>anova_winst <span class="ot">&lt;-</span> <span class="fu">aov</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>anova_winst <span class="ot">&lt;-</span> <span class="fu">aov</span>(</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  winst <span class="sc">~</span> conditie,</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_winst)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_winst)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             Df Sum Sq Mean Sq F value   Pr(&gt;F)    
 conditie      2   3740    1870   41.54 3.43e-16 ***
@@ -733,12 +743,12 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de code en de output
+<span class="screen-reader-only">Opmerking</span>Lees de code en de output
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -755,14 +765,14 @@ Lees de code en de output
 </div>
 <p><em>F</em>(2, 237) = 41.54, <em>p</em> &lt; 0.001. We verwerpen H0: de gemiddelde vooruitgang verschilt tussen de condities.</p>
 </section>
-<section id="sec-anova-levene" class="level3" data-number="4.3.4">
-<h3 data-number="4.3.4" class="anchored" data-anchor-id="sec-anova-levene"><span class="header-section-number">4.3.4</span> Gelijke varianties?</h3>
-<p>Net als de klassieke t-test gaat ANOVA ervan uit dat de varianties in alle groepen ongeveer gelijk zijn: <span class="math inline">\(MS_{binnen}\)</span> is immers één gemiddelde variantie voor alle groepen samen. We gaan dat na met de Levene-test (zie ook <a href="03-t-test.html#sec-levene" class="quarto-xref"><span>Paragraaf 3.2.5</span></a>).</p>
+<section id="sec-anova-levene" class="level3" data-number="3.3.4">
+<h3 data-number="3.3.4" class="anchored" data-anchor-id="sec-anova-levene"><span class="header-section-number">3.3.4</span> Gelijke varianties?</h3>
+<p>Net als de klassieke t-test gaat ANOVA ervan uit dat de varianties in alle groepen ongeveer gelijk zijn: <span class="math inline">\(MS_{binnen}\)</span> is immers één gemiddelde variantie voor alle groepen samen. We gaan dat na met de Levene-test (zie ook <a href="02-t-test.html#sec-levene" class="quarto-xref"><span>Paragraaf 2.2.5</span></a>).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  winst <span class="sc">~</span> conditie,</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Levene's Test for Homogeneity of Variance (center = median)
        Df F value   Pr(&gt;F)    
@@ -772,14 +782,14 @@ group   2  23.976 3.29e-10 ***
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
-<p>De Levene-test is significant, <em>F</em>(2, 237) = 23.98, <em>p</em> &lt; 0.001. Dat hadden we in <a href="#fig-anova-winst" class="quarto-xref">Figuur&nbsp;<span>4.1</span></a> al gezien: in de Engelse conditie loopt de vooruitgang veel verder uiteen. De assumptie van gelijke varianties gaat dus niet op.</p>
-<p>Dan gebruik je de <strong>Welch-ANOVA</strong>, een versie die geen gelijke varianties veronderstelt. Het idee is hetzelfde als bij de Welch t-test (zie <a href="03-t-test.html#sec-uitdieping-welch" class="quarto-xref"><span>Paragraaf 3.8.3</span></a>).</p>
+<p>De Levene-test is significant, <em>F</em>(2, 237) = 23.98, <em>p</em> &lt; 0.001. Dat hadden we in <a href="#fig-anova-winst" class="quarto-xref">Figuur&nbsp;<span>3.1</span></a> al gezien: in de Engelse conditie loopt de vooruitgang veel verder uiteen. De assumptie van gelijke varianties gaat dus niet op.</p>
+<p>Dan gebruik je de <strong>Welch-ANOVA</strong>, een versie die geen gelijke varianties veronderstelt. Het idee is hetzelfde als bij de Welch t-test (zie <a href="02-t-test.html#sec-uitdieping-welch" class="quarto-xref"><span>Paragraaf 2.8.3</span></a>).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  winst <span class="sc">~</span> conditie,</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels,</span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">FALSE</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     One-way analysis of means (not assuming equal variances)
@@ -789,12 +799,12 @@ F = 34.673, num df = 2.00, denom df = 150.36, p-value = 4.141e-13</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de code en de output
+<span class="screen-reader-only">Opmerking</span>Lees de code en de output
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -810,8 +820,8 @@ Lees de code en de output
 </div>
 <p>Ook met de Welch-correctie is het verschil significant, <em>F</em>(2, 150.36) = 34.67, <em>p</em> &lt; 0.001.</p>
 </section>
-<section id="de-effectgrootte-eta2" class="level3" data-number="4.3.5">
-<h3 data-number="4.3.5" class="anchored" data-anchor-id="de-effectgrootte-eta2"><span class="header-section-number">4.3.5</span> De effectgrootte: <span class="math inline">\(\eta^2\)</span></h3>
+<section id="de-effectgrootte-eta2" class="level3" data-number="3.3.5">
+<h3 data-number="3.3.5" class="anchored" data-anchor-id="de-effectgrootte-eta2"><span class="header-section-number">3.3.5</span> De effectgrootte: <span class="math inline">\(\eta^2\)</span></h3>
 <p>Net als bij de t-test zegt een kleine p-waarde niets over de <em>grootte</em> van het effect. Bij ANOVA gebruiken we <strong>eta-kwadraat</strong> (<span class="math inline">\(\eta^2\)</span>): het deel van de totale variatie dat verklaard wordt door de groepen.</p>
 <p><span class="math display">\[
 \eta^2 = \frac{SS_{tussen}}{SS_{totaal}}
@@ -822,7 +832,7 @@ Lees de code en de output
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de formule
+<span class="screen-reader-only">Tip</span>Lees de formule
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -890,32 +900,32 @@ Lees de formule
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(anova_winst)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(anova_winst)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 2 x 6
+<pre><code># A tibble: 2 × 6
   term         df  sumsq meansq statistic   p.value
   &lt;chr&gt;     &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;
 1 conditie      2  3740. 1870.       41.5  3.43e-16
 2 Residuals   237 10670.   45.0      NA   NA       </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(anova_winst) <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(anova_winst) <span class="sc">|&gt;</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">eta_kwadraat =</span> sumsq[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(sumsq)</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 x 1
+<pre><code># A tibble: 1 × 1
   eta_kwadraat
          &lt;dbl&gt;
 1        0.260</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de code
+<span class="screen-reader-only">Opmerking</span>Lees de code
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -931,17 +941,17 @@ Lees de code
 <p><span class="math inline">\(\eta^2\)</span> = 0.26: een groot effect.</p>
 </section>
 </section>
-<section id="sec-posthoc" class="level2" data-number="4.4">
-<h2 data-number="4.4" class="anchored" data-anchor-id="sec-posthoc"><span class="header-section-number">4.4</span> Welke groepen verschillen?</h2>
+<section id="sec-posthoc" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="sec-posthoc"><span class="header-section-number">3.4</span> Welke groepen verschillen?</h2>
 <p>De ANOVA zegt dat de condities verschillen, maar niet <em>welke</em>. Verschilt Engels van Spaans? Spaans van Geen? Daarvoor gebruik je <strong>post-hoc-toetsen</strong>: alle paren worden vergeleken, met een correctie voor het aantal vergelijkingen, zodat de alfa-inflatie onder controle blijft.</p>
 <p>De <strong>Bonferroni-correctie</strong> is de eenvoudigste: vermenigvuldig elke p-waarde met het aantal vergelijkingen (hier 3). Met <code>pairwise.t.test()</code> voer je alle t-testen uit en pas je de correctie toe.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairwise.t.test</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairwise.t.test</span>(</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  Ondertitels<span class="sc">$</span>winst,</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  Ondertitels<span class="sc">$</span>conditie,</span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">p.adjust.method =</span> <span class="st">"bonferroni"</span>,</span>
 <span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">pool.sd =</span> <span class="cn">FALSE</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Pairwise comparisons using t tests with non-pooled SD 
@@ -956,12 +966,12 @@ P value adjustment method: bonferroni </code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de code en de output
+<span class="screen-reader-only">Opmerking</span>Lees de code en de output
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -979,7 +989,7 @@ Lees de code en de output
 <p>Alle drie de paren verschillen significant (alle <em>p</em> &lt; 0.001).</p>
 <p>Zijn de varianties wel gelijk, dan gebruik je vaak de <strong>Tukey-toets</strong>. Die toont ook de verschillen en hun betrouwbaarheidsintervallen. Omdat Tukey uitgaat van gelijke varianties, is hij hier minder geschikt; we tonen hem ter illustratie.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(anova_winst)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(anova_winst)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Tukey multiple comparisons of means
     95% family-wise confidence level
@@ -994,12 +1004,12 @@ Geen-Spaans   -3.35375  -5.855973 -0.8515273 0.0050351</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de output
+<span class="screen-reader-only">Opmerking</span>Lees de output
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -1015,7 +1025,7 @@ Lees de output
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Zo rapporteer je
+<span class="screen-reader-only">Tip</span>Zo rapporteer je
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -1028,23 +1038,23 @@ Zo rapporteer je
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Oefening 4.1
+<span class="screen-reader-only">Opmerking</span>Oefening 3.1
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <ol type="a">
-<li><p>Een onderzoeker vergelijkt vijf scholen. Hoeveel paren kan ze vergelijken? Hoe groot is de kans dat ze minstens één keer ten onrechte een verschil vindt, als ze alle paren met een gewone t-test vergelijkt (<span class="math inline">\(\alpha\)</span> = 0.05)? Gebruik de formule uit <a href="#sec-uitdieping-alfa" class="quarto-xref"><span>Paragraaf 4.9.1</span></a>.</p></li>
+<li><p>Een onderzoeker vergelijkt vijf scholen. Hoeveel paren kan ze vergelijken? Hoe groot is de kans dat ze minstens één keer ten onrechte een verschil vindt, als ze alle paren met een gewone t-test vergelijkt (<span class="math inline">\(\alpha\)</span> = 0.05)? Gebruik de formule uit <a href="#sec-uitdieping-alfa" class="quarto-xref"><span>Paragraaf 3.9.1</span></a>.</p></li>
 <li><p>Bij een Bonferroni-correctie met die vijf scholen vindt ze voor één paar een ongecorrigeerde p-waarde van 0.012. Is dat verschil nog significant na correctie?</p></li>
 </ol>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Respons 4.1
+<span class="screen-reader-only">Tip</span>Respons 3.1
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -1054,7 +1064,7 @@ Respons 4.1
 <li>Met vijf groepen zijn er 5 × 4 / 2 = 10 paren. De kans op minstens één ten onrechte significant verschil is 1 − 0.95<sup>10</sup> = 0.40, of 40%.</li>
 </ol>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.95</span><span class="sc">^</span><span class="dv">10</span></span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.95</span><span class="sc">^</span><span class="dv">10</span></span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.4012631</code></pre>
 </div>
@@ -1071,68 +1081,68 @@ Respons 4.1
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Oefening 4.2: een randomisatiecheck
+<span class="screen-reader-only">Opmerking</span>Oefening 3.2: een randomisatiecheck
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>In een experiment worden studenten willekeurig over de condities verdeeld. Dan verwacht je dat de groepen <em>bij de start</em> niet verschillen. Ga met een ANOVA na of de fluency bij het begin (<code>fluency_begin</code>) verschilt tussen de condities. Volg het stappenplan (<a href="#sec-anova-stappenplan" class="quarto-xref"><span>Paragraaf 4.5</span></a>) en bereken ook <span class="math inline">\(\eta^2\)</span>.</p>
+<p>In een experiment worden studenten willekeurig over de condities verdeeld. Dan verwacht je dat de groepen <em>bij de start</em> niet verschillen. Ga met een ANOVA na of de fluency bij het begin (<code>fluency_begin</code>) verschilt tussen de condities. Volg het stappenplan (<a href="#sec-anova-stappenplan" class="quarto-xref"><span>Paragraaf 3.5</span></a>) en bereken ook <span class="math inline">\(\eta^2\)</span>.</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Respons 4.2
+<span class="screen-reader-only">Tip</span>Respons 3.2
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(fluency_begin),</span>
 <span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(fluency_begin),</span>
 <span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
-<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 x 4
+<pre><code># A tibble: 3 × 4
   conditie gemiddelde    sd     n
   &lt;fct&gt;         &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;
 1 Engels         105.  8.26    80
 2 Spaans         105.  8.53    80
 3 Geen           105.  7.89    80</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  fluency_begin <span class="sc">~</span> conditie,</span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Levene's Test for Homogeneity of Variance (center = median)
        Df F value Pr(&gt;F)
 group   2  0.9434 0.3908
       237               </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>anova_begin <span class="ot">&lt;-</span> <span class="fu">aov</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>anova_begin <span class="ot">&lt;-</span> <span class="fu">aov</span>(</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  fluency_begin <span class="sc">~</span> conditie,</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
 <span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_begin)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_begin)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             Df Sum Sq Mean Sq F value Pr(&gt;F)
 conditie      2     13    6.69   0.099  0.906
 Residuals   237  16054   67.74               </code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(anova_begin) <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(anova_begin) <span class="sc">|&gt;</span></span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">eta_kwadraat =</span> sumsq[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(sumsq)</span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 x 1
+<pre><code># A tibble: 1 × 1
   eta_kwadraat
          &lt;dbl&gt;
 1     0.000832</code></pre>
@@ -1148,7 +1158,7 @@ Residuals   237  16054   67.74               </code></pre>
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Oefening 4.3
+<span class="screen-reader-only">Opmerking</span>Oefening 3.3
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -1156,38 +1166,38 @@ Oefening 4.3
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Respons 4.3
+<span class="screen-reader-only">Tip</span>Respons 3.3
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(motivatie) <span class="sc">|&gt;</span></span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
 <span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(motivatie),</span>
 <span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(motivatie),</span>
 <span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
-<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 x 4
+<pre><code># A tibble: 3 × 4
   conditie gemiddelde    sd     n
   &lt;fct&gt;         &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;
 1 Engels         3.26 0.735    79
 2 Spaans         3.18 0.630    78
 3 Geen           3.34 0.543    77</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  motivatie <span class="sc">~</span> conditie,</span>
 <span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Levene's Test for Homogeneity of Variance (center = median)
        Df F value  Pr(&gt;F)  
@@ -1196,11 +1206,11 @@ group   2  3.2126 0.04206 *
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(</span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  motivatie <span class="sc">~</span> conditie,</span>
 <span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels,</span>
 <span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">FALSE</span></span>
-<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     One-way analysis of means (not assuming equal variances)
@@ -1215,8 +1225,8 @@ F = 1.3808, num df = 2.00, denom df = 152.27, p-value = 0.2545</code></pre>
 </div>
 </div>
 </section>
-<section id="sec-anova-stappenplan" class="level2" data-number="4.5">
-<h2 data-number="4.5" class="anchored" data-anchor-id="sec-anova-stappenplan"><span class="header-section-number">4.5</span> Stappenplan</h2>
+<section id="sec-anova-stappenplan" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="sec-anova-stappenplan"><span class="header-section-number">3.5</span> Stappenplan</h2>
 <ol type="1">
 <li><strong>Beschrijf</strong> per groep: gemiddelde, standaardafwijking, <em>n</em> en 95%-BI, en teken ze (<code>geom_pointrange()</code>).</li>
 <li><strong>Levene-test</strong>: <code>leveneTest(y ~ x, data = ...)</code>.
@@ -1229,20 +1239,20 @@ F = 1.3808, num df = 2.00, denom df = 152.27, p-value = 0.2545</code></pre>
 <li><strong>Rapporteer</strong> de gemiddelden en standaardafwijkingen, <em>F</em> met beide vrijheidsgraden, <em>p</em>, <span class="math inline">\(\eta^2\)</span>, en welke groepen verschillen.</li>
 </ol>
 </section>
-<section id="in-een-andere-context" class="level2" data-number="4.6">
-<h2 data-number="4.6" class="anchored" data-anchor-id="in-een-andere-context"><span class="header-section-number">4.6</span> In een andere context</h2>
+<section id="in-een-andere-context" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="in-een-andere-context"><span class="header-section-number">3.6</span> In een andere context</h2>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Oefening 4.4: PISA
+<span class="screen-reader-only">Opmerking</span>Oefening 3.4: PISA
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <p>In PISA 2009 gaven leerlingen aan hoe vaak ze <em>memoriseren</em> als leerstrategie (<code>Memoriserenz</code>, een gestandaardiseerde schaalscore). Verdeel de leerlingen in drie even grote groepen (laag, midden, hoog) en ga na of hun wiskundescore verschilt tussen die groepen. Gebruik daarvoor:</p>
-<div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>Pisa_memo <span class="ot">&lt;-</span> Pisa <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>Pisa_memo <span class="ot">&lt;-</span> Pisa <span class="sc">|&gt;</span></span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(Memoriserenz, Wiskunde) <span class="sc">|&gt;</span></span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">memoriseren =</span> <span class="fu">cut_number</span>(</span>
@@ -1250,24 +1260,24 @@ Oefening 4.4: PISA
 <span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">n =</span> <span class="dv">3</span>,</span>
 <span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"laag"</span>, <span class="st">"midden"</span>, <span class="st">"hoog"</span>)</span>
 <span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Volg het stappenplan. Wat besluit je? En waarom zijn de drie groepen niet precies even groot?</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Respons 4.4
+<span class="screen-reader-only">Tip</span>Respons 3.4
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>Pisa_memo <span class="ot">&lt;-</span> Pisa <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>Pisa_memo <span class="ot">&lt;-</span> Pisa <span class="sc">|&gt;</span></span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(Memoriserenz, Wiskunde) <span class="sc">|&gt;</span></span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">memoriseren =</span> <span class="fu">cut_number</span>(</span>
@@ -1283,19 +1293,19 @@ Respons 4.4
 <span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(Wiskunde),</span>
 <span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(Wiskunde),</span>
 <span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
-<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 x 4
+<pre><code># A tibble: 3 × 4
   memoriseren gemiddelde    sd     n
   &lt;fct&gt;            &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;
 1 laag              566.  93.8  1953
 2 midden            547.  89.0  1366
 3 hoog              513.  93.5  1074</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  Wiskunde <span class="sc">~</span> memoriseren,</span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Pisa_memo</span>
-<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Levene's Test for Homogeneity of Variance (center = median)
         Df F value Pr(&gt;F)  
@@ -1304,12 +1314,12 @@ group    2  2.7696 0.0628 .
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>anova_memo <span class="ot">&lt;-</span> <span class="fu">aov</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>anova_memo <span class="ot">&lt;-</span> <span class="fu">aov</span>(</span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  Wiskunde <span class="sc">~</span> memoriseren,</span>
 <span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Pisa_memo</span>
 <span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_memo)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(anova_memo)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>              Df   Sum Sq Mean Sq F value Pr(&gt;F)    
 memoriseren    2  1905500  952750   111.9 &lt;2e-16 ***
@@ -1317,17 +1327,17 @@ Residuals   4390 37382957    8515
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(anova_memo) <span class="sc">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(anova_memo) <span class="sc">|&gt;</span></span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">eta_kwadraat =</span> sumsq[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(sumsq)</span>
-<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 x 1
+<pre><code># A tibble: 1 × 1
   eta_kwadraat
          &lt;dbl&gt;
 1       0.0485</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(anova_memo)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(anova_memo)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  Tukey multiple comparisons of means
     95% family-wise confidence level
@@ -1348,36 +1358,36 @@ hoog-midden -33.27821 -42.10132 -24.45509 0e+00</code></pre>
 </div>
 </div>
 </section>
-<section id="code-lezen" class="level2" data-number="4.7">
-<h2 data-number="4.7" class="anchored" data-anchor-id="code-lezen"><span class="header-section-number">4.7</span> Code lezen</h2>
+<section id="code-lezen" class="level2" data-number="3.7">
+<h2 data-number="3.7" class="anchored" data-anchor-id="code-lezen"><span class="header-section-number">3.7</span> Code lezen</h2>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Oefening 4.5: voorspel
+<span class="screen-reader-only">Opmerking</span>Oefening 3.5: voorspel
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <p>Voorspel, zonder de code uit te voeren: wat geeft deze code als resultaat? Is het getal groter of kleiner dan <span class="math inline">\(\eta^2\)</span> voor de vooruitgang (0.26)?</p>
-<div class="sourceCode" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aov</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aov</span>(</span>
 <span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  fluency_einde <span class="sc">~</span> conditie,</span>
 <span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
 <span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
 <span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>() <span class="sc">|&gt;</span></span>
 <span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">eta_kwadraat =</span> sumsq[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(sumsq)</span>
-<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Respons 4.5
+<span class="screen-reader-only">Tip</span>Respons 3.5
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -1385,16 +1395,16 @@ Respons 4.5
 <div class="callout-body-container callout-body">
 <p>Hetzelfde als in het hoofdstuk, maar voor de fluency op het einde in plaats van de vooruitgang: één getal, <span class="math inline">\(\eta^2\)</span>. Het is kleiner dan 0.26. De fluency op het einde hangt ook sterk af van de fluency bij het begin, en die verschilt <em>binnen</em> elke conditie. Daardoor is <span class="math inline">\(SS_{binnen}\)</span> groter, en het aandeel van de conditie kleiner. Door met de vooruitgang te werken, haal je die verschillen bij de start weg. In <a href="09-lingua-franca.html" class="quarto-xref"><span>Hoofdstuk 9</span></a> zie je een andere manier: de fluency bij het begin als controlevariabele opnemen.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aov</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aov</span>(</span>
 <span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  fluency_einde <span class="sc">~</span> conditie,</span>
 <span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
 <span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
 <span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>() <span class="sc">|&gt;</span></span>
 <span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">eta_kwadraat =</span> sumsq[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(sumsq)</span>
-<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 x 1
+<pre><code># A tibble: 1 × 1
   eta_kwadraat
          &lt;dbl&gt;
 1       0.0986</code></pre>
@@ -1409,24 +1419,24 @@ Respons 4.5
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Oefening 4.6: zoek de fout
+<span class="screen-reader-only">Opmerking</span>Oefening 3.6: zoek de fout
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <p>Deze code moet nagaan welke condities verschillen in vooruitgang. Ze geeft een resultaat zonder foutmelding, maar wie het rapporteert, maakt een fout. Welke?</p>
-<div class="sourceCode" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairwise.t.test</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairwise.t.test</span>(</span>
 <span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  Ondertitels<span class="sc">$</span>winst,</span>
 <span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  Ondertitels<span class="sc">$</span>conditie</span>
-<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Respons 4.6
+<span class="screen-reader-only">Tip</span>Respons 3.6
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -1442,15 +1452,15 @@ Respons 4.6
 </div>
 </div>
 </section>
-<section id="werken-met-ai" class="level2" data-number="4.8">
-<h2 data-number="4.8" class="anchored" data-anchor-id="werken-met-ai"><span class="header-section-number">4.8</span> Werken met AI</h2>
+<section id="werken-met-ai" class="level2" data-number="3.8">
+<h2 data-number="3.8" class="anchored" data-anchor-id="werken-met-ai"><span class="header-section-number">3.8</span> Werken met AI</h2>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Oefening 4.7: laat AI de analyse uitvoeren, en controleer de keuzes
+<span class="screen-reader-only">Opmerking</span>Oefening 3.7: laat AI de analyse uitvoeren, en controleer de keuzes
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -1480,12 +1490,12 @@ Zet elke functie en elk argument op een eigen regel.</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Respons 4.7
+<span class="screen-reader-only">Tip</span>Respons 3.7
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -1502,7 +1512,7 @@ Respons 4.7
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Verder oefenen
+<span class="screen-reader-only">Tip</span>Verder oefenen
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -1513,10 +1523,10 @@ Verder oefenen
 </div>
 </div>
 </section>
-<section id="sec-uitdiepingen-anova" class="level2" data-number="4.9">
-<h2 data-number="4.9" class="anchored" data-anchor-id="sec-uitdiepingen-anova"><span class="header-section-number">4.9</span> Uitdiepingen</h2>
-<section id="sec-uitdieping-alfa" class="level3" data-number="4.9.1">
-<h3 data-number="4.9.1" class="anchored" data-anchor-id="sec-uitdieping-alfa"><span class="header-section-number">4.9.1</span> Alfa-inflatie</h3>
+<section id="sec-uitdiepingen-anova" class="level2" data-number="3.9">
+<h2 data-number="3.9" class="anchored" data-anchor-id="sec-uitdiepingen-anova"><span class="header-section-number">3.9</span> Uitdiepingen</h2>
+<section id="sec-uitdieping-alfa" class="level3" data-number="3.9.1">
+<h3 data-number="3.9.1" class="anchored" data-anchor-id="sec-uitdieping-alfa"><span class="header-section-number">3.9.1</span> Alfa-inflatie</h3>
 <p>Stel dat H0 juist is: in de populatie verschillen de groepen niet. Bij één toets met <span class="math inline">\(\alpha\)</span> = 0.05 is de kans dat je terecht <em>geen</em> verschil vindt 0.95. Bij drie onafhankelijke toetsen is de kans dat je bij alle drie terecht geen verschil vindt 0.95 × 0.95 × 0.95 = 0.95³ = 0.857. De kans dat je <em>minstens één keer</em> ten onrechte een verschil vindt, is dan 1 − 0.857 = 0.143.</p>
 <p><span class="math display">\[
 P(\text{minstens één vals alarm}) = 1 - (1 - \alpha)^m
@@ -1527,7 +1537,7 @@ P(\text{minstens één vals alarm}) = 1 - (1 - \alpha)^m
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de formule
+<span class="screen-reader-only">Tip</span>Lees de formule
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -1572,11 +1582,11 @@ Lees de formule
 </div>
 <p>De Bonferroni-correctie draait dat om: wie elke p-waarde vergelijkt met <span class="math inline">\(\alpha\)</span> / <em>m</em> (of, wat op hetzelfde neerkomt, elke p-waarde met <em>m</em> vermenigvuldigt), houdt de kans op minstens één vals alarm onder 5%.</p>
 </section>
-<section id="sec-uitdieping-F" class="level3" data-number="4.9.2">
-<h3 data-number="4.9.2" class="anchored" data-anchor-id="sec-uitdieping-F"><span class="header-section-number">4.9.2</span> De F-verdeling</h3>
+<section id="sec-uitdieping-F" class="level3" data-number="3.9.2">
+<h3 data-number="3.9.2" class="anchored" data-anchor-id="sec-uitdieping-F"><span class="header-section-number">3.9.2</span> De F-verdeling</h3>
 <p>Als H0 juist is, en je zou het experiment duizenden keren herhalen, dan krijg je telkens een andere <em>F</em>-waarde. De verdeling van al die waarden is de <strong>F-verdeling</strong>. Ze heeft twee soorten vrijheidsgraden: die van de teller (<span class="math inline">\(k - 1\)</span>) en die van de noemer (<span class="math inline">\(N - k\)</span>).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
 <span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">F =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">6</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
 <span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
 <span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
@@ -1596,27 +1606,27 @@ Lees de formule
 <span id="cb55-18"><a href="#cb55-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
 <span id="cb55-19"><a href="#cb55-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"F-waarde"</span>,</span>
 <span id="cb55-20"><a href="#cb55-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Dichtheid"</span></span>
-<span id="cb55-21"><a href="#cb55-21" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb55-21"><a href="#cb55-21" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-Fverdeling" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-Fverdeling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-anova_files/figure-html/fig-Fverdeling-1.png" class="img-fluid figure-img" width="576">
+<img src="03-anova_files/figure-html/fig-Fverdeling-1.png" class="img-fluid figure-img" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-Fverdeling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figuur&nbsp;4.2: De F-verdeling met 2 en 237 vrijheidsgraden. Rechts van de stippellijn ligt 5% van de verdeling.
+Figuur&nbsp;3.2: De F-verdeling met 2 en 237 vrijheidsgraden. Rechts van de stippellijn ligt 5% van de verdeling.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-30-contents" aria-controls="callout-30" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-30-contents" aria-controls="callout-30" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Lees de code
+<span class="screen-reader-only">Opmerking</span>Lees de code
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
@@ -1636,11 +1646,11 @@ Lees de code
 <li>De meeste waarden liggen dicht bij 0 en 1. Is H0 juist, dan verschillen de groepsgemiddelden niet meer dan door toeval.</li>
 <li>Vanaf 3.03 ligt maar 5% van de verdeling. Onze <em>F</em> = 41.54 ligt ver buiten de figuur.</li>
 </ul>
-<p>Bij twee groepen is ANOVA overigens hetzelfde als een t-test met <code>var.equal = TRUE</code>: <em>F</em> is dan precies <em>t</em>². Voor de kernstudie (<a href="03-t-test.html#sec-independent" class="quarto-xref"><span>Paragraaf 3.2</span></a>): 6.67² = 44.5.</p>
+<p>Bij twee groepen is ANOVA overigens hetzelfde als een t-test met <code>var.equal = TRUE</code>: <em>F</em> is dan precies <em>t</em>². Voor de kernstudie (<a href="02-t-test.html#sec-independent" class="quarto-xref"><span>Paragraaf 2.2</span></a>): 6.67² = 44.5.</p>
 </section>
 </section>
-<section id="functies-in-dit-hoofdstuk" class="level2" data-number="4.10">
-<h2 data-number="4.10" class="anchored" data-anchor-id="functies-in-dit-hoofdstuk"><span class="header-section-number">4.10</span> Functies in dit hoofdstuk</h2>
+<section id="functies-in-dit-hoofdstuk" class="level2" data-number="3.10">
+<h2 data-number="3.10" class="anchored" data-anchor-id="functies-in-dit-hoofdstuk"><span class="header-section-number">3.10</span> Functies in dit hoofdstuk</h2>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -1713,236 +1723,306 @@ Lees de code
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
-window.document.addEventListener("DOMContentLoaded", function (event) {
-  const toggleBodyColorMode = (bsSheetEl) => {
-    const mode = bsSheetEl.getAttribute("data-mode");
-    const bodyEl = window.document.querySelector("body");
-    if (mode === "dark") {
-      bodyEl.classList.add("quarto-dark");
-      bodyEl.classList.remove("quarto-light");
-    } else {
-      bodyEl.classList.add("quarto-light");
-      bodyEl.classList.remove("quarto-dark");
-    }
-  }
-  const toggleBodyColorPrimary = () => {
-    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
-    if (bsSheetEl) {
-      toggleBodyColorMode(bsSheetEl);
-    }
-  }
-  toggleBodyColorPrimary();  
-  const icon = "";
-  const anchorJS = new window.AnchorJS();
-  anchorJS.options = {
-    placement: 'right',
-    icon: icon
-  };
-  anchorJS.add('.anchored');
-  const isCodeAnnotation = (el) => {
-    for (const clz of el.classList) {
-      if (clz.startsWith('code-annotation-')) {                     
-        return true;
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
       }
+      return false;
     }
-    return false;
-  }
-  const onCopySuccess = function(e) {
-    // button target
-    const button = e.trigger;
-    // don't keep focus
-    button.blur();
-    // flash "checked"
-    button.classList.add('code-copy-button-checked');
-    var currentTitle = button.getAttribute("title");
-    button.setAttribute("title", "Gekopieerd!");
-    let tooltip;
-    if (window.bootstrap) {
-      button.setAttribute("data-bs-toggle", "tooltip");
-      button.setAttribute("data-bs-placement", "left");
-      button.setAttribute("data-bs-title", "Gekopieerd!");
-      tooltip = new bootstrap.Tooltip(button, 
-        { trigger: "manual", 
-          customClass: "code-copy-button-tooltip",
-          offset: [0, -8]});
-      tooltip.show();    
-    }
-    setTimeout(function() {
-      if (tooltip) {
-        tooltip.hide();
-        button.removeAttribute("data-bs-title");
-        button.removeAttribute("data-bs-toggle");
-        button.removeAttribute("data-bs-placement");
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Gekopieerd!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Gekopieerd!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
       }
-      button.setAttribute("title", currentTitle);
-      button.classList.remove('code-copy-button-checked');
-    }, 1000);
-    // clear code selection
-    e.clearSelection();
-  }
-  const getTextToCopy = function(trigger) {
-      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
       for (const childEl of codeEl.children) {
         if (isCodeAnnotation(childEl)) {
           childEl.remove();
         }
       }
       return codeEl.innerText;
-  }
-  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-    text: getTextToCopy
-  });
-  clipboard.on('success', onCopySuccess);
-  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-      text: getTextToCopy,
-      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
     });
-    clipboardModal.on('success', onCopySuccess);
-  }
-    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
-    var mailtoRegex = new RegExp(/^mailto:/);
-      var filterRegex = new RegExp('/' + window.location.host + '/');
-    var isInternal = (href) => {
-        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
     }
-    // Inspect non-navigation links and adorn them if external
- 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
-    for (var i=0; i<links.length; i++) {
-      const link = links[i];
-      if (!isInternal(link.href)) {
-        // undo the damage that might have been done by quarto-nav.js in the case of
-        // links that we want to consider external
-        if (link.dataset.originalHref !== undefined) {
-          link.href = link.dataset.originalHref;
-        }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sdemaeyer2\.github\.io\/statb-cursus\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
-    }
-  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
-    const config = {
-      allowHTML: true,
-      maxWidth: 500,
-      delay: 100,
-      arrow: false,
-      appendTo: function(el) {
-          return el.parentElement;
-      },
-      interactive: true,
-      interactiveBorder: 10,
-      theme: 'quarto',
-      placement: 'bottom-start',
-    };
-    if (contentFn) {
-      config.content = contentFn;
-    }
-    if (onTriggerFn) {
-      config.onTrigger = onTriggerFn;
-    }
-    if (onUntriggerFn) {
-      config.onUntrigger = onUntriggerFn;
-    }
-    window.tippy(el, config); 
-  }
-  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
-  for (var i=0; i<noterefs.length; i++) {
-    const ref = noterefs[i];
-    tippyHover(ref, function() {
-      // use id or data attribute instead here
-      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
-      try { href = new URL(href).hash; } catch {}
-      const id = href.replace(/^#\/?/, "");
-      const note = window.document.getElementById(id);
-      if (note) {
-        return note.innerHTML;
-      } else {
-        return "";
-      }
-    });
-  }
-  const xrefs = window.document.querySelectorAll('a.quarto-xref');
-  const processXRef = (id, note) => {
-    // Strip column container classes
-    const stripColumnClz = (el) => {
-      el.classList.remove("page-full", "page-columns");
-      if (el.children) {
-        for (const child of el.children) {
-          stripColumnClz(child);
-        }
-      }
-    }
-    stripColumnClz(note)
-    if (id === null || id.startsWith('sec-')) {
-      // Special case sections, only their first couple elements
-      const container = document.createElement("div");
-      if (note.children && note.children.length > 2) {
-        container.appendChild(note.children[0].cloneNode(true));
-        for (let i = 1; i < note.children.length; i++) {
-          const child = note.children[i];
-          if (child.tagName === "P" && child.innerText === "") {
-            continue;
-          } else {
-            container.appendChild(child.cloneNode(true));
-            break;
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
           }
         }
-        if (window.Quarto?.typesetMath) {
-          window.Quarto.typesetMath(container);
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
         }
-        return container.innerHTML
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
       } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
         if (window.Quarto?.typesetMath) {
           window.Quarto.typesetMath(note);
         }
-        return note.innerHTML;
-      }
-    } else {
-      // Remove any anchor links if they are present
-      const anchorLink = note.querySelector('a.anchorjs-link');
-      if (anchorLink) {
-        anchorLink.remove();
-      }
-      if (window.Quarto?.typesetMath) {
-        window.Quarto.typesetMath(note);
-      }
-      if (note.classList.contains("callout")) {
-        return note.outerHTML;
-      } else {
-        return note.innerHTML;
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
       }
     }
-  }
-  for (var i=0; i<xrefs.length; i++) {
-    const xref = xrefs[i];
-    tippyHover(xref, undefined, function(instance) {
-      instance.disable();
-      let url = xref.getAttribute('href');
-      let hash = undefined; 
-      if (url.startsWith('#')) {
-        hash = url;
-      } else {
-        try { hash = new URL(url).hash; } catch {}
-      }
-      if (hash) {
-        const id = hash.replace(/^#\/?/, "");
-        const note = window.document.getElementById(id);
-        if (note !== null) {
-          try {
-            const html = processXRef(id, note.cloneNode(true));
-            instance.setContent(html);
-          } finally {
-            instance.enable();
-            instance.show();
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
           }
         } else {
-          // See if we can fetch this
-          fetch(url.split('#')[0])
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
           .then(res => res.text())
           .then(html => {
             const parser = new DOMParser();
             const htmlDoc = parser.parseFromString(html, "text/html");
-            const note = htmlDoc.getElementById(id);
+            const note = htmlDoc.querySelector('main.content');
             if (note !== null) {
-              const html = processXRef(id, note);
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
               instance.setContent(html);
             } 
           }).finally(() => {
@@ -1950,65 +2030,55 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
             instance.show();
           });
         }
-      } else {
-        // See if we can fetch a full url (with no hash to target)
-        // This is a special case and we should probably do some content thinning / targeting
-        fetch(url)
-        .then(res => res.text())
-        .then(html => {
-          const parser = new DOMParser();
-          const htmlDoc = parser.parseFromString(html, "text/html");
-          const note = htmlDoc.querySelector('main.content');
-          if (note !== null) {
-            // This should only happen for chapter cross references
-            // (since there is no id in the URL)
-            // remove the first header
-            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
-              note.children[0].remove();
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
             }
-            const html = processXRef(null, note);
-            instance.setContent(html);
-          } 
-        }).finally(() => {
-          instance.enable();
-          instance.show();
-        });
-      }
-    }, function(instance) {
-    });
-  }
-      let selectedAnnoteEl;
-      const selectorForAnnotation = ( cell, annotation) => {
-        let cellAttr = 'data-code-cell="' + cell + '"';
-        let lineAttr = 'data-code-annotation="' +  annotation + '"';
-        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
-        return selector;
-      }
-      const selectCodeLines = (annoteEl) => {
-        const doc = window.document;
-        const targetCell = annoteEl.getAttribute("data-target-cell");
-        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
-        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
-        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
-        const lineIds = lines.map((line) => {
-          return targetCell + "-" + line;
-        })
-        let top = null;
-        let height = null;
-        let parent = null;
-        if (lineIds.length > 0) {
-            //compute the position of the single el (top and bottom and make a div)
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
             const el = window.document.getElementById(lineIds[0]);
-            top = el.offsetTop;
-            height = el.offsetHeight;
-            parent = el.parentElement.parentElement;
-          if (lineIds.length > 1) {
             const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-            height = bottom - top;
-          }
-          if (top !== null && height !== null && parent !== null) {
-            // cook up a div (if necessary) and position it 
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
             let div = window.document.getElementById("code-annotation-line-highlight");
             if (div === null) {
               div = window.document.createElement("div");
@@ -2016,9 +2086,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
               div.style.position = 'absolute';
               parent.appendChild(div);
             }
-            div.style.top = top - 2 + "px";
-            div.style.height = height + 4 + "px";
-            div.style.left = 0;
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
             let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
             if (gutterDiv === null) {
               gutterDiv = window.document.createElement("div");
@@ -2028,116 +2096,117 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
               const gutter = codeCell.querySelector('.code-annotation-gutter');
               gutter.appendChild(gutterDiv);
             }
-            gutterDiv.style.top = top - 2 + "px";
-            gutterDiv.style.height = height + 4 + "px";
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
           }
-          selectedAnnoteEl = annoteEl;
-        }
-      };
-      const unselectCodeLines = () => {
-        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
-        elementsIds.forEach((elId) => {
-          const div = window.document.getElementById(elId);
-          if (div) {
-            div.remove();
-          }
-        });
-        selectedAnnoteEl = undefined;
-      };
-        // Handle positioning of the toggle
-    window.addEventListener(
-      "resize",
-      throttle(() => {
-        elRect = undefined;
-        if (selectedAnnoteEl) {
-          selectCodeLines(selectedAnnoteEl);
-        }
-      }, 10)
-    );
-    function throttle(fn, ms) {
-    let throttle = false;
-    let timer;
-      return (...args) => {
-        if(!throttle) { // first call gets through
-            fn.apply(this, args);
-            throttle = true;
-        } else { // all the others get throttled
-            if(timer) clearTimeout(timer); // cancel #2
-            timer = setTimeout(() => {
-              fn.apply(this, args);
-              timer = throttle = false;
-            }, ms);
-        }
-      };
-    }
-      // Attach click handler to the DT
-      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
-      for (const annoteDlNode of annoteDls) {
-        annoteDlNode.addEventListener('click', (event) => {
-          const clickedEl = event.target;
-          if (clickedEl !== selectedAnnoteEl) {
-            unselectCodeLines();
-            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
-            if (activeEl) {
-              activeEl.classList.remove('code-annotation-active');
-            }
-            selectCodeLines(clickedEl);
-            clickedEl.classList.add('code-annotation-active');
-          } else {
-            // Unselect the line
-            unselectCodeLines();
-            clickedEl.classList.remove('code-annotation-active');
-          }
-        });
-      }
-  const findCites = (el) => {
-    const parentEl = el.parentElement;
-    if (parentEl) {
-      const cites = parentEl.dataset.cites;
-      if (cites) {
-        return {
-          el,
-          cites: cites.split(' ')
         };
-      } else {
-        return findCites(el.parentElement)
-      }
-    } else {
-      return undefined;
-    }
-  };
-  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-  for (var i=0; i<bibliorefs.length; i++) {
-    const ref = bibliorefs[i];
-    const citeInfo = findCites(ref);
-    if (citeInfo) {
-      tippyHover(citeInfo.el, function() {
-        var popup = window.document.createElement('div');
-        citeInfo.cites.forEach(function(cite) {
-          var citeDiv = window.document.createElement('div');
-          citeDiv.classList.add('hanging-indent');
-          citeDiv.classList.add('csl-entry');
-          var biblioDiv = window.document.getElementById('ref-' + cite);
-          if (biblioDiv) {
-            citeDiv.innerHTML = biblioDiv.innerHTML;
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
           }
-          popup.appendChild(citeDiv);
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
         });
-        return popup.innerHTML;
-      });
+      }
     }
-  }
-});
-</script>
-<nav class="page-navigation">
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollbare code","output":"Scrollbare uitvoer"};
+  </script>
+<nav class="page-navigation" aria-label="Pagina">
   <div class="nav-page nav-page-previous">
-      <a href="./03-t-test.html" class="pagination-link" aria-label="De t-test">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">De t-test</span></span>
+      <a href="./02-t-test.html" class="pagination-link" aria-label="De t-test">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">De t-test</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./05-correlatie.html" class="pagination-link" aria-label="Correlatie">
-        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Correlatie</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./04-kruistabellen.html" class="pagination-link" aria-label="Kruistabellen">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Kruistabellen</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

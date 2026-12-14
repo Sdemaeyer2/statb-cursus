@@ -4,25 +4,25 @@ Het Open Leerpakket (OLP, 2012), dat tot vorig jaar in Statistiek B gebruikt wer
 
 | Oude functie (OLP Functies.R) | Nieuwe aanpak | Hoofdstuk |
 |---|---|---|
-| `tapply(y, x, mean)` | `group_by(x)` + `summarise(gemiddelde = mean(y))` | 3 |
-| `betr.interval()` | `summarise()` met *gemiddelde ± qt() × se* | 3 |
-| `errorbar(y ~ x)`, `errorbar2(y1, y2)` | `ggplot()` + `geom_pointrange()` | 3 |
-| `d(y, x)` | verschil gedeeld door de gepoolde standaardafwijking, met `summarise()` | 3 |
-| `dpaired(t, n)` | gemiddeld verschil gedeeld door de standaardafwijking van de verschillen | 3 |
-| `leveneTest(y, x)` | `leveneTest(y ~ x, data = ...)` (package `car`) | 3, 4 |
+| `tapply(y, x, mean)` | `group_by(x)` + `summarise(gemiddelde = mean(y))` | 2 |
+| `betr.interval()` | `summarise()` met *gemiddelde ± qt() × se* | 2 |
+| `errorbar(y ~ x)`, `errorbar2(y1, y2)` | `ggplot()` + `geom_pointrange()` | 2 |
+| `d(y, x)` | verschil gedeeld door de gepoolde standaardafwijking, met `summarise()` | 2 |
+| `dpaired(t, n)` | gemiddeld verschil gedeeld door de standaardafwijking van de verschillen | 2 |
+| `leveneTest(y, x)` | `leveneTest(y ~ x, data = ...)` (package `car`) | 2, 3 |
 | `summary(lm(...))` en `plot(lm(...))` | `tidy()`, `glance()` en `augment()` (package `broom`), `check_*()` (package `performance`) | 6, 7 |
-| `t.test(Data$y ~ Data$x)` | `t.test(y ~ x, data = Data)` | 3 |
-| `freqtabel()` | `count()` | 2 |
-| `kruistabel.kolom()`, `kruistabel.rij()` | `count()` + `group_by()` + `mutate(percentage = 100 * n / sum(n))` + `pivot_wider()` | 2 |
-| `chi.kwadraat.test()` | `table()` + `chisq.test()` | 2 |
-| `cv.test()` | Cramér's *V* zelf berekenen uit `chisq.test()` | 2 |
-| `etasq()` | `tidy(aov(...))` en `sumsq[1] / sum(sumsq)` | 4 |
-| `bonferroni()` | `pairwise.t.test(..., p.adjust.method = "bonferroni")` | 4 |
+| `t.test(Data$y ~ Data$x)` | `t.test(y ~ x, data = Data)` | 2 |
+| `freqtabel()` | `count()` | 4 |
+| `kruistabel.kolom()`, `kruistabel.rij()` | `count()` + `group_by()` + `mutate(percentage = 100 * n / sum(n))` + `pivot_wider()` | 4 |
+| `chi.kwadraat.test()` | `table()` + `chisq.test()` | 4 |
+| `cv.test()` | Cramér's *V* zelf berekenen uit `chisq.test()` | 4 |
+| `etasq()` | `tidy(aov(...))` en `sumsq[1] / sum(sumsq)` | 3 |
+| `bonferroni()` | `pairwise.t.test(..., p.adjust.method = "bonferroni")` | 3 |
 | `cor.prob()` | `corr.test()` (package `psych`) | 5 |
-| `standaardfout()` | `sd(x) / sqrt(n())` in `summarise()` | 3 |
+| `standaardfout()` | `sd(x) / sqrt(n())` in `summarise()` | 2 |
 | `gemabsafw()`, `interkwartiel()`, `reikwijdte()` | `mean(abs(x - mean(x)))`, `IQR()`, `range()` in `summarise()` | |
 | `zscore()` | `scale()` of `(x - mean(x)) / sd(x)` | 8, 9 |
-| `plotCI()`, `effectplot()` | `ggplot()` met `geom_pointrange()`, of `geom_smooth(method = "lm")` met `colour` | 3, 4, 9 |
+| `plotCI()`, `effectplot()` | `ggplot()` met `geom_pointrange()`, of `geom_smooth(method = "lm")` met `colour` | 2, 3, 9 |
 | `Anova()`, `linearHypothesis()` (kopieën uit `car`) | rechtstreeks uit het package `car` | |
 | `scatterplot(y ~ x \| groep)` (package `car`) | `ggplot()` + `geom_point()` + `geom_smooth(method = "lm")` | 5, 6, 9 |
 

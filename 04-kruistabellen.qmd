@@ -150,7 +150,7 @@ Ondertitels |>
 In de Engelse conditie haalde meer dan de helft (52.5%) niveau B2, in de Spaanse 21.2% en zonder ondertitels 16.2%. De percentages per rij tellen op tot 100. (17 / 80 is precies 21.25%; R rondt zo'n 5 op het einde af naar het even cijfer, vandaar 21.2.)
 
 ::: {.callout-note icon=false}
-## Oefening 2.1
+## Oefening 4.1
 
 a) Een onderzoeker wil weten of het geslacht een effect heeft op het halen van niveau B2. Ze zet `geslacht` in de rijen en `niveau_B2` in de kolommen. Percenteert ze per rij of per kolom?
 
@@ -160,7 +160,7 @@ c) Iemand percenteert per kolom in de tabel van conditie × niveau B2 (conditie 
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 2.1
+## Respons 4.1
 
 a) Geslacht is de onafhankelijke variabele en staat in de rijen: ze percenteert **per rij**.
 
@@ -458,7 +458,7 @@ In de Engelse conditie haalde 52.5% van de studenten niveau B2, tegenover 21.2% 
 :::
 
 ::: {.callout-note icon=false}
-## Oefening 2.2
+## Oefening 4.2
 
 Gebruik `Ondertitels`.
 
@@ -470,7 +470,7 @@ Voeg bij beide toetsen het argument `correct = FALSE` toe aan `chisq.test()`. Wa
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 2.2
+## Respons 4.2
 
 **a) Voorkennis**
 
@@ -560,7 +560,7 @@ Van de vrouwen haalde 27.2% (41 van 151) niveau B2, van de mannen 34.8% (31 van 
 ## In een andere context
 
 ::: {.callout-note icon=false}
-## Oefening 2.3: veiligheid
+## Oefening 4.3: veiligheid
 
 Een politiezone bevroeg 500 inwoners. Ze wil weten of de woonbuurt samenhangt met de kans om in het voorbije jaar slachtoffer te zijn geweest van fietsdiefstal. De onderzoekers geven enkel de tellingen door (fictieve gegevens):
 
@@ -596,7 +596,7 @@ Volg vanaf daar het stappenplan. Wat besluit je?
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 2.3
+## Respons 4.3
 
 ```{r}
 diefstal <- tribble(
@@ -648,7 +648,7 @@ Let op met causale taal: de woonbuurt werd niet willekeurig toegewezen. Er kunne
 ## Code lezen
 
 ::: {.callout-note icon=false}
-## Oefening 2.4: voorspel
+## Oefening 4.4: voorspel
 
 Voorspel, zonder de code uit te voeren: hoeveel rijen heeft het resultaat, en waarom zijn de percentages anders dan in de tabel in dit hoofdstuk?
 
@@ -666,9 +666,9 @@ Ondertitels |>
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 2.4
+## Respons 4.4
 
-Het resultaat heeft zes rijen: één per combinatie van conditie en niveau. Maar er wordt gegroepeerd per **niveau**, niet per conditie. De percentages tellen dus op tot 100 binnen "ja" en binnen "nee". Je leest: *van de studenten die B2 haalden, zat 58.3% in de Engelse conditie*. Dat is percenteren in de verkeerde richting voor onze onderzoeksvraag (zie oefening 2.1c).
+Het resultaat heeft zes rijen: één per combinatie van conditie en niveau. Maar er wordt gegroepeerd per **niveau**, niet per conditie. De percentages tellen dus op tot 100 binnen "ja" en binnen "nee". Je leest: *van de studenten die B2 haalden, zat 58.3% in de Engelse conditie*. Dat is percenteren in de verkeerde richting voor onze onderzoeksvraag (zie oefening 4.1c).
 
 ```{r}
 Ondertitels |>
@@ -684,7 +684,7 @@ Ondertitels |>
 :::
 
 ::: {.callout-note icon=false}
-## Oefening 2.5: zoek de fout
+## Oefening 4.5: zoek de fout
 
 Deze code moet per conditie het percentage studenten geven dat B2 haalde. De code werkt zonder foutmelding, maar de percentages zijn veel te klein. Waar zit de fout?
 
@@ -702,7 +702,7 @@ Ondertitels |>
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 2.5
+## Respons 4.5
 
 Er ontbreekt `group_by(conditie)` vóór `mutate()`. Nu deelt `sum(n)` door alle 240 studenten, en krijg je bijvoorbeeld 42 / 240 = 17.5% voor de Engelse conditie, in plaats van 42 / 80 = 52.5%. Zo percenteer je over de hele tabel. Ook hier helpt enkel lezen: R ziet geen fout.
 :::
@@ -710,7 +710,7 @@ Er ontbreekt `group_by(conditie)` vóór `mutate()`. Nu deelt `sum(n)` door alle
 ## Werken met AI
 
 ::: {.callout-note icon=false}
-## Oefening 2.6: laat AI de code schrijven, en controleer ze
+## Oefening 4.6: laat AI de code schrijven, en controleer ze
 
 1. Geef een AI-assistent naar keuze deze prompt:
 
@@ -736,9 +736,9 @@ native pipe |>. Gebruik geen andere packages dan de tidyverse.
 :::
 
 ::: {.callout-tip collapse="true"}
-## Respons 2.6
+## Respons 4.6
 
-AI-assistenten schrijven vaak `prop.table(table(...))` zonder `margin`-argument: dan percenteer je over de hele tabel, zoals in oefening 2.5. Met `margin = 1` percenteer je per rij, met `margin = 2` per kolom. Een andere veelvoorkomende fout is een Cramér's *V* zonder wortel, of met *k* het *grootste* in plaats van het kleinste aantal categorieën. Voor deze 2 × 2-tabel maakt dat laatste geen verschil, voor een 3 × 2-tabel wel.
+AI-assistenten schrijven vaak `prop.table(table(...))` zonder `margin`-argument: dan percenteer je over de hele tabel, zoals in oefening 4.5. Met `margin = 1` percenteer je per rij, met `margin = 2` per kolom. Een andere veelvoorkomende fout is een Cramér's *V* zonder wortel, of met *k* het *grootste* in plaats van het kleinste aantal categorieën. Voor deze 2 × 2-tabel maakt dat laatste geen verschil, voor een 3 × 2-tabel wel.
 
 Laat de AI ook uitleggen waarom ze een bepaald package kiest. Code die werkt op de pc van de AI, werkt niet noodzakelijk op de jouwe.
 :::
