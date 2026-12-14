@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="nl" xml:lang="nl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Bijlage A — De ondertitelstudie – Bivariate en multivariate statistiek</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./99-functies.html" rel="next">
+<link href="./09-lingua-franca.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-143c0eed703e8b865dd62e6df5846b82.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Geen resultaten",
+    "search-matching-documents-text": "Gevonden documenten",
+    "search-copy-link-title": "Kopieer link om te zoeken",
+    "search-hide-matches-text": "Extra overeenkomsten verbergen",
+    "search-more-match-text": "meer overeenkomst in dit document",
+    "search-more-matches-text": "meer overeenkomsten in dit document",
+    "search-clear-button-title": "Wissen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuleren",
+    "search-submit-button-title": "Verzenden",
+    "search-label": "Zoeken"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./98-ondertitelstudie.html">Bijlagen</a></li><li class="breadcrumb-item"><a href="./98-ondertitelstudie.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">De ondertitelstudie</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Zoeken" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Bivariate en multivariate statistiek</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Zoeken"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ten geleide</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-aan-de-slag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aan de slag met R</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-analysetechniek.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">De keuze van de meest gepaste analysetechniek</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-kruistabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Kruistabellen</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-t-test.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">De t-test</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">ANOVA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Correlatie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-bivariate-regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Bivariate regressie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-assumpties.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Assumpties bij regressieanalyse</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-meervoudige-regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Meervoudige regressie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-lingua-franca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressie als lingua franca</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Bijlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Schakel sectie">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./98-ondertitelstudie.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">De ondertitelstudie</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./99-functies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Van de oude naar de nieuwe code</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Inhoudsopgave</h2>
+   
+  <ul>
+  <li><a href="#het-verhaal" id="toc-het-verhaal" class="nav-link active" data-scroll-target="#het-verhaal"><span class="header-section-number">A.1</span> Het verhaal</a></li>
+  <li><a href="#codeboek" id="toc-codeboek" class="nav-link" data-scroll-target="#codeboek"><span class="header-section-number">A.2</span> Codeboek</a></li>
+  <li><a href="#de-data-inladen" id="toc-de-data-inladen" class="nav-link" data-scroll-target="#de-data-inladen"><span class="header-section-number">A.3</span> De data inladen</a></li>
+  <li><a href="#sec-formaten" id="toc-sec-formaten" class="nav-link" data-scroll-target="#sec-formaten"><span class="header-section-number">A.4</span> Lang of breed?</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./98-ondertitelstudie.html">Bijlagen</a></li><li class="breadcrumb-item"><a href="./98-ondertitelstudie.html"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">De ondertitelstudie</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ondertitelstudie" class="quarto-section-identifier">Bijlage A — De ondertitelstudie</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Doorheen dit boek gebruiken we één leidend voorbeeld: een studie naar het effect van ondertitels op het leren van Engels. Zo leer je de context en de variabelen één keer kennen, en kan je je aandacht richten op de technieken. In de oefeningen werk je daarnaast met andere voorbeelden, zodat je leert wat je hier leert ook toe te passen in een andere context.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Alle data zijn gesimuleerd
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>De studie is gebaseerd op echt onderzoek (Frumuselu, De Maeyer, Donche &amp; Gutiérrez Colon Plana, 2015), maar alle data in dit boek zijn <strong>gesimuleerd</strong>. Ze geven geen echte personen weer. Het vervolgonderzoek is volledig fictief. Het script waarmee de data gemaakt zijn, staat in de map <code>data-raw</code>.</p>
+</div>
+</div>
+<section id="het-verhaal" class="level2" data-number="A.1">
+<h2 data-number="A.1" class="anchored" data-anchor-id="het-verhaal"><span class="header-section-number">A.1</span> Het verhaal</h2>
+<p>Leer je een vreemde taal beter als je series kijkt met ondertitels? En maakt het uit in welke taal die ondertitels staan?</p>
+<p>In de <strong>kernstudie</strong> keken 36 Spaanstalige studenten 26 weken lang elke week een half uur naar de Amerikaanse serie <em>Friends</em>. Ze werden willekeurig verdeeld over drie condities:</p>
+<ul>
+<li><strong>Engels</strong>: met Engelse ondertitels (de taal die ze leren);</li>
+<li><strong>Spaans</strong>: met Spaanse ondertitels (hun moedertaal);</li>
+<li><strong>Geen</strong>: zonder ondertitels.</li>
+</ul>
+<p>Op drie momenten (bij het begin, halfweg en op het einde) voerden ze een gesprek in het Engels. Daaruit werd een score voor <strong>fluency</strong> berekend: hoe vlot en gevarieerd ze spraken.</p>
+<p>In het <strong>vervolgonderzoek</strong> herhaalden de onderzoekers de studie op grotere schaal, met 240 studenten. Ze verzamelden extra gegevens: de voorkennis Engels bij de start, het geslacht, hoeveel Engelstalige media studenten thuis kijken, hun motivatie, en of ze op het einde het niveau B2 haalden.</p>
+</section>
+<section id="codeboek" class="level2" data-number="A.2">
+<h2 data-number="A.2" class="anchored" data-anchor-id="codeboek"><span class="header-section-number">A.2</span> Codeboek</h2>
+<p>De kernstudie bestaat in twee formaten met precies dezelfde gegevens (zie <a href="#sec-formaten" class="quarto-xref"><span>Paragraaf A.4</span></a>). Voor de eerste analyses gebruik je best het brede formaat.</p>
+<p><strong><code>Ondertitels_kern_breed</code></strong>: 36 rijen, breed formaat: één rij per student, elke meting in een eigen kolom.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variabele</th>
+<th>Betekenis</th>
+<th>Meetniveau</th>
+<th>Waarden</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>student</code></td>
+<td>studentnummer</td>
+<td>nominaal</td>
+<td>1 tot 36</td>
+</tr>
+<tr class="even">
+<td><code>conditie</code></td>
+<td>soort ondertitels</td>
+<td>nominaal (3 categorieën)</td>
+<td>Engels, Spaans, Geen</td>
+</tr>
+<tr class="odd">
+<td><code>fluency_begin</code></td>
+<td>fluency bij het begin</td>
+<td>kwantitatief</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>fluency_midden</code></td>
+<td>fluency na 12 weken</td>
+<td>kwantitatief</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>fluency_einde</code></td>
+<td>fluency na 26 weken</td>
+<td>kwantitatief</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>Ondertitels_kern</code></strong>: 108 rijen (36 studenten × 3 metingen), lang formaat: één rij per student per meting.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variabele</th>
+<th>Betekenis</th>
+<th>Meetniveau</th>
+<th>Waarden</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>student</code></td>
+<td>studentnummer</td>
+<td>nominaal</td>
+<td>1 tot 36</td>
+</tr>
+<tr class="even">
+<td><code>conditie</code></td>
+<td>soort ondertitels</td>
+<td>nominaal (3 categorieën)</td>
+<td>Engels, Spaans, Geen</td>
+</tr>
+<tr class="odd">
+<td><code>meting</code></td>
+<td>meetmoment</td>
+<td>ordinaal (3 categorieën)</td>
+<td>begin, midden, einde</td>
+</tr>
+<tr class="even">
+<td><code>fluency</code></td>
+<td>fluency-score</td>
+<td>kwantitatief</td>
+<td>ongeveer 90 tot 135</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>Ondertitels</code></strong>: 240 rijen (één per student), breed formaat: elke meting in een eigen kolom.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variabele</th>
+<th>Betekenis</th>
+<th>Meetniveau</th>
+<th>Waarden</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>student</code></td>
+<td>studentnummer</td>
+<td>nominaal</td>
+<td>101 tot 340</td>
+</tr>
+<tr class="even">
+<td><code>conditie</code></td>
+<td>soort ondertitels</td>
+<td>nominaal (3 categorieën)</td>
+<td>Engels, Spaans, Geen</td>
+</tr>
+<tr class="odd">
+<td><code>voorkennis</code></td>
+<td>voorkennis Engels bij de start</td>
+<td>ordinaal (2 categorieën)</td>
+<td>laag, hoog</td>
+</tr>
+<tr class="even">
+<td><code>geslacht</code></td>
+<td>geslacht</td>
+<td>nominaal (2 categorieën)</td>
+<td>vrouw, man</td>
+</tr>
+<tr class="odd">
+<td><code>media_uren</code></td>
+<td>uren per week Engelstalige media thuis</td>
+<td>kwantitatief (ratio)</td>
+<td>0 tot ongeveer 40</td>
+</tr>
+<tr class="even">
+<td><code>motivatie</code></td>
+<td>motivatie om Engels te leren (schaalscore)</td>
+<td>kwantitatief</td>
+<td>1 (laag) tot 5 (hoog)</td>
+</tr>
+<tr class="odd">
+<td><code>fluency_begin</code></td>
+<td>fluency bij de start</td>
+<td>kwantitatief</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>fluency_midden</code></td>
+<td>fluency na 12 weken</td>
+<td>kwantitatief</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>fluency_einde</code></td>
+<td>fluency na 26 weken</td>
+<td>kwantitatief</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>niveau_B2</code></td>
+<td>haalde de student op het einde niveau B2?</td>
+<td>nominaal (2 categorieën)</td>
+<td>nee, ja</td>
+</tr>
+</tbody>
+</table>
+<p>Zoals in echte data ontbreken er een paar waarden (bij <code>motivatie</code> en <code>fluency_midden</code>), en zijn er enkele uitschieters.</p>
+</section>
+<section id="de-data-inladen" class="level2" data-number="A.3">
+<h2 data-number="A.3" class="anchored" data-anchor-id="de-data-inladen"><span class="header-section-number">A.3</span> De data inladen</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Ondertitels_kern_breed.RData"</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Ondertitels_kern.RData"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Ondertitels.RData"</span>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Ondertitels</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 240 x 10
+   student conditie voorkennis geslacht media_uren motivatie fluency_begin
+     &lt;int&gt; &lt;fct&gt;    &lt;fct&gt;      &lt;fct&gt;         &lt;dbl&gt;     &lt;dbl&gt;         &lt;dbl&gt;
+ 1     101 Engels   laag       vrouw           0.5       2.1         103. 
+ 2     102 Engels   laag       man             4.9       2.3         112. 
+ 3     103 Engels   laag       vrouw           2.2       4.4         102. 
+ 4     104 Engels   laag       vrouw           0.9       3           103. 
+ 5     105 Engels   laag       vrouw           9.5       3.1         115. 
+ 6     106 Engels   laag       vrouw           1.3       2.3          96.2
+ 7     107 Engels   laag       vrouw           3.1       3.1         101  
+ 8     108 Engels   laag       vrouw           3.7       2.3         113. 
+ 9     109 Engels   laag       man             4         3.7         104. 
+10     110 Engels   laag       vrouw           3.6       3.4         100. 
+# i 230 more rows
+# i 3 more variables: fluency_midden &lt;dbl&gt;, fluency_einde &lt;dbl&gt;,
+#   niveau_B2 &lt;fct&gt;</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de output
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Een <em>tibble</em> toont bovenaan het aantal rijen en kolommen, en onder elke kolomnaam het type:</p>
+<ul>
+<li><code>&lt;fct&gt;</code> (<em>factor</em>): een kwalitatieve variabele, zoals <code>conditie</code>;</li>
+<li><code>&lt;dbl&gt;</code> (<em>double</em>) of <code>&lt;int&gt;</code> (<em>integer</em>): een getal, zoals <code>fluency</code>.</li>
+</ul>
+<p>Het type in R zegt dus al veel over het meetniveau. Let wel op: een getal kan ook een code zijn (zoals <code>student</code>), en dan is de variabele toch kwalitatief.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-formaten" class="level2" data-number="A.4">
+<h2 data-number="A.4" class="anchored" data-anchor-id="sec-formaten"><span class="header-section-number">A.4</span> Lang of breed?</h2>
+<p>Dezelfde gegevens kan je op twee manieren in een tabel zetten. Neem de eerste twee studenten van de kernstudie.</p>
+<p>In <strong>breed formaat</strong> heeft elke student één rij, en elke meting een eigen kolom:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>Ondertitels_kern_breed <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(student <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 x 5
+  student conditie fluency_begin fluency_midden fluency_einde
+    &lt;int&gt; &lt;fct&gt;            &lt;dbl&gt;          &lt;dbl&gt;         &lt;dbl&gt;
+1       1 Engels           101.            104.          117.
+2       2 Spaans            98.8           107.          111.</code></pre>
+</div>
+</div>
+<p>In <strong>lang formaat</strong> heeft elke combinatie van student en meting een eigen rij. Alle fluency-scores staan in één kolom, en een extra kolom <code>meting</code> zegt over welk meetmoment het gaat:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>Ondertitels_kern <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(student <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 x 4
+  student conditie meting fluency
+    &lt;int&gt; &lt;fct&gt;    &lt;fct&gt;    &lt;dbl&gt;
+1       1 Engels   begin    101. 
+2       1 Engels   midden   104. 
+3       1 Engels   einde    117. 
+4       2 Spaans   begin     98.8
+5       2 Spaans   midden   107. 
+6       2 Spaans   einde    111. </code></pre>
+</div>
+</div>
+<p>Beide tabellen bevatten exact dezelfde zes scores. Welk formaat het handigst is, hangt af van wat je wil doen:</p>
+<div id="tbl-formaten" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-formaten-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabel&nbsp;A.1: Breed of lang formaat
+</figcaption>
+<div aria-describedby="tbl-formaten-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Je wil …</th>
+<th>Handigst formaat</th>
+<th>Waarom</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>groepen vergelijken op één meting (t-test, ANOVA)</td>
+<td>breed</td>
+<td>je kiest gewoon de kolom, bv. <code>fluency_einde</code></td>
+</tr>
+<tr class="even">
+<td>twee metingen van dezelfde persoon vergelijken (gepaarde t-test)</td>
+<td>breed</td>
+<td>de metingen staan naast elkaar; een verschilscore is één <code>mutate()</code></td>
+</tr>
+<tr class="odd">
+<td>alle metingen samen tekenen of samenvatten per meting</td>
+<td>lang</td>
+<td><code>meting</code> kan op de x-as of in <code>group_by()</code></td>
+</tr>
+<tr class="even">
+<td>modellen voor herhaalde metingen (buiten dit boek)</td>
+<td>lang</td>
+<td>die verwachten één rij per meting</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Je zet de ene vorm om in de andere met <code>pivot_longer()</code> en <code>pivot_wider()</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>Ondertitels_kern_breed <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(fluency_begin, fluency_midden, fluency_einde),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"meting"</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_prefix =</span> <span class="st">"fluency_"</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"fluency"</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 108 x 4
+   student conditie meting fluency
+     &lt;int&gt; &lt;fct&gt;    &lt;chr&gt;    &lt;dbl&gt;
+ 1       1 Engels   begin    101. 
+ 2       1 Engels   midden   104. 
+ 3       1 Engels   einde    117. 
+ 4       2 Spaans   begin     98.8
+ 5       2 Spaans   midden   107. 
+ 6       2 Spaans   einde    111. 
+ 7       3 Geen     begin    105. 
+ 8       3 Geen     midden   102. 
+ 9       3 Geen     einde    101. 
+10       4 Engels   begin    102. 
+# i 98 more rows</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>pivot_longer()</code>: zet kolommen onder elkaar, van breed naar lang.</li>
+<li><code>cols = c(...)</code>: welke kolommen onder elkaar moeten.</li>
+<li><code>names_to = "meting"</code>: de oude kolomnamen komen in een nieuwe kolom <code>meting</code>.</li>
+<li><code>names_prefix = "fluency_"</code>: haal “fluency_” van de namen af, zodat er “begin”, “midden” en “einde” overblijft.</li>
+<li><code>values_to = "fluency"</code>: de scores komen in een nieuwe kolom <code>fluency</code>.</li>
+</ul>
+<p>Omgekeerd, van lang naar breed, gebruik je <code>pivot_wider(names_from = meting, values_from = fluency, names_prefix = "fluency_")</code>.</p>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Gekopieerd!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Gekopieerd!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./09-lingua-franca.html" class="pagination-link" aria-label="Regressie als lingua franca">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressie als lingua franca</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./99-functies.html" class="pagination-link" aria-label="Van de oude naar de nieuwe code">
+        <span class="nav-page-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Van de oude naar de nieuwe code</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

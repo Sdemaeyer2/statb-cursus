@@ -1,0 +1,150 @@
+# De ondertitelstudie {#sec-ondertitelstudie}
+
+```{r}
+#| include: false
+library(tidyverse)
+load("data/Ondertitels_kern_breed.RData")
+load("data/Ondertitels_kern.RData")
+load("data/Ondertitels.RData")
+```
+
+Doorheen dit boek gebruiken we één leidend voorbeeld: een studie naar het effect van ondertitels op het leren van Engels. Zo leer je de context en de variabelen één keer kennen, en kan je je aandacht richten op de technieken. In de oefeningen werk je daarnaast met andere voorbeelden, zodat je leert wat je hier leert ook toe te passen in een andere context.
+
+::: callout-warning
+## Alle data zijn gesimuleerd
+
+De studie is gebaseerd op echt onderzoek (Frumuselu, De Maeyer, Donche & Gutiérrez Colon Plana, 2015), maar alle data in dit boek zijn **gesimuleerd**. Ze geven geen echte personen weer. Het vervolgonderzoek is volledig fictief. Het script waarmee de data gemaakt zijn, staat in de map `data-raw`.
+:::
+
+## Het verhaal
+
+Leer je een vreemde taal beter als je series kijkt met ondertitels? En maakt het uit in welke taal die ondertitels staan?
+
+In de **kernstudie** keken 36 Spaanstalige studenten 26 weken lang elke week een half uur naar de Amerikaanse serie *Friends*. Ze werden willekeurig verdeeld over drie condities:
+
+- **Engels**: met Engelse ondertitels (de taal die ze leren);
+- **Spaans**: met Spaanse ondertitels (hun moedertaal);
+- **Geen**: zonder ondertitels.
+
+Op drie momenten (bij het begin, halfweg en op het einde) voerden ze een gesprek in het Engels. Daaruit werd een score voor **fluency** berekend: hoe vlot en gevarieerd ze spraken.
+
+In het **vervolgonderzoek** herhaalden de onderzoekers de studie op grotere schaal, met 240 studenten. Ze verzamelden extra gegevens: de voorkennis Engels bij de start, het geslacht, hoeveel Engelstalige media studenten thuis kijken, hun motivatie, en of ze op het einde het niveau B2 haalden.
+
+## Codeboek
+
+De kernstudie bestaat in twee formaten met precies dezelfde gegevens (zie @sec-formaten). Voor de eerste analyses gebruik je best het brede formaat.
+
+**`Ondertitels_kern_breed`**: 36 rijen, breed formaat: één rij per student, elke meting in een eigen kolom.
+
+| Variabele | Betekenis | Meetniveau | Waarden |
+|---|---|---|---|
+| `student` | studentnummer | nominaal | 1 tot 36 |
+| `conditie` | soort ondertitels | nominaal (3 categorieën) | Engels, Spaans, Geen |
+| `fluency_begin` | fluency bij het begin | kwantitatief | |
+| `fluency_midden` | fluency na 12 weken | kwantitatief | |
+| `fluency_einde` | fluency na 26 weken | kwantitatief | |
+
+**`Ondertitels_kern`**: 108 rijen (36 studenten × 3 metingen), lang formaat: één rij per student per meting.
+
+| Variabele | Betekenis | Meetniveau | Waarden |
+|---|---|---|---|
+| `student` | studentnummer | nominaal | 1 tot 36 |
+| `conditie` | soort ondertitels | nominaal (3 categorieën) | Engels, Spaans, Geen |
+| `meting` | meetmoment | ordinaal (3 categorieën) | begin, midden, einde |
+| `fluency` | fluency-score | kwantitatief | ongeveer 90 tot 135 |
+
+**`Ondertitels`**: 240 rijen (één per student), breed formaat: elke meting in een eigen kolom.
+
+| Variabele | Betekenis | Meetniveau | Waarden |
+|---|---|---|---|
+| `student` | studentnummer | nominaal | 101 tot 340 |
+| `conditie` | soort ondertitels | nominaal (3 categorieën) | Engels, Spaans, Geen |
+| `voorkennis` | voorkennis Engels bij de start | ordinaal (2 categorieën) | laag, hoog |
+| `geslacht` | geslacht | nominaal (2 categorieën) | vrouw, man |
+| `media_uren` | uren per week Engelstalige media thuis | kwantitatief (ratio) | 0 tot ongeveer 40 |
+| `motivatie` | motivatie om Engels te leren (schaalscore) | kwantitatief | 1 (laag) tot 5 (hoog) |
+| `fluency_begin` | fluency bij de start | kwantitatief | |
+| `fluency_midden` | fluency na 12 weken | kwantitatief | |
+| `fluency_einde` | fluency na 26 weken | kwantitatief | |
+| `niveau_B2` | haalde de student op het einde niveau B2? | nominaal (2 categorieën) | nee, ja |
+
+Zoals in echte data ontbreken er een paar waarden (bij `motivatie` en `fluency_midden`), en zijn er enkele uitschieters.
+
+## De data inladen
+
+```{r}
+#| eval: false
+library(tidyverse)
+
+load("data/Ondertitels_kern_breed.RData")
+load("data/Ondertitels_kern.RData")
+load("data/Ondertitels.RData")
+```
+
+```{r}
+Ondertitels
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de output
+
+Een *tibble* toont bovenaan het aantal rijen en kolommen, en onder elke kolomnaam het type:
+
+- `<fct>` (*factor*): een kwalitatieve variabele, zoals `conditie`;
+- `<dbl>` (*double*) of `<int>` (*integer*): een getal, zoals `fluency`.
+
+Het type in R zegt dus al veel over het meetniveau. Let wel op: een getal kan ook een code zijn (zoals `student`), en dan is de variabele toch kwalitatief.
+:::
+
+## Lang of breed? {#sec-formaten}
+
+Dezelfde gegevens kan je op twee manieren in een tabel zetten. Neem de eerste twee studenten van de kernstudie.
+
+In **breed formaat** heeft elke student één rij, en elke meting een eigen kolom:
+
+```{r}
+Ondertitels_kern_breed |>
+  filter(student %in% c(1, 2))
+```
+
+In **lang formaat** heeft elke combinatie van student en meting een eigen rij. Alle fluency-scores staan in één kolom, en een extra kolom `meting` zegt over welk meetmoment het gaat:
+
+```{r}
+Ondertitels_kern |>
+  filter(student %in% c(1, 2))
+```
+
+Beide tabellen bevatten exact dezelfde zes scores. Welk formaat het handigst is, hangt af van wat je wil doen:
+
+| Je wil ... | Handigst formaat | Waarom |
+|---|---|---|
+| groepen vergelijken op één meting (t-test, ANOVA) | breed | je kiest gewoon de kolom, bv. `fluency_einde` |
+| twee metingen van dezelfde persoon vergelijken (gepaarde t-test) | breed | de metingen staan naast elkaar; een verschilscore is één `mutate()` |
+| alle metingen samen tekenen of samenvatten per meting | lang | `meting` kan op de x-as of in `group_by()` |
+| modellen voor herhaalde metingen (buiten dit boek) | lang | die verwachten één rij per meting |
+
+: Breed of lang formaat {#tbl-formaten}
+
+Je zet de ene vorm om in de andere met `pivot_longer()` en `pivot_wider()`:
+
+```{r}
+Ondertitels_kern_breed |>
+  pivot_longer(
+    cols = c(fluency_begin, fluency_midden, fluency_einde),
+    names_to = "meting",
+    names_prefix = "fluency_",
+    values_to = "fluency"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `pivot_longer()`: zet kolommen onder elkaar, van breed naar lang.
+- `cols = c(...)`: welke kolommen onder elkaar moeten.
+- `names_to = "meting"`: de oude kolomnamen komen in een nieuwe kolom `meting`.
+- `names_prefix = "fluency_"`: haal "fluency_" van de namen af, zodat er "begin", "midden" en "einde" overblijft.
+- `values_to = "fluency"`: de scores komen in een nieuwe kolom `fluency`.
+
+Omgekeerd, van lang naar breed, gebruik je `pivot_wider(names_from = meting, values_from = fluency, names_prefix = "fluency_")`.
+:::

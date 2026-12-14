@@ -1,0 +1,87 @@
+# Ten geleide {.unnumbered}
+
+::: callout-warning
+## Werkversie
+
+Dit is een werkversie van een nieuwe cursus voor het vak "Statistiek B" aan de Universiteit Antwerpen (Faculteit Sociale Wetenschappen). Alle hoofdstukken zijn uitgewerkt. Ten opzichte van het OLP verviel het hoofdstuk over ANCOVA en ANOVA met meerdere factoren: wat studenten daarover moeten weten, zit in hoofdstuk 9, *Regressie als lingua franca* (in het OLP hoofdstuk 10). Logistische regressie (hoofdstuk 11 in het OLP) valt buiten deze cursus.
+:::
+
+## Waarover gaat deze cursus?
+
+Deze cursus geeft een inleiding in de meest gebruikte bivariate en multivariate technieken uit de statistiek voor de menswetenschappen: kruistabellen, de t-test, ANOVA, correlatie en (meervoudige) regressieanalyse. Het belangrijkste doel: je *inzicht* verhogen. We lichten concepten zoveel mogelijk niet-wiskundig toe, met realistische voorbeelden uit de menswetenschappen.
+
+## Wat is er nieuw?
+
+Tot vorig jaar werkten we met een Open Leerpakket (OLP) dat nu vervangen wordt door deze cursus. Hieronder de belangrijkste verschillen ten opzichte van het OLP. 
+
+- **Eén leidend voorbeeld.** Doorheen het boek volgen we één (gesimuleerde) studie: het effect van ondertitels op het leren van Engels (zie @sec-ondertitelstudie). Elke techniek beantwoordt een andere vraag over dezelfde studie. In de oefeningen werk je daarnaast met andere contexten.
+- **Moderne R-code.** We werken met de `tidyverse` en met gangbare packages die je op elke pc kan installeren. Het eigen functiebestand *OLP Functies.R* is niet meer nodig.
+- **Leesbare code.** Elke functie en elk argument staat op een eigen regel. Bij nieuwe code vind je een kader *Lees de code* dat regel per regel uitlegt wat er gebeurt.
+- **Oefening en respons samen.** De respons staat direct onder de oefening, niet meer achteraan het hoofdstuk. Online is de respons ingeklapt: probeer eerst zelf, klap dan open.
+- **Formules in gewone taal.** Bij elke formule vind je een kader *Lees de formule*: wat ze in woorden zegt, een rekenvoorbeeld stap voor stap, en hoe de formule terugkomt in de R-code. Je hoeft geen wiskundige achtergrond te hebben.
+- **Code lezen en werken met AI.** Elk hoofdstuk eindigt met oefeningen om code te leren lezen, en met een oefening om een AI-assistent code te laten schrijven en die kritisch na te kijken.
+
+## Hoe is het boek opgebouwd?
+
+Elk hoofdstuk volgt dezelfde opbouw:
+
+1. **Doelstellingen**: wat je na het hoofdstuk kan.
+2. **Uitleg en voorbeelden**, telkens met de R-code en kaders *Lees de formule* en *Lees de code*.
+3. **Oefeningen** met de respons eronder.
+4. **Code lezen**: voorspel wat code doet, en spoor fouten op.
+5. **Werken met AI**: een promptopdracht met een controlelijst.
+6. **Uitdiepingen**: voor wie wil begrijpen *waarom* iets zo berekend wordt, bijvoorbeeld wat vrijheidsgraden zijn. In de tekst verwijzen we ernaar waar het idee opduikt; wie het (nog) niet nodig heeft, kan ze overslaan.
+7. **Functies in dit hoofdstuk**: een overzicht om terug te vinden wat je leerde.
+
+## Online of op papier?
+
+Het boek bestaat in twee vormen uit dezelfde bron:
+
+- **Online (HTML)**: met ingeklapte responsen, kopieerbare code en links naar interactieve uitleg en zelftesten op de cursuswebsite.
+- **Pdf**: om af te drukken en in te noteren. De responsen staan er uitgeschreven onder de oefening.
+
+## Kaders
+
+In elk hoofdstuk kom je dezelfde kaders tegen. Zo zien ze eruit:
+
+::: {.callout-note icon=false}
+## Oefening
+
+Een opdracht om zelf te doen. De oefeningen zijn per hoofdstuk genummerd (oefening 3.2 is de tweede oefening in hoofdstuk 3).
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons
+
+Een uitgewerkt antwoord bij de oefening erboven. Online is de respons ingeklapt: klik op de titel om ze te openen. In de pdf staat ze uitgeschreven.
+:::
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+Een formule in gewone taal: wat elk symbool betekent en hoe je het uitspreekt, een rekenvoorbeeld stap voor stap, en waar je de formule terugvindt in de R-code.
+:::
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+Uitleg, regel per regel, bij nieuwe code. Online is dit kader ingeklapt.
+:::
+
+::: {.callout-warning icon=false}
+## Let op
+
+Een veelgemaakte fout of een belangrijke nuance.
+:::
+
+::: {.callout-tip icon=false}
+## Zo rapporteer je
+
+Een voorbeeld van hoe je een resultaat neerschrijft, zoals in een paper of masterproef.
+:::
+
+Online vind je bovendien kaders met links naar **interactieve** uitleg en **zelftesten** op de cursuswebsite.
+
+## Dankwoord
+
+Dit boek bouwt voort op eenzelfde aanpak als het Open Leerpakket dat Sven De Maeyer samen met Liesje Coertjens en Jan Ardies schreef. Liesje en Jan gaven het vak Statistiek vroeger mee vorm: veel van de manier waarop we technieken uitleggen, de keuze van de onderwerpen en het idee van een open leerpakket met oefeningen en responsen gaat op hun werk terug. Daarvoor willen we hen van harte bedanken. De laatste jaren werkt Sofie Vermeiren mee aan dit vak, het cursusmateriaal en de lessen. Haar inbreng is onmiskenbaar groot en daar ben ik haar zeer dankbaar.

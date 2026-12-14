@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="nl" xml:lang="nl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3&nbsp; De t-test – Bivariate en multivariate statistiek</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./04-anova.html" rel="next">
+<link href="./02-kruistabellen.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-143c0eed703e8b865dd62e6df5846b82.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Geen resultaten",
+    "search-matching-documents-text": "Gevonden documenten",
+    "search-copy-link-title": "Kopieer link om te zoeken",
+    "search-hide-matches-text": "Extra overeenkomsten verbergen",
+    "search-more-match-text": "meer overeenkomst in dit document",
+    "search-more-matches-text": "meer overeenkomsten in dit document",
+    "search-clear-button-title": "Wissen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuleren",
+    "search-submit-button-title": "Verzenden",
+    "search-label": "Zoeken"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./03-t-test.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">De t-test</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Zoeken" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Bivariate en multivariate statistiek</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Zoeken"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ten geleide</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-aan-de-slag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aan de slag met R</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-analysetechniek.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">De keuze van de meest gepaste analysetechniek</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-kruistabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Kruistabellen</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-t-test.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">De t-test</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">ANOVA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Correlatie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-bivariate-regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Bivariate regressie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-assumpties.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Assumpties bij regressieanalyse</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-meervoudige-regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Meervoudige regressie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-lingua-franca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressie als lingua franca</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Bijlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Schakel sectie">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./98-ondertitelstudie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">De ondertitelstudie</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./99-functies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Van de oude naar de nieuwe code</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Inhoudsopgave</h2>
+   
+  <ul>
+  <li><a href="#twee-onderzoeksdesigns" id="toc-twee-onderzoeksdesigns" class="nav-link active" data-scroll-target="#twee-onderzoeksdesigns"><span class="header-section-number">3.1</span> Twee onderzoeksdesigns</a></li>
+  <li><a href="#sec-independent" id="toc-sec-independent" class="nav-link" data-scroll-target="#sec-independent"><span class="header-section-number">3.2</span> Independent samples design</a>
+  <ul class="collapse">
+  <li><a href="#gemiddelden-per-groep" id="toc-gemiddelden-per-groep" class="nav-link" data-scroll-target="#gemiddelden-per-groep"><span class="header-section-number">3.2.1</span> Gemiddelden per groep</a></li>
+  <li><a href="#van-steekproef-naar-populatie" id="toc-van-steekproef-naar-populatie" class="nav-link" data-scroll-target="#van-steekproef-naar-populatie"><span class="header-section-number">3.2.2</span> Van steekproef naar populatie</a></li>
+  <li><a href="#betrouwbaarheidsintervallen-per-groep" id="toc-betrouwbaarheidsintervallen-per-groep" class="nav-link" data-scroll-target="#betrouwbaarheidsintervallen-per-groep"><span class="header-section-number">3.2.3</span> Betrouwbaarheidsintervallen per groep</a></li>
+  <li><a href="#de-t-test" id="toc-de-t-test" class="nav-link" data-scroll-target="#de-t-test"><span class="header-section-number">3.2.4</span> De t-test</a></li>
+  <li><a href="#sec-levene" id="toc-sec-levene" class="nav-link" data-scroll-target="#sec-levene"><span class="header-section-number">3.2.5</span> De assumptie van gelijke varianties</a></li>
+  <li><a href="#de-effectgrootte-cohens-d" id="toc-de-effectgrootte-cohens-d" class="nav-link" data-scroll-target="#de-effectgrootte-cohens-d"><span class="header-section-number">3.2.6</span> De effectgrootte: Cohen’s <em>d</em></a></li>
+  <li><a href="#significantie-en-effectgrootte-samen" id="toc-significantie-en-effectgrootte-samen" class="nav-link" data-scroll-target="#significantie-en-effectgrootte-samen"><span class="header-section-number">3.2.7</span> Significantie en effectgrootte samen</a></li>
+  </ul></li>
+  <li><a href="#sec-paired" id="toc-sec-paired" class="nav-link" data-scroll-target="#sec-paired"><span class="header-section-number">3.3</span> Repeated measures design: de paired samples t-test</a></li>
+  <li><a href="#stappenplan" id="toc-stappenplan" class="nav-link" data-scroll-target="#stappenplan"><span class="header-section-number">3.4</span> Stappenplan</a></li>
+  <li><a href="#in-een-andere-context" id="toc-in-een-andere-context" class="nav-link" data-scroll-target="#in-een-andere-context"><span class="header-section-number">3.5</span> In een andere context</a></li>
+  <li><a href="#code-lezen" id="toc-code-lezen" class="nav-link" data-scroll-target="#code-lezen"><span class="header-section-number">3.6</span> Code lezen</a></li>
+  <li><a href="#werken-met-ai" id="toc-werken-met-ai" class="nav-link" data-scroll-target="#werken-met-ai"><span class="header-section-number">3.7</span> Werken met AI</a></li>
+  <li><a href="#sec-uitdiepingen-ttest" id="toc-sec-uitdiepingen-ttest" class="nav-link" data-scroll-target="#sec-uitdiepingen-ttest"><span class="header-section-number">3.8</span> Uitdiepingen</a>
+  <ul class="collapse">
+  <li><a href="#sec-uitdieping-df" id="toc-sec-uitdieping-df" class="nav-link" data-scroll-target="#sec-uitdieping-df"><span class="header-section-number">3.8.1</span> Vrijheidsgraden</a></li>
+  <li><a href="#sec-uitdieping-t" id="toc-sec-uitdieping-t" class="nav-link" data-scroll-target="#sec-uitdieping-t"><span class="header-section-number">3.8.2</span> Waarom de t-verdeling en niet de normaalverdeling?</a></li>
+  <li><a href="#sec-uitdieping-welch" id="toc-sec-uitdieping-welch" class="nav-link" data-scroll-target="#sec-uitdieping-welch"><span class="header-section-number">3.8.3</span> De Welch-correctie</a></li>
+  </ul></li>
+  <li><a href="#functies-in-dit-hoofdstuk" id="toc-functies-in-dit-hoofdstuk" class="nav-link" data-scroll-target="#functies-in-dit-hoofdstuk"><span class="header-section-number">3.9</span> Functies in dit hoofdstuk</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ttest" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">De t-test</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Doelstellingen
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Na dit hoofdstuk</p>
+<ul>
+<li>ken je het verschil tussen een <em>independent samples design</em> en een <em>repeated measures design</em>;</li>
+<li>kan je kengetallen per groep berekenen in R;</li>
+<li>kan je betrouwbaarheidsintervallen per groep berekenen en visueel weergeven;</li>
+<li>kan je een independent samples t-test uitvoeren in R en interpreteren;</li>
+<li>kan je nagaan of de assumptie van gelijke varianties opgaat;</li>
+<li>kan je de effectgrootte (Cohen’s <em>d</em>) berekenen en interpreteren;</li>
+<li>kan je een paired samples t-test uitvoeren in R en interpreteren;</li>
+<li>kan je de R-code van een t-test regel per regel lezen en uitleggen;</li>
+<li>kan je een AI-assistent code laten schrijven voor een t-test en die code kritisch nakijken.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Nodige bestanden en packages
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>Ondertitels_kern_breed.RData</code>, <code>Ondertitels_kern.RData</code> en <code>Ondertitels.RData</code>: de ondertitelstudie, het leidende voorbeeld van dit boek (zie <a href="98-ondertitelstudie.html" class="quarto-xref"><span>Bijlage A</span></a>). De kernstudie bestaat in een breed en een lang formaat (zie <a href="98-ondertitelstudie.html#sec-formaten" class="quarto-xref"><span>Paragraaf A.4</span></a>).</li>
+<li><code>Pisa.RData</code>: gegevens van Vlaamse leerlingen uit PISA 2009, voor een oefening in een andere context.</li>
+<li>Packages: <code>tidyverse</code> en <code>car</code>.</li>
+</ul>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Ondertitels_kern_breed.RData"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Ondertitels_kern.RData"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Ondertitels.RData"</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Pisa.RData"</span>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+<section id="twee-onderzoeksdesigns" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="twee-onderzoeksdesigns"><span class="header-section-number">3.1</span> Twee onderzoeksdesigns</h2>
+<p>In de ondertitelstudie kunnen we op twee manieren gemiddelden vergelijken.</p>
+<ul>
+<li><strong>Tussen groepen.</strong> <em>Hebben studenten die met Engelse ondertitels keken op het einde een hogere fluency dan studenten zonder ondertitels?</em> We vergelijken twee <strong>verschillende</strong> groepen studenten: een <em>independent samples design</em>.</li>
+<li><strong>Binnen dezelfde groep.</strong> <em>Is de fluency van studenten met Engelse ondertitels op het einde hoger dan bij het begin?</em> We vergelijken twee metingen bij <strong>dezelfde</strong> studenten: een <em>repeated measures design</em>.</li>
+</ul>
+<p>In beide gevallen is de afhankelijke variabele kwantitatief (fluency) en vergelijken we twee condities of momenten. Dan gebruiken we een <strong>t-test</strong> (zie <a href="01-analysetechniek.html#tbl-bivariaat" class="quarto-xref">Tabel&nbsp;<span>1.3</span></a>). Zijn er meer dan twee groepen, dan gebruik je ANOVA (hoofdstuk 4).</p>
+<p>Het onderscheid tussen beide designs is niet vrijblijvend: de t-test wordt voor beide anders berekend. We starten met het independent samples design (<a href="#sec-independent" class="quarto-xref"><span>Paragraaf 3.2</span></a>) en bespreken daarna het repeated measures design (<a href="#sec-paired" class="quarto-xref"><span>Paragraaf 3.3</span></a>).</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 3.1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Gaat het om een independent samples design of een repeated measures design?</p>
+<ol type="a">
+<li><p>Een onderzoeker vergelijkt de leesscore van kleuters in scholen die dagelijks voorlezen met die in scholen die dat niet doen.</p></li>
+<li><p>Startende leraren vullen een vragenlijst over welbevinden in bij de start van het schooljaar en opnieuw in juni.</p></li>
+<li><p>Een politiezone vergelijkt het gevoel van onveiligheid van inwoners vóór en na het plaatsen van extra straatverlichting, telkens bij dezelfde inwoners.</p></li>
+<li><p>In het vervolgonderzoek van de ondertitelstudie wordt de motivatie van vrouwen en mannen vergeleken.</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 3.1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p>Independent samples: twee verschillende groepen kleuters.</p></li>
+<li><p>Repeated measures: dezelfde leraren, twee keer gemeten.</p></li>
+<li><p>Repeated measures: dezelfde inwoners vóór en na.</p></li>
+<li><p>Independent samples: vrouwen en mannen zijn verschillende studenten.</p></li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-independent" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="sec-independent"><span class="header-section-number">3.2</span> Independent samples design</h2>
+<section id="gemiddelden-per-groep" class="level3" data-number="3.2.1">
+<h3 data-number="3.2.1" class="anchored" data-anchor-id="gemiddelden-per-groep"><span class="header-section-number">3.2.1</span> Gemiddelden per groep</h3>
+<p>We starten met de kernstudie, in breed formaat: <code>Ondertitels_kern_breed</code> bevat één rij per student, met de fluency bij het begin, halfweg en op het einde in drie kolommen.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Ondertitels_kern_breed</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 36 x 5
+   student conditie fluency_begin fluency_midden fluency_einde
+     &lt;int&gt; &lt;fct&gt;            &lt;dbl&gt;          &lt;dbl&gt;         &lt;dbl&gt;
+ 1       1 Engels           101.            104.          117.
+ 2       2 Spaans            98.8           107.          111.
+ 3       3 Geen             105.            102.          101.
+ 4       4 Engels           102.            105.          119.
+ 5       5 Spaans           104.            114.          119.
+ 6       6 Geen             107.            104.          104.
+ 7       7 Engels            96.1           112.          127.
+ 8       8 Spaans            97.6           101.          108.
+ 9       9 Geen             102.            104.          112.
+10      10 Engels           103.            104.          115.
+# i 26 more rows</code></pre>
+</div>
+</div>
+<p>We vergelijken de fluency <strong>op het einde</strong> (<code>fluency_einde</code>) tussen studenten met Engelse ondertitels en studenten zonder ondertitels. Daarvoor houden we enkel die twee condities over, en berekenen we per conditie het gemiddelde, de standaardafwijking en het aantal studenten.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>einde <span class="ot">&lt;-</span> Ondertitels_kern_breed <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(conditie <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Engels"</span>, <span class="st">"Geen"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">droplevels</span>()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>einde <span class="sc">|&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(fluency_einde),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(fluency_einde),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 x 4
+  conditie gemiddelde    sd     n
+  &lt;fct&gt;         &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;
+1 Engels         120.  5.48    12
+2 Geen           105.  5.33    12</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>einde &lt;-</code>: bewaar het resultaat als een nieuwe dataset <code>einde</code>.</li>
+<li><code>filter(conditie %in% c("Engels", "Geen"))</code>: houd enkel de studenten over in de conditie Engels of Geen. <code>%in%</code> betekent “is één van”.</li>
+<li><code>droplevels()</code>: de factor <code>conditie</code> kent nog drie categorieën, ook al zitten er geen Spaanse studenten meer in. <code>droplevels()</code> ruimt die lege categorie op.</li>
+<li><code>group_by(conditie)</code> en <code>summarise(...)</code>: vat elke conditie samen in één rij.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>Studenten met Engelse ondertitels halen op het einde gemiddeld 119.8, studenten zonder ondertitels 105.1: een verschil van 14.7 punten. Maar is dat verschil meer dan toeval? Zouden we het ook vinden als we alle studenten in de populatie hadden kunnen onderzoeken?</p>
+</section>
+<section id="van-steekproef-naar-populatie" class="level3" data-number="3.2.2">
+<h3 data-number="3.2.2" class="anchored" data-anchor-id="van-steekproef-naar-populatie"><span class="header-section-number">3.2.2</span> Van steekproef naar populatie</h3>
+<p>Om die vraag te beantwoorden, formuleren we twee hypothesen:</p>
+<ul>
+<li><strong>H0</strong> (nulhypothese): er is in de populatie geen verschil tussen beide condities;</li>
+<li><strong>H1</strong> (alternatieve hypothese): er is in de populatie wel een verschil tussen beide condities.</li>
+</ul>
+<p>Op basis van de steekproef beslissen we of we H0 verwerpen. Die beslissing kan op twee manieren fout lopen.</p>
+<div id="tbl-fouten" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fouten-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabel&nbsp;3.1: De mogelijke fouten bij het veralgemenen van steekproef naar populatie
+</figcaption>
+<div aria-describedby="tbl-fouten-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Wij besluiten: H0 niet verwerpen</th>
+<th>Wij besluiten: H0 verwerpen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>In de populatie is H0 juist</strong></td>
+<td>juiste beslissing</td>
+<td><strong>Type 1-fout</strong> (kans <span class="math inline">\(\alpha\)</span>)</td>
+</tr>
+<tr class="even">
+<td><strong>In de populatie is H0 fout</strong></td>
+<td><strong>Type 2-fout</strong> (kans <span class="math inline">\(\beta\)</span>)</td>
+<td>juiste beslissing</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Een rechtszaak maakt dit concreet. H0 is: de verdachte is onschuldig. Iemand onterecht veroordelen is een Type 1-fout; een schuldige vrijspreken is een Type 2-fout. Een rechter wil de kans op een onterechte veroordeling klein houden. Maar hoe meer bewijs hij eist, hoe vaker hij ook een schuldige vrijspreekt. Beide kansen tegelijk verkleinen gaat alleen met meer bewijs, of in de statistiek: met een grotere steekproef.</p>
+</section>
+<section id="betrouwbaarheidsintervallen-per-groep" class="level3" data-number="3.2.3">
+<h3 data-number="3.2.3" class="anchored" data-anchor-id="betrouwbaarheidsintervallen-per-groep"><span class="header-section-number">3.2.3</span> Betrouwbaarheidsintervallen per groep</h3>
+<p>Een steekproefgemiddelde is een schatting van het populatiegemiddelde. Met andere studenten had je een ander gemiddelde gevonden. Een <strong>95%-betrouwbaarheidsinterval</strong> geeft aan hoe precies die schatting is: als we de studie heel vaak zouden herhalen, zou 95% van de zo berekende intervallen het populatiegemiddelde bevatten.</p>
+<p>Om het interval te berekenen gebruiken we deze formule:</p>
+<p><span class="math display">\[
+\text{BI} = \bar{y} \pm t \times \frac{s}{\sqrt{n}}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Schrik niet van de symbolen: deze formule zegt iets heel eenvoudigs. <strong>Neem het gemiddelde, en tel er een stukje bij en trek er een stukje af.</strong> Dat stukje is een getal uit de t-verdeling, maal de standaardfout.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbool</th>
+<th>Spreek uit</th>
+<th>Betekenis</th>
+<th>In R</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\bar{y}\)</span></td>
+<td>“y-streep”</td>
+<td>het gemiddelde</td>
+<td><code>mean(fluency_einde)</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\pm\)</span></td>
+<td>“plus of min”</td>
+<td>één keer erbij (bovengrens), één keer eraf (ondergrens)</td>
+<td>twee regels: <code>ondergrens</code> en <code>bovengrens</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(t\)</span></td>
+<td>“t”</td>
+<td>een getal uit de t-verdeling, voor een 95%-interval ongeveer 2</td>
+<td><code>qt(0.975, df = n - 1)</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(s\)</span></td>
+<td>“s”</td>
+<td>de standaardafwijking</td>
+<td><code>sd(fluency_einde)</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\sqrt{n}\)</span></td>
+<td>“wortel n”</td>
+<td>de vierkantswortel van het aantal studenten</td>
+<td><code>sqrt(n())</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\frac{s}{\sqrt{n}}\)</span></td>
+<td>“s gedeeld door wortel n”</td>
+<td>de standaardfout</td>
+<td><code>se = sd(fluency_einde) / sqrt(n())</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stap voor stap, met de cijfers van de Engelse conditie:</strong></p>
+<ol type="1">
+<li>Gemiddelde: <span class="math inline">\(\bar{y}\)</span> = 119.81. Standaardafwijking: <span class="math inline">\(s\)</span> = 5.48. Aantal: <span class="math inline">\(n\)</span> = 12.</li>
+<li>Standaardfout: 5.48 gedeeld door √12 (= 3.46) geeft 1.58.</li>
+<li>De t-waarde bij 11 vrijheidsgraden is 2.20. (Waarom 11? Dat lees je in <a href="#sec-uitdieping-df" class="quarto-xref"><span>Paragraaf 3.8.1</span></a>.)</li>
+<li>Het stukje erbij en eraf: 2.20 × 1.58 = 3.48.</li>
+<li>Ondergrens: 119.81 − 3.48 = 116.33. Bovengrens: 119.81 + 3.48 = 123.29.</li>
+</ol>
+<p><strong>Wat leer je uit de formule?</strong> <span class="math inline">\(n\)</span> staat onderaan de breuk. Hoe meer studenten, hoe groter het getal waardoor je deelt, en hoe kleiner de standaardfout. Grote groepen geven dus smalle intervallen: een preciezere schatting.</p>
+</div>
+</div>
+<p>In R berekenen we zo de intervallen voor beide condities:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>bi_einde <span class="ot">&lt;-</span> einde <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(fluency_einde),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="fu">sd</span>(fluency_einde) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">n</span>()),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">ondergrens =</span> gemiddelde <span class="sc">-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">bovengrens =</span> gemiddelde <span class="sc">+</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>bi_einde</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 x 6
+  conditie gemiddelde    se     n ondergrens bovengrens
+  &lt;fct&gt;         &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+1 Engels         120.  1.58    12       116.       123.
+2 Geen           105.  1.54    12       102.       108.</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>se = sd(fluency_einde) / sqrt(n())</code>: de standaardfout, letterlijk de formule.</li>
+<li><code>mutate()</code> voegt kolommen toe zonder rijen samen te vatten.</li>
+<li><code>qt(0.975, df = n - 1)</code>: de t-waarde waaronder 97.5% van de t-verdeling ligt. Tussen −<em>t</em> en +<em>t</em> ligt dan 95%.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>Een grafiek maakt de vergelijking duidelijker.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  bi_einde,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> conditie,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> gemiddelde,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">ymin =</span> ondergrens,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">ymax =</span> bovengrens</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>() <span class="sc">+</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Conditie"</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Fluency op het einde (95%-BI)"</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div id="fig-bi-einde" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bi-einde-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-t-test_files/figure-html/fig-bi-einde-1.png" class="img-fluid figure-img" width="480">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bi-einde-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figuur&nbsp;3.1: Gemiddelde fluency op het einde met 95%-betrouwbaarheidsinterval per conditie
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>ggplot(bi_einde, aes(...))</code>: maak een grafiek met de data uit <code>bi_einde</code>. In <code>aes()</code> zeg je welke kolom waar komt.</li>
+<li><code>+</code>: in een grafiek voeg je lagen <em>toe</em>. Lees <code>+</code> als “en voeg toe”.</li>
+<li><code>geom_pointrange()</code>: teken een punt met een lijn van <code>ymin</code> tot <code>ymax</code>.</li>
+<li><code>labs()</code>: de titels van de assen.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>In <a href="#fig-bi-einde" class="quarto-xref">Figuur&nbsp;<span>3.1</span></a> overlappen de intervallen niet. Dat wijst op een verschil in de populatie: wanneer twee 95%-intervallen niet overlappen, is het verschil tussen beide gemiddelden ook significant bij <span class="math inline">\(\alpha\)</span> = 0.05.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Let op: overlap is geen bewijs van “geen verschil”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Het omgekeerde geldt niet. Twee intervallen kunnen een beetje overlappen terwijl het verschil toch significant is. Overlap is dus een ruwe eerste indicatie. Om een uitspraak te doen over het verschil zelf, gebruik je de t-test.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Interactief
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Op de cursuswebsite bouwt de pagina <a href="https://statb-2026-2027.netlify.app/Scrollytelling_pages/CI.html">Betrouwbaarheidsintervallen</a> het idee van herhaalde steekproeftrekking stap voor stap op.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 3.2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Gebruik het vervolgonderzoek (<code>Ondertitels</code>, 240 studenten). Bereken en teken de 95%-betrouwbaarheidsintervallen naar voorkennis (<code>voorkennis</code>) voor <code>fluency_begin</code>, <code>motivatie</code> en <code>media_uren</code>. Wat besluit je?</p>
+<p><em>Tip:</em> je kan de code van hierboven drie keer kopiëren, maar het kan ook in één keer. Zet daarvoor de drie variabelen eerst onder elkaar met <code>pivot_longer()</code>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 3.2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(fluency_begin, motivatie, media_uren),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"variabele"</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"score"</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(score) <span class="sc">|&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(variabele, voorkennis) <span class="sc">|&gt;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(score),</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="fu">sd</span>(score) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">n</span>()),</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">ondergrens =</span> gemiddelde <span class="sc">-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se,</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">bovengrens =</span> gemiddelde <span class="sc">+</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>      <span class="at">x =</span> voorkennis,</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>      <span class="at">y =</span> gemiddelde,</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">ymin =</span> ondergrens,</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">ymax =</span> bovengrens</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>() <span class="sc">+</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    <span class="sc">~</span> variabele,</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">scales =</span> <span class="st">"free_y"</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Voorkennis"</span>,</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Gemiddelde (95%-BI)"</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-t-test_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>pivot_longer()</code>: de drie kolommen komen onder elkaar. De naam van de oude kolom staat nu in <code>variabele</code>, de waarde in <code>score</code>.</li>
+<li><code>drop_na(score)</code>: verwijder ontbrekende waarden (er ontbreken een paar motivatiescores).</li>
+<li><code>group_by(variabele, voorkennis)</code>: groepeer per combinatie van variabele en voorkennis (3 × 2 = 6 groepen).</li>
+<li><code>facet_wrap(~ variabele, scales = "free_y")</code>: maak één deelgrafiek per variabele, elk met een eigen y-as.</li>
+</ul>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Fluency bij het begin</strong>: de intervallen liggen ver uit elkaar. Studenten met hoge voorkennis starten duidelijk hoger; dat verschil zal ook in de populatie bestaan.</li>
+<li><strong>Media-uren</strong>: de intervallen overlappen niet. Studenten met hoge voorkennis kijken thuis meer Engelstalige media.</li>
+<li><strong>Motivatie</strong>: de intervallen overlappen een klein beetje. Op basis van de grafiek alleen kunnen we geen besluit nemen. Daarvoor hebben we de t-test nodig.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="de-t-test" class="level3" data-number="3.2.4">
+<h3 data-number="3.2.4" class="anchored" data-anchor-id="de-t-test"><span class="header-section-number">3.2.4</span> De t-test</h3>
+<p>De t-test beantwoordt de vraag: hoe waarschijnlijk is een verschil zoals het onze (of een groter), als er in de populatie <strong>geen</strong> verschil is? De naam komt van William Gosset, die de techniek in 1908 ontwikkelde voor brouwerij Guinness en ze onder het pseudoniem <em>Student</em> publiceerde.</p>
+<p>De t-waarde zet twee dingen tegenover elkaar:</p>
+<ul>
+<li>het <strong>verschil tussen de groepen</strong>: het verschil tussen beide gemiddelden;</li>
+<li>de <strong>onzekerheid binnen de groepen</strong>: de standaardfout van dat verschil, die afhangt van de spreiding binnen elke groep en van de groepsgrootte.</li>
+</ul>
+<p><span class="math display">\[
+t = \frac{\bar{y}_1 - \bar{y}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}
+\]</span></p>
+<p>Hoe groter het verschil ten opzichte van de onzekerheid, hoe groter |<em>t</em>|.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> <em>t</em> is het verschil tussen de twee gemiddelden, gedeeld door hoe onzeker dat verschil is. Je kan het zien als <strong>signaal gedeeld door ruis</strong>. Een groot verschil (veel signaal) bij weinig spreiding (weinig ruis) geeft een grote t-waarde.</p>
+<p>Een formule met een breuk lees je in twee delen: eerst wat <strong>boven</strong> de streep staat, dan wat <strong>onder</strong> de streep staat. De breukstreep zelf betekent gewoon “gedeeld door”.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Deel van de formule</th>
+<th>Spreek uit</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\bar{y}_1 - \bar{y}_2\)</span></td>
+<td>“y-streep één min y-streep twee”</td>
+<td>het gemiddelde van groep 1 min het gemiddelde van groep 2 (het kleine cijfer onderaan zegt welke groep)</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(s_1^2\)</span></td>
+<td>“s één kwadraat”</td>
+<td>de variantie van groep 1 (de standaardafwijking in het kwadraat)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\frac{s_1^2}{n_1}\)</span></td>
+<td>“s één kwadraat gedeeld door n één”</td>
+<td>de variantie van groep 1 gedeeld door het aantal studenten in groep 1</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sqrt{\ldots}\)</span></td>
+<td>“de wortel van …”</td>
+<td>neem de vierkantswortel van alles wat onder het wortelteken staat</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stap voor stap, met de cijfers van de kernstudie.</strong> Begin binnenin de wortel en werk naar buiten:</p>
+<ol type="1">
+<li>Engelse conditie: variantie 30.04 gedeeld door 12 studenten = 2.503.</li>
+<li>Geen ondertitels: variantie 28.40 gedeeld door 12 studenten = 2.367.</li>
+<li>Optellen: 2.503 + 2.367 = 4.870.</li>
+<li>Wortel nemen: √4.870 = 2.207. Dat is de noemer (onder de streep).</li>
+<li>Teller (boven de streep): 119.81 − 105.08 = 14.73.</li>
+<li>Delen: 14.73 / 2.207 = 6.67.</li>
+</ol>
+<p><strong>Van formule naar code.</strong> De code hieronder doet precies dezelfde stappen. Leg ze naast elkaar:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>In de formule</th>
+<th>In de code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\bar{y}_1 - \bar{y}_2\)</span></td>
+<td><code>verschil = gemiddelde[1] - gemiddelde[2]</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(s^2\)</span></td>
+<td><code>variantie = var(fluency_einde)</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}\)</span></td>
+<td><code>sum(variantie / n)</code>: deel per groep, tel dan op</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sqrt{\ldots}\)</span></td>
+<td><code>sqrt(...)</code></td>
+</tr>
+<tr class="odd">
+<td>de breukstreep</td>
+<td><code>/</code> in <code>t = verschil / se_verschil</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>We kunnen de berekening dus stap voor stap in R volgen.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>einde <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(fluency_einde),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">variantie =</span> <span class="fu">var</span>(fluency_einde),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">verschil =</span> gemiddelde[<span class="dv">1</span>] <span class="sc">-</span> gemiddelde[<span class="dv">2</span>],</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">se_verschil =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(variantie <span class="sc">/</span> n)),</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">t =</span> verschil <span class="sc">/</span> se_verschil</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 3
+  verschil se_verschil     t
+     &lt;dbl&gt;       &lt;dbl&gt; &lt;dbl&gt;
+1     14.7        2.21  6.67</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>De eerste <code>summarise()</code> geeft één rij per conditie. De tweede <code>summarise()</code> vat die twee rijen samen:</p>
+<ul>
+<li><code>gemiddelde[1] - gemiddelde[2]</code>: het gemiddelde van de eerste rij (Engels) min dat van de tweede rij (Geen).</li>
+<li><code>sum(variantie / n)</code>: deel elke variantie door de groepsgrootte en tel beide op. De wortel daarvan is de noemer van de formule.</li>
+<li><code>t = verschil / se_verschil</code>: je mag een kolom die je net in dezelfde <code>summarise()</code> maakte, meteen gebruiken.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>We vinden <em>t</em> = 6.67. Is dat groot? Om dat te beoordelen vergelijken we met de <strong>t-verdeling</strong>: de verdeling van t-waarden die je zou krijgen als H0 juist is. Die verdeling hangt af van het aantal <strong>vrijheidsgraden</strong>: de totale steekproefgrootte min het aantal groepen, hier 24 − 2 = 22. Wat vrijheidsgraden precies zijn en waarom we ze nodig hebben, lees je in <a href="#sec-uitdieping-df" class="quarto-xref"><span>Paragraaf 3.8.1</span></a>; waarom we de t-verdeling gebruiken en niet de normaalverdeling, in <a href="#sec-uitdieping-t" class="quarto-xref"><span>Paragraaf 3.8.2</span></a>.</p>
+<p>De <strong>p-waarde</strong> is de kans om in de t-verdeling een t-waarde te vinden die minstens zo ver van 0 ligt als de onze, op voorwaarde dat H0 juist is. We kijken naar beide kanten van de verdeling, want het verschil kon ook in de andere richting uitvallen.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">-</span><span class="fl">6.673</span>,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">df =</span> <span class="dv">22</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.042217e-06</code></pre>
+</div>
+</div>
+<p>De p-waarde is 0.000001. Als er in de populatie geen verschil was, zouden we een verschil zoals het onze dus bijna nooit vinden. We verwerpen H0.</p>
+<p>Wanneer is de p-waarde klein genoeg? In de sociale wetenschappen gebruiken we meestal <span class="math inline">\(\alpha\)</span> = 0.05: we verwerpen H0 als <em>p</em> &lt; 0.05. Wie die regel volgt, verwerpt H0 ten onrechte in hoogstens 5% van de onderzoeken waarin H0 in werkelijkheid juist is. Soms zie je strengere grenzen, aangeduid met sterretjes: * voor <em>p</em> &lt; 0.05, ** voor <em>p</em> &lt; 0.01 en *** voor <em>p</em> &lt; 0.001.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Let op: wat de p-waarde níet zegt
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>De p-waarde is <strong>niet</strong> de kans dat H0 juist is, en ook niet de kans dat je je vergist. Ze zegt hoe verrassend je data zijn <em>als</em> H0 juist zou zijn. Let erop wanneer je resultaten verwoordt, en ook wanneer je een AI-assistent een output laat uitleggen: die vergissing komt daar vaak voor.</p>
+</div>
+</div>
+<p>In de praktijk laat je R het rekenwerk doen met <code>t.test()</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  fluency_einde <span class="sc">~</span> conditie,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> einde,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">TRUE</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Two Sample t-test
+
+data:  fluency_einde by conditie
+t = 6.673, df = 22, p-value = 1.042e-06
+alternative hypothesis: true difference in means between group Engels and
+  group Geen is not equal to 0
+95 percent confidence interval:
+ 10.14893 19.30174
+sample estimates:
+mean in group Engels   mean in group Geen 
+            119.8100             105.0847 </code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code en de output
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>fluency_einde ~ conditie</code>: fluency, verklaard door conditie.</li>
+<li><code>data = einde</code>: de variabelen komen uit de dataset <code>einde</code>.</li>
+<li><code>var.equal = TRUE</code>: we gaan uit van gelijke varianties in beide groepen (zie <a href="#sec-levene" class="quarto-xref"><span>Paragraaf 3.2.5</span></a>).</li>
+</ul>
+<p>In de output vind je achtereenvolgens: de t-waarde (<code>t</code>), de vrijheidsgraden (<code>df</code>), de p-waarde (<code>p-value</code>), het 95%-betrouwbaarheidsinterval voor het <em>verschil</em> in gemiddelden, en de twee groepsgemiddelden. De t-waarde is dezelfde als in onze eigen berekening. Met <code>var.equal = TRUE</code> voegt R de varianties van beide groepen samen; bij even grote groepen geeft dat dezelfde t-waarde, bij ongelijke groepen kan ze licht verschillen.</p>
+</div>
+</div>
+</div>
+<p>Het betrouwbaarheidsinterval voor het verschil loopt van 10.15 tot 19.30. Het bevat de waarde 0 niet; dat klopt met de significante t-test.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Zo rapporteer je
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Studenten die met Engelse ondertitels keken, hadden na 26 weken een hogere fluency (<em>M</em> = 119.8, <em>SD</em> = 5.5) dan studenten die zonder ondertitels keken (<em>M</em> = 105.1, <em>SD</em> = 5.3). Dit verschil van 14.7 punten is statistisch significant, <em>t</em>(22) = 6.67, <em>p</em> &lt; 0.001, 95%-BI [10.2, 19.3].</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 3.3
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Gebruik het vervolgonderzoek (<code>Ondertitels</code>) en voer een t-test uit met <code>var.equal = TRUE</code>:</p>
+<ol type="a">
+<li><p>Verschilt de fluency bij het begin tussen studenten met lage en hoge voorkennis?</p></li>
+<li><p>Verschilt de motivatie tussen vrouwen en mannen?</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 3.3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  fluency_begin <span class="sc">~</span> voorkennis,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">TRUE</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Two Sample t-test
+
+data:  fluency_begin by voorkennis
+t = -13.172, df = 238, p-value &lt; 2.2e-16
+alternative hypothesis: true difference in means between group laag and group
+  hoog is not equal to 0
+95 percent confidence interval:
+ -12.214981  -9.036685
+sample estimates:
+mean in group laag mean in group hoog 
+          99.76583          110.39167 </code></pre>
+</div>
+</div>
+<p>Studenten met hoge voorkennis starten gemiddeld hoger (110.4) dan studenten met lage voorkennis (99.8). Het verschil is significant, <em>t</em>(238) = −13.17, <em>p</em> &lt; 0.001. In de populatie schatten we dat studenten met lage voorkennis tussen 9.0 en 12.2 punten lager starten.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  motivatie <span class="sc">~</span> geslacht,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">TRUE</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Two Sample t-test
+
+data:  motivatie by geslacht
+t = 0.21665, df = 232, p-value = 0.8287
+alternative hypothesis: true difference in means between group vrouw and
+  group man is not equal to 0
+95 percent confidence interval:
+ -0.1526530  0.1903729
+sample estimates:
+mean in group vrouw   mean in group man 
+           3.265986            3.247126 </code></pre>
+</div>
+</div>
+<p>Vrouwen (3.27) en mannen (3.25) verschillen nauwelijks in motivatie. Het verschil is niet significant, <em>t</em>(232) = 0.22, <em>p</em> = 0.829. Het 95%-BI voor het verschil, [−0.15, 0.19], bevat 0. We hebben geen evidentie voor een verschil in de populatie. Merk op dat R zelf de 6 studenten zonder motivatiescore weglaat: daarom 232 vrijheidsgraden in plaats van 238.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-levene" class="level3" data-number="3.2.5">
+<h3 data-number="3.2.5" class="anchored" data-anchor-id="sec-levene"><span class="header-section-number">3.2.5</span> De assumptie van gelijke varianties</h3>
+<p>Waarom staat <code>var.equal = TRUE</code> in de code? De klassieke t-test steunt op twee assumpties:</p>
+<ol type="1">
+<li>de afhankelijke variabele is in beide groepen (ongeveer) normaal verdeeld;</li>
+<li>de variantie van de afhankelijke variabele is in beide groepen ongeveer even groot.</li>
+</ol>
+<p>R controleert die assumpties niet uit zichzelf. De eerste kwam aan bod in <em>Univariate statistiek voor de menswetenschappen</em>. De tweede gaan we na met de <strong>Levene-test</strong> uit het package <code>car</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  fluency_einde <span class="sc">~</span> conditie,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> einde</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Levene's Test for Homogeneity of Variance (center = median)
+      Df F value Pr(&gt;F)
+group  1  0.1214 0.7308
+      22               </code></pre>
+</div>
+</div>
+<p>De Levene-test toetst de nulhypothese dat de varianties in de populatie gelijk zijn. De p-waarde staat onder <code>Pr(&gt;F)</code>: 0.73. Die is groter dan 0.05, dus we verwerpen de hypothese van gelijke varianties niet en gebruiken <code>var.equal = TRUE</code>.</p>
+<p>Is de p-waarde kleiner dan 0.05, dan verschillen de varianties en gebruik je <code>var.equal = FALSE</code>. R past dan de Welch-correctie toe; je herkent ze aan de vrijheidsgraden met cijfers na de komma (zie <a href="#sec-uitdieping-welch" class="quarto-xref"><span>Paragraaf 3.8.3</span></a>). Voer de Levene-test dus telkens uit vóór de t-test.</p>
+<div id="tbl-levene" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-levene-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabel&nbsp;3.2: Keuze van de t-test op basis van de Levene-test
+</figcaption>
+<div aria-describedby="tbl-levene-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Levene-test</th>
+<th>t-test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>p</em> &gt; 0.05: varianties gelijk</td>
+<td><code>t.test(y ~ x, data = ..., var.equal = TRUE)</code></td>
+</tr>
+<tr class="even">
+<td><em>p</em> &lt; 0.05: varianties verschillen</td>
+<td><code>t.test(y ~ x, data = ..., var.equal = FALSE)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 3.4
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In het vervolgonderzoek willen we weten hoeveel studenten <strong>vooruitgaan</strong> tussen begin en einde, en of die vooruitgang verschilt tussen condities.</p>
+<ol type="a">
+<li><p>Maak een nieuwe variabele <code>winst</code>: de fluency op het einde min de fluency bij het begin.</p></li>
+<li><p>Verschilt de winst tussen de Engelse conditie en de conditie zonder ondertitels? Ga eerst de assumptie van gelijke varianties na.</p></li>
+<li><p>Doe hetzelfde voor de Spaanse conditie tegenover de conditie zonder ondertitels.</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 3.4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li>Met <code>mutate()</code> maak je de nieuwe variabele. We bewaren het resultaat opnieuw als <code>Ondertitels</code>.</li>
+</ol>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="ot">&lt;-</span> Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">winst =</span> fluency_einde <span class="sc">-</span> fluency_begin</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<ol start="2" type="a">
+<li>We houden enkel de twee condities over die we vergelijken.</li>
+</ol>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>engels_geen <span class="ot">&lt;-</span> Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(conditie <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Engels"</span>, <span class="st">"Geen"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">droplevels</span>()</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  winst <span class="sc">~</span> conditie,</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> engels_geen</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Levene's Test for Homogeneity of Variance (center = median)
+       Df F value    Pr(&gt;F)    
+group   1  32.886 4.835e-08 ***
+      158                      
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  winst <span class="sc">~</span> conditie,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> engels_geen,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">FALSE</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  winst by conditie
+t = 8.1414, df = 118.16, p-value = 4.521e-13
+alternative hypothesis: true difference in means between group Engels and
+  group Geen is not equal to 0
+95 percent confidence interval:
+  7.212953 11.849547
+sample estimates:
+mean in group Engels   mean in group Geen 
+            13.05125              3.52000 </code></pre>
+</div>
+</div>
+<p>De Levene-test is significant (<em>p</em> &lt; 0.001): in de Engelse conditie verschilt de vooruitgang veel meer van student tot student. We gebruiken daarom <code>var.equal = FALSE</code>. Studenten met Engelse ondertitels gaan gemiddeld 13.1 punten vooruit, studenten zonder ondertitels 3.5 punten. Het verschil is significant, <em>t</em>(118.2) = 8.14, <em>p</em> &lt; 0.001, 95%-BI [7.2, 11.9].</p>
+<ol start="3" type="a">
+<li></li>
+</ol>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>spaans_geen <span class="ot">&lt;-</span> Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(conditie <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Spaans"</span>, <span class="st">"Geen"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">droplevels</span>()</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  winst <span class="sc">~</span> conditie,</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> spaans_geen</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(&gt;F)
+group   1  1.2837 0.2589
+      158               </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  winst <span class="sc">~</span> conditie,</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> spaans_geen,</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">TRUE</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Two Sample t-test
+
+data:  winst by conditie
+t = 4.3113, df = 158, p-value = 2.847e-05
+alternative hypothesis: true difference in means between group Spaans and
+  group Geen is not equal to 0
+95 percent confidence interval:
+ 1.817316 4.890184
+sample estimates:
+mean in group Spaans   mean in group Geen 
+             6.87375              3.52000 </code></pre>
+</div>
+</div>
+<p>Hier is de Levene-test niet significant (<em>p</em> = 0.259), dus <code>var.equal = TRUE</code>. Ook Spaanse ondertitels leveren meer vooruitgang op dan geen ondertitels (6.9 tegenover 3.5 punten), <em>t</em>(158) = 4.31, <em>p</em> &lt; 0.001, 95%-BI [1.8, 4.9].</p>
+</div>
+</div>
+</div>
+</section>
+<section id="de-effectgrootte-cohens-d" class="level3" data-number="3.2.6">
+<h3 data-number="3.2.6" class="anchored" data-anchor-id="de-effectgrootte-cohens-d"><span class="header-section-number">3.2.6</span> De effectgrootte: Cohen’s <em>d</em></h3>
+<p>Een significante t-test zegt dat er waarschijnlijk een verschil is in de populatie, maar niet hoe groot dat verschil is. Daarvoor gebruiken we de <strong>effectgrootte</strong> Cohen’s <em>d</em>: het verschil tussen de gemiddelden, uitgedrukt in standaardafwijkingen.</p>
+<p><span class="math display">\[
+d = \frac{\bar{y}_1 - \bar{y}_2}{s_p}
+\qquad
+s_p = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}}
+\]</span></p>
+<p>Hierin is <span class="math inline">\(s_p\)</span> de <strong>gepoolde standaardafwijking</strong>: een gewogen gemiddelde van de spreiding in beide groepen.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Het idee, zonder formule.</strong> Studenten met Engelse ondertitels scoren op het einde 14.7 punten hoger. Is dat veel? Dat hangt ervan af hoe sterk scores sowieso van student tot student verschillen. Verschillen studenten onderling typisch zo’n 5.4 punten, dan is een verschil van 14.7 punten ongeveer 2.7 keer die typische afstand. Precies dat getal is Cohen’s <em>d</em>: <strong>hoeveel keer past de typische spreiding in het verschil tussen de groepen?</strong></p>
+<p><strong>De formule voor <em>d</em></strong> is dus een breuk: boven het verschil in gemiddelden, onder de typische spreiding (<span class="math inline">\(s_p\)</span>).</p>
+<p><strong>De formule voor <span class="math inline">\(s_p\)</span></strong> ziet er ingewikkelder uit, maar doet iets vertrouwds: ze neemt een gemiddelde van de spreiding in beide groepen, waarbij een grotere groep zwaarder doorweegt. Lees ze van binnen naar buiten:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Deel van de formule</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(s_1^2\)</span> en <span class="math inline">\(s_2^2\)</span></td>
+<td>de variantie in groep 1 en in groep 2</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\((n_1 - 1)s_1^2\)</span></td>
+<td>de variantie van groep 1, “gewogen” met (bijna) het aantal studenten in die groep</td>
+</tr>
+<tr class="odd">
+<td>de teller, met <span class="math inline">\(+\)</span></td>
+<td>tel de gewogen varianties van beide groepen op</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(n_1 + n_2 - 2\)</span></td>
+<td>deel door het totaal aantal studenten min 2: zo krijg je een gemiddelde</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\sqrt{\ldots}\)</span></td>
+<td>neem de wortel: van variantie terug naar standaardafwijking</td>
+</tr>
+</tbody>
+</table>
+<p>Waarom “min 1” en “min 2”? Dat is een kleine technische correctie (je kent ze als vrijheidsgraden). Om de formule te begrijpen volstaat: <em>elke groep weegt mee naar haar grootte.</em> Wie wil weten waar die correctie vandaan komt, vindt het in <a href="#sec-uitdieping-df" class="quarto-xref"><span>Paragraaf 3.8.1</span></a>.</p>
+<p><strong>Stap voor stap, met de cijfers van de kernstudie:</strong></p>
+<ol type="1">
+<li>Engelse conditie: (12 − 1) × 30.04 = 330.39.</li>
+<li>Geen ondertitels: (12 − 1) × 28.40 = 312.38.</li>
+<li>Optellen: 330.39 + 312.38 = 642.77.</li>
+<li>Delen door 12 + 12 − 2 = 22: 642.77 / 22 = 29.22. Dat is de gepoolde variantie.</li>
+<li>Wortel: √29.22 = 5.41. Dat is <span class="math inline">\(s_p\)</span>, de typische spreiding.</li>
+<li><em>d</em> = 14.73 / 5.41 = 2.72.</li>
+</ol>
+<p><strong>Van formule naar code:</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>In de formule</th>
+<th>In de code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\bar{y}_1 - \bar{y}_2\)</span></td>
+<td><code>verschil = gemiddelde[1] - gemiddelde[2]</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\((n - 1)s^2\)</span>, voor elke groep</td>
+<td><code>(n - 1) * sd^2</code> (<code>^2</code> is “in het kwadraat”)</td>
+</tr>
+<tr class="odd">
+<td>de <span class="math inline">\(+\)</span> tussen beide groepen</td>
+<td><code>sum(...)</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(n_1 + n_2 - 2\)</span></td>
+<td><code>sum(n) - 2</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\sqrt{\ldots}\)</span></td>
+<td><code>sqrt(...)</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(d = \frac{\ldots}{s_p}\)</span></td>
+<td><code>cohens_d = verschil / sd_gepoold</code></td>
+</tr>
+</tbody>
+</table>
+<p>Je merkt: de code is eigenlijk de formule, uitgeschreven in woorden die R begrijpt. Lukt de formule niet, lees dan de code; lukt de code niet, lees dan de formule.</p>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>einde <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(fluency_einde),</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(fluency_einde),</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">verschil =</span> gemiddelde[<span class="dv">1</span>] <span class="sc">-</span> gemiddelde[<span class="dv">2</span>],</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_gepoold =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sd<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">sum</span>(n) <span class="sc">-</span> <span class="dv">2</span>)),</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">cohens_d =</span> verschil <span class="sc">/</span> sd_gepoold</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 3
+  verschil sd_gepoold cohens_d
+     &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;
+1     14.7       5.41     2.72</code></pre>
+</div>
+</div>
+<p><em>d</em> = 2.72: het gemiddelde in de Engelse conditie ligt 2.7 standaardafwijkingen hoger dan zonder ondertitels. Een effect van die grootte kom je in echt onderzoek zelden tegen; de gesimuleerde kernstudie maakt het effect bewust duidelijk zichtbaar.</p>
+<div id="tbl-cohen" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cohen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabel&nbsp;3.3: Vuistregels voor Cohen’s <em>d</em>
+</figcaption>
+<div aria-describedby="tbl-cohen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>|<em>d</em>|</th>
+<th>Interpretatie (Cohen, 1988)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>&lt; 0.2</td>
+<td>verwaarloosbaar</td>
+</tr>
+<tr class="even">
+<td>0.2 – 0.5</td>
+<td>klein</td>
+</tr>
+<tr class="odd">
+<td>0.5 – 0.8</td>
+<td>middelgroot</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\geq\)</span> 0.8</td>
+<td>groot</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Omdat <em>d</em> in standaardafwijkingen uitgedrukt is, kan je effecten vergelijken, ook als variabelen op een andere schaal gemeten zijn of als de steekproeven verschillen in grootte. Het minteken geeft enkel de richting aan; voor de grootte kijk je naar de absolute waarde.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 3.5
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Bereken Cohen’s <em>d</em> in het vervolgonderzoek voor:</p>
+<ol type="a">
+<li><p>het verschil in fluency bij het begin tussen lage en hoge voorkennis;</p></li>
+<li><p>het verschil in motivatie tussen vrouwen en mannen;</p></li>
+<li><p>het verschil in winst tussen de Engelse conditie en de conditie zonder ondertitels.</p></li>
+</ol>
+<p>Interpreteer en vergelijk.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 3.5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>De code is telkens dezelfde; enkel de dataset, de afhankelijke variabele en de groepsvariabele veranderen.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(voorkennis) <span class="sc">|&gt;</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(fluency_begin),</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(fluency_begin),</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">verschil =</span> gemiddelde[<span class="dv">1</span>] <span class="sc">-</span> gemiddelde[<span class="dv">2</span>],</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_gepoold =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sd<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">sum</span>(n) <span class="sc">-</span> <span class="dv">2</span>)),</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">cohens_d =</span> verschil <span class="sc">/</span> sd_gepoold</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 3
+  verschil sd_gepoold cohens_d
+     &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;
+1    -10.6       6.25    -1.70</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(motivatie) <span class="sc">|&gt;</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(geslacht) <span class="sc">|&gt;</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(motivatie),</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(motivatie),</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">verschil =</span> gemiddelde[<span class="dv">1</span>] <span class="sc">-</span> gemiddelde[<span class="dv">2</span>],</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_gepoold =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sd<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">sum</span>(n) <span class="sc">-</span> <span class="dv">2</span>)),</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">cohens_d =</span> verschil <span class="sc">/</span> sd_gepoold</span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 3
+  verschil sd_gepoold cohens_d
+     &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;
+1   0.0189      0.644   0.0293</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>engels_geen <span class="sc">|&gt;</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(winst),</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(winst),</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">verschil =</span> gemiddelde[<span class="dv">1</span>] <span class="sc">-</span> gemiddelde[<span class="dv">2</span>],</span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_gepoold =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sd<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">sum</span>(n) <span class="sc">-</span> <span class="dv">2</span>)),</span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">cohens_d =</span> verschil <span class="sc">/</span> sd_gepoold</span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 3
+  verschil sd_gepoold cohens_d
+     &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;
+1     9.53       7.40     1.29</code></pre>
+</div>
+</div>
+<ol type="a">
+<li><p><em>d</em> = −1.70: een groot effect (de eerste groep, lage voorkennis, start lager).</p></li>
+<li><p><em>d</em> = 0.03: een verwaarloosbaar effect.</p></li>
+<li><p><em>d</em> = 1.29: een groot effect van Engelse ondertitels op de vooruitgang. Omdat de varianties hier verschillen (oefening 3.4), is de gepoolde standaardafwijking een benadering; de grootte-orde blijft duidelijk.</p></li>
+</ol>
+<p>Bij b) is <code>drop_na(motivatie)</code> nodig: zonder die regel geven <code>mean()</code> en <code>sd()</code> <code>NA</code> voor een groep met ontbrekende waarden.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="significantie-en-effectgrootte-samen" class="level3" data-number="3.2.7">
+<h3 data-number="3.2.7" class="anchored" data-anchor-id="significantie-en-effectgrootte-samen"><span class="header-section-number">3.2.7</span> Significantie en effectgrootte samen</h3>
+<p>Een t-test kan significant zijn terwijl het effect verwaarloosbaar klein is: dat gebeurt bij zeer grote steekproeven. Het omgekeerde kan ook: bij een kleine steekproef kan een klein of middelgroot effect toch niet significant zijn (zie oefening 3.6). Kijk daarom altijd naar <strong>beide</strong>: de t-test (is er een verschil in de populatie?) en de effectgrootte (hoe groot is het?).</p>
+</section>
+</section>
+<section id="sec-paired" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="sec-paired"><span class="header-section-number">3.3</span> Repeated measures design: de paired samples t-test</h2>
+<p>Nu vergelijken we twee metingen bij <strong>dezelfde</strong> studenten: is de fluency van de studenten met Engelse ondertitels op het einde hoger dan bij het begin?</p>
+<p>In het brede formaat staan de metingen van één student al <strong>naast elkaar</strong>, in aparte kolommen. Dat is precies wat we nodig hebben. Bij een repeated measures design draait alles om het <strong>verschil per student</strong>; die verschilscore maken we zelf aan.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>engels <span class="ot">&lt;-</span> Ondertitels_kern_breed <span class="sc">|&gt;</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(conditie <span class="sc">==</span> <span class="st">"Engels"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">verschil =</span> fluency_einde <span class="sc">-</span> fluency_begin</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>engels <span class="sc">|&gt;</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde_begin =</span> <span class="fu">mean</span>(fluency_begin),</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde_einde =</span> <span class="fu">mean</span>(fluency_einde),</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddeld_verschil =</span> <span class="fu">mean</span>(verschil),</span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_verschil =</span> <span class="fu">sd</span>(verschil),</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 5
+  gemiddelde_begin gemiddelde_einde gemiddeld_verschil sd_verschil     n
+             &lt;dbl&gt;            &lt;dbl&gt;              &lt;dbl&gt;       &lt;dbl&gt; &lt;int&gt;
+1             100.             120.               19.6        7.25    12</code></pre>
+</div>
+</div>
+<p>Gemiddeld gaan de studenten 19.6 punten vooruit. Is dat verschil ook in de populatie te verwachten?</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  engels<span class="sc">$</span>fluency_einde,</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  engels<span class="sc">$</span>fluency_begin,</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">paired =</span> <span class="cn">TRUE</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Paired t-test
+
+data:  engels$fluency_einde and engels$fluency_begin
+t = 9.3717, df = 11, p-value = 1.408e-06
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ 15.00478 24.21589
+sample estimates:
+mean difference 
+       19.61033 </code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-26" class="callout-26-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li>Een paired samples t-test vergelijkt twee <strong>kolommen</strong>, geen twee groepen. De formule <code>y ~ x</code> werkt hier niet; daarom geven we de twee kolommen apart, met <code>$</code>. <code>engels$fluency_einde</code> lees je als “de kolom <code>fluency_einde</code> uit <code>engels</code>”.</li>
+<li><code>paired = TRUE</code>: de waarden in beide kolommen horen per rij bij elkaar.</li>
+<li>De volgorde bepaalt het teken: het verschil in de output is <code>fluency_einde</code> min <code>fluency_begin</code>, net als onze kolom <code>verschil</code>. Draai je de volgorde om, dan keren <em>t</em> en het interval van teken; de p-waarde en je besluit blijven gelijk.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>De vooruitgang van 19.6 punten is significant, <em>t</em>(11) = 9.37, <em>p</em> &lt; 0.001, 95%-BI [15.0, 24.2].</p>
+<p>Bij gepaarde metingen is Cohen’s <em>d</em> het gemiddelde verschil gedeeld door de standaardafwijking van de verschillen.</p>
+<p><span class="math display">\[
+d = \frac{\bar{y}_{\text{verschil}}}{s_{\text{verschil}}}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dezelfde gedachte als bij twee groepen: het verschil, gedeeld door de typische spreiding. Alleen kijken we nu naar de <strong>verschilscores per student</strong>. <span class="math inline">\(\bar{y}_{\text{verschil}}\)</span> is het gemiddelde van die verschilscores (19.61), <span class="math inline">\(s_{\text{verschil}}\)</span> hun standaardafwijking (7.25). Dus <em>d</em> = 19.61 / 7.25 = 2.71.</p>
+<p>In de code: <code>cohens_d = gemiddeld_verschil / sd_verschil</code>.</p>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>engels <span class="sc">|&gt;</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddeld_verschil =</span> <span class="fu">mean</span>(verschil),</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_verschil =</span> <span class="fu">sd</span>(verschil),</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">cohens_d =</span> gemiddeld_verschil <span class="sc">/</span> sd_verschil</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 3
+  gemiddeld_verschil sd_verschil cohens_d
+               &lt;dbl&gt;       &lt;dbl&gt;    &lt;dbl&gt;
+1               19.6        7.25     2.71</code></pre>
+</div>
+</div>
+<p>Om de drie metingen naast elkaar te tekenen, is het <strong>lange formaat</strong> handiger: daar staan alle metingen in één kolom <code>fluency</code>, met hun meetmoment in de kolom <code>meting</code>. Zo kan <code>ggplot()</code> de metingen op de x-as zetten. Het verschil tussen beide formaten lees je in <a href="98-ondertitelstudie.html#sec-formaten" class="quarto-xref"><span>Paragraaf A.4</span></a>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>Ondertitels_kern <span class="sc">|&gt;</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(conditie <span class="sc">==</span> <span class="st">"Engels"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(meting) <span class="sc">|&gt;</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(fluency),</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="fu">sd</span>(fluency) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">n</span>()),</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">ondergrens =</span> gemiddelde <span class="sc">-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se,</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">bovengrens =</span> gemiddelde <span class="sc">+</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">x =</span> meting,</span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>      <span class="at">y =</span> gemiddelde,</span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a>      <span class="at">ymin =</span> ondergrens,</span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">ymax =</span> bovengrens</span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>() <span class="sc">+</span></span>
+<span id="cb45-22"><a href="#cb45-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb45-23"><a href="#cb45-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Meting"</span>,</span>
+<span id="cb45-24"><a href="#cb45-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Fluency, Engelse conditie (95%-BI)"</span></span>
+<span id="cb45-25"><a href="#cb45-25" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="03-t-test_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid figure-img" width="480"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Let op
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Bij gepaarde metingen tonen de intervallen in deze grafiek de onzekerheid over elk gemiddelde afzonderlijk, niet over het verschil. Of het verschil significant is, lees je af uit de paired samples t-test.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 3.6
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Gaan ook de studenten <strong>zonder</strong> ondertitels vooruit tussen begin en einde? Voer de paired samples t-test uit en bereken Cohen’s <em>d</em>. Wat besluit je?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-30-contents" aria-controls="callout-30" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 3.6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-30" class="callout-30-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>geen <span class="ot">&lt;-</span> Ondertitels_kern_breed <span class="sc">|&gt;</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(conditie <span class="sc">==</span> <span class="st">"Geen"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">verschil =</span> fluency_einde <span class="sc">-</span> fluency_begin</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>  geen<span class="sc">$</span>fluency_einde,</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>  geen<span class="sc">$</span>fluency_begin,</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">paired =</span> <span class="cn">TRUE</span></span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Paired t-test
+
+data:  geen$fluency_einde and geen$fluency_begin
+t = 1.5056, df = 11, p-value = 0.1603
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ -1.154164  6.152497
+sample estimates:
+mean difference 
+       2.499167 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>geen <span class="sc">|&gt;</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddeld_verschil =</span> <span class="fu">mean</span>(verschil),</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_verschil =</span> <span class="fu">sd</span>(verschil),</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">cohens_d =</span> gemiddeld_verschil <span class="sc">/</span> sd_verschil</span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 3
+  gemiddeld_verschil sd_verschil cohens_d
+               &lt;dbl&gt;       &lt;dbl&gt;    &lt;dbl&gt;
+1               2.50        5.75    0.435</code></pre>
+</div>
+</div>
+<p>Zonder ondertitels gaan studenten gemiddeld 2.5 punten vooruit. Dat verschil is niet significant, <em>t</em>(11) = 1.51, <em>p</em> = 0.160; het 95%-BI [−1.2, 6.2] bevat 0. Toch is de effectgrootte niet verwaarloosbaar: <em>d</em> = 0.44, een klein effect.</p>
+<p>Dat lijkt tegenstrijdig, maar het is een typisch gevolg van een kleine steekproef: met 12 studenten is een klein effect moeilijk aan te tonen. In een grotere steekproef zou een effect van deze grootte wellicht wel significant zijn.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="stappenplan" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="stappenplan"><span class="header-section-number">3.4</span> Stappenplan</h2>
+<ol type="1">
+<li><strong>Welk design?</strong> Worden dezelfde respondenten twee keer gemeten?
+<ul>
+<li>Nee: independent samples (stap 2).</li>
+<li>Ja: paired samples (stap 5).</li>
+</ul></li>
+<li><strong>Beschrijf</strong> per groep: gemiddelde, standaardafwijking, n en 95%-BI (<code>group_by()</code> + <code>summarise()</code>), en teken ze (<code>geom_pointrange()</code>).</li>
+<li><strong>Levene-test</strong>: <code>leveneTest(y ~ x, data = ...)</code>.
+<ul>
+<li><em>p</em> &gt; 0.05: <code>t.test(y ~ x, data = ..., var.equal = TRUE)</code>.</li>
+<li><em>p</em> &lt; 0.05: <code>t.test(y ~ x, data = ..., var.equal = FALSE)</code>.</li>
+</ul></li>
+<li><strong>Effectgrootte</strong>: verschil gedeeld door de gepoolde standaardafwijking.</li>
+<li><strong>Paired samples</strong>: werk met de data in breed formaat (zet ze zo nodig om met <code>pivot_wider()</code>), maak een verschilscore (<code>mutate()</code>), voer <code>t.test(kolom2, kolom1, paired = TRUE)</code> uit, en bereken <em>d</em> als gemiddeld verschil gedeeld door de standaardafwijking van de verschillen.</li>
+<li><strong>Rapporteer</strong> gemiddelden, <em>t</em>, vrijheidsgraden, <em>p</em>, het BI van het verschil en <em>d</em>.</li>
+</ol>
+</section>
+<section id="in-een-andere-context" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="in-een-andere-context"><span class="header-section-number">3.5</span> In een andere context</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 3.7: PISA
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>Pisa.RData</code> bevat echte gegevens van Vlaamse 15-jarigen uit PISA 2009. Verschillen jongens en meisjes (<code>Sex</code>) in wiskunde (<code>Wiskunde</code>) en in wetenschappen (<code>Wetenschappen</code>)? Volg het stappenplan: Levene-test, t-test en Cohen’s <em>d</em>. Wat valt je op als je de twee vergelijkt?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 3.7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-32" class="callout-32-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  Wiskunde <span class="sc">~</span> Sex,</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Pisa</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Levene's Test for Homogeneity of Variance (center = median)
+        Df F value Pr(&gt;F)
+group    1   0.119 0.7301
+      4413               </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  Wiskunde <span class="sc">~</span> Sex,</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Pisa,</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">TRUE</span></span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Two Sample t-test
+
+data:  Wiskunde by Sex
+t = -7.6576, df = 4413, p-value = 2.313e-14
+alternative hypothesis: true difference in means between group Female and
+  group Male is not equal to 0
+95 percent confidence interval:
+ -27.21951 -16.12292
+sample estimates:
+mean in group Female   mean in group Male 
+            535.8377             557.5089 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">leveneTest</span>(</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  Wetenschappen <span class="sc">~</span> Sex,</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Pisa</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Levene's Test for Homogeneity of Variance (center = median)
+        Df F value Pr(&gt;F)
+group    1  2.5765 0.1085
+      4413               </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  Wetenschappen <span class="sc">~</span> Sex,</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Pisa,</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">var.equal =</span> <span class="cn">TRUE</span></span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Two Sample t-test
+
+data:  Wetenschappen by Sex
+t = -2.7255, df = 4413, p-value = 0.006445
+alternative hypothesis: true difference in means between group Female and
+  group Male is not equal to 0
+95 percent confidence interval:
+ -12.686268  -2.071107
+sample estimates:
+mean in group Female   mean in group Male 
+            533.4558             540.8345 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>Pisa <span class="sc">|&gt;</span></span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">c</span>(Wiskunde, Wetenschappen),</span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"variabele"</span>,</span>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"score"</span></span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(score, Sex) <span class="sc">|&gt;</span></span>
+<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(variabele, Sex) <span class="sc">|&gt;</span></span>
+<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(score),</span>
+<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(score),</span>
+<span id="cb58-12"><a href="#cb58-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb58-13"><a href="#cb58-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb58-14"><a href="#cb58-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb58-15"><a href="#cb58-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">verschil =</span> gemiddelde[<span class="dv">1</span>] <span class="sc">-</span> gemiddelde[<span class="dv">2</span>],</span>
+<span id="cb58-16"><a href="#cb58-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_gepoold =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sd<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">sum</span>(n) <span class="sc">-</span> <span class="dv">2</span>)),</span>
+<span id="cb58-17"><a href="#cb58-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">cohens_d =</span> verschil <span class="sc">/</span> sd_gepoold</span>
+<span id="cb58-18"><a href="#cb58-18" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 x 4
+  variabele     verschil sd_gepoold cohens_d
+  &lt;chr&gt;            &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;
+1 Wetenschappen    -7.38       89.9  -0.0820
+2 Wiskunde        -21.7        94.0  -0.230 </code></pre>
+</div>
+</div>
+<p>In beide gevallen zijn de varianties gelijk (Levene: <em>p</em> = 0.73 en <em>p</em> = 0.11). Jongens scoren significant hoger in wiskunde, <em>t</em>(4413) = −7.66, <em>p</em> &lt; 0.001, met een klein effect (<em>d</em> = −0.23). Ook in wetenschappen scoren jongens significant hoger, <em>t</em>(4413) = −2.73, <em>p</em> = 0.006, maar het effect is verwaarloosbaar (<em>d</em> = −0.08).</p>
+<p>Dat is het spiegelbeeld van oefening 3.6: met meer dan 4000 leerlingen wordt zelfs een verwaarloosbaar klein verschil significant.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="code-lezen" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="code-lezen"><span class="header-section-number">3.6</span> Code lezen</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 3.8: voorspel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Voorspel, zonder de code uit te voeren: hoeveel rijen en kolommen heeft het resultaat, en wat staat erin?</p>
+<div class="sourceCode" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(niveau_B2 <span class="sc">==</span> <span class="st">"ja"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(conditie)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-34-contents" aria-controls="callout-34" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 3.8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-34" class="callout-34-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Neem <code>Ondertitels</code>, <em>en dan</em> houd enkel de studenten over die niveau B2 haalden, <em>en dan</em> tel per conditie. Het resultaat heeft drie rijen (Engels, Spaans, Geen) en twee kolommen: <code>conditie</code> en <code>n</code>, het aantal studenten dat B2 haalde.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(niveau_B2 <span class="sc">==</span> <span class="st">"ja"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(conditie)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 x 2
+  conditie     n
+  &lt;fct&gt;    &lt;int&gt;
+1 Engels      42
+2 Spaans      17
+3 Geen        13</code></pre>
+</div>
+</div>
+<p>Of die verschillen significant zijn, onderzoek je met een kruistabel (hoofdstuk 2).</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 3.9: zoek de fout
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Deze code moet Cohen’s <em>d</em> geven voor het verschil in fluency op het einde tussen lage en hoge voorkennis. Ze geeft een resultaat zonder foutmelding, maar het resultaat klopt niet. Waar zit de fout?</p>
+<div class="sourceCode" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(voorkennis) <span class="sc">|&gt;</span></span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddelde =</span> <span class="fu">mean</span>(fluency_einde),</span>
+<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">sd</span>(fluency_begin),</span>
+<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>()</span>
+<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb63-9"><a href="#cb63-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">verschil =</span> gemiddelde[<span class="dv">1</span>] <span class="sc">-</span> gemiddelde[<span class="dv">2</span>],</span>
+<span id="cb63-10"><a href="#cb63-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_gepoold =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sd<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">sum</span>(n) <span class="sc">-</span> <span class="dv">2</span>)),</span>
+<span id="cb63-11"><a href="#cb63-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">cohens_d =</span> verschil <span class="sc">/</span> sd_gepoold</span>
+<span id="cb63-12"><a href="#cb63-12" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-36-contents" aria-controls="callout-36" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 3.9
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-36" class="callout-36-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>sd = sd(fluency_begin)</code> moet <code>sd = sd(fluency_einde)</code> zijn. De code werkt, want <code>fluency_begin</code> bestaat in de dataset, maar de noemer gebruikt nu de spreiding van een andere variabele. Zulke fouten ontstaan vaak bij kopiëren en aanpassen, en ook in code van een AI-assistent. R geeft geen foutmelding: enkel lezen helpt.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="werken-met-ai" class="level2" data-number="3.7">
+<h2 data-number="3.7" class="anchored" data-anchor-id="werken-met-ai"><span class="header-section-number">3.7</span> Werken met AI</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 3.10: laat AI de output uitleggen, en controleer de uitleg
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Voer de t-test uit voor de winst in de Engelse conditie tegenover geen ondertitels (oefening 3.4b).</li>
+<li>Kopieer de output naar een AI-assistent naar keuze, met deze prompt:</li>
+</ol>
+<pre class="text"><code>Hieronder staat de output van een Welch t-test in R. De afhankelijke
+variabele is de vooruitgang in fluency in het Engels na 26 weken
+series kijken; de groepsvariabele is de conditie (Engelse ondertitels
+of geen ondertitels).
+Leg in eenvoudige taal uit wat elke regel van de output betekent.
+Formuleer daarna een besluit van maximaal drie zinnen.
+
+[plak hier de output]</code></pre>
+<ol start="3" type="1">
+<li>Controleer de uitleg met deze vragen:
+<ul>
+<li>Wordt de p-waarde correct omschreven, als de kans op zo’n resultaat <em>als</em> H0 juist is? Of staat er (fout) dat het de kans is dat H0 juist is?</li>
+<li>Wordt het betrouwbaarheidsinterval correct gelezen: als een interval voor het <em>verschil</em> in gemiddelden?</li>
+<li>Legt de AI uit waarom de vrijheidsgraden geen geheel getal zijn?</li>
+<li>Zegt het besluit iets over de <em>grootte</em> van het verschil? Kan dat op basis van deze output alleen?</li>
+</ul></li>
+<li>Verbeter het besluit waar nodig, en vul het aan met de effectgrootte uit oefening 3.5.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-38-contents" aria-controls="callout-38" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 3.10
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-38" class="callout-38-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Een correct besluit luidt bijvoorbeeld: <em>Studenten die met Engelse ondertitels keken, gingen gemiddeld 13.1 punten vooruit in fluency, tegenover 3.5 punten zonder ondertitels. Het verschil is statistisch significant, t(118.2) = 8.14, p &lt; 0.001, 95%-BI [7.2, 11.9], en groot (d = 1.29).</em></p>
+<p>Typische fouten in AI-uitleg: de p-waarde voorstellen als “de kans dat er geen verschil is”, het interval lezen als “95% van de studenten ligt tussen …”, of een significant verschil automatisch “belangrijk” noemen. Over de grootte zegt de t-test op zich niets; daarvoor heb je de effectgrootte nodig.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Verder oefenen
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><a href="https://statb-2026-2027.netlify.app/Zelftest_t_test.html">Online oefeningen t-test</a>: interactieve oefeningen in je browser.</li>
+<li><a href="https://statb-2026-2027.netlify.app/Scrollytelling_pages/T_toets_test.html">De t-toets in beeld</a>: het idee achter de t-toets, stap voor stap.</li>
+<li><a href="https://statb-2026-2027.netlify.app/Extra/Prompten_met_AI.html">Prompten met AI</a>: meer over goede prompts.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="sec-uitdiepingen-ttest" class="level2" data-number="3.8">
+<h2 data-number="3.8" class="anchored" data-anchor-id="sec-uitdiepingen-ttest"><span class="header-section-number">3.8</span> Uitdiepingen</h2>
+<p>Deze uitdiepingen heb je niet nodig om de rest van het hoofdstuk te volgen. Ze zijn er voor wie wil begrijpen <em>waarom</em> iets zo berekend wordt. In de tekst verwijzen we ernaar op de plaats waar het idee voor het eerst opduikt.</p>
+<section id="sec-uitdieping-df" class="level3" data-number="3.8.1">
+<h3 data-number="3.8.1" class="anchored" data-anchor-id="sec-uitdieping-df"><span class="header-section-number">3.8.1</span> Vrijheidsgraden</h3>
+<p>Vrijheidsgraden duiken overal op: in de output van <code>t.test()</code> (<code>df</code>), in de formule van de gepoolde standaardafwijking (“min 1”, “min 2”), en bij het opzoeken van een t-waarde met <code>qt()</code>. Wat betekenen ze?</p>
+<p><strong>Het idee: hoeveel getallen mogen vrij variëren?</strong> Stel: je weet dat drie scores samen een gemiddelde van 6 hebben. De eerste twee scores mag je vrij kiezen, bijvoorbeeld 4 en 8. Maar dan ligt de derde vast: die moet 6 zijn, anders klopt het gemiddelde niet. Van de drie scores zijn er dus maar <strong>twee vrij</strong>. Dat aantal noemen we de vrijheidsgraden: <span class="math inline">\(n - 1\)</span> = 3 − 1 = 2.</p>
+<p><strong>Waarom doet dat ertoe?</strong> Bij een standaardafwijking meten we hoe ver scores van het gemiddelde liggen. Maar dat gemiddelde berekenen we uit <em>dezelfde</em> scores. De scores liggen daardoor altijd net iets dichter bij hun eigen steekproefgemiddelde dan bij het echte populatiegemiddelde. Zouden we gewoon door <span class="math inline">\(n\)</span> delen, dan zouden we de spreiding systematisch wat onderschatten. Delen door <span class="math inline">\(n - 1\)</span> corrigeert dat.</p>
+<p><span class="math display">\[
+s^2 = \frac{\sum (y - \bar{y})^2}{n - 1}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> neem van elke score de afstand tot het gemiddelde (<span class="math inline">\(y - \bar{y}\)</span>), maak die afstand in het kwadraat (zodat negatieve en positieve afstanden elkaar niet opheffen), tel alles op (<span class="math inline">\(\sum\)</span>), en deel door het aantal vrijheidsgraden (<span class="math inline">\(n - 1\)</span>).</p>
+<p><strong>Met de scores 4, 6 en 8</strong> (gemiddelde 6): de afstanden zijn −2, 0 en 2; in het kwadraat 4, 0 en 4; samen 8. Delen door 3 − 1 = 2 geeft een variantie van 4, en een standaardafwijking van √4 = 2. R’s <code>var()</code> en <code>sd()</code> delen altijd door <span class="math inline">\(n - 1\)</span>.</p>
+</div>
+</div>
+<p><strong>Zien is geloven.</strong> Met een simulatie kan je dat nagaan. We trekken 10 000 steekproeven van 5 personen uit een populatie met een variantie van precies 1, en berekenen telkens de variantie op twee manieren: door <span class="math inline">\(n\)</span> te delen en door <span class="math inline">\(n - 1\)</span> te delen.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2027</span>)</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>simulatie <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">steekproef =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10000</span>, <span class="at">each =</span> <span class="dv">5</span>),</span>
+<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">score =</span> <span class="fu">rnorm</span>(<span class="dv">50000</span>, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">1</span>)</span>
+<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb65-7"><a href="#cb65-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb65-8"><a href="#cb65-8" aria-hidden="true" tabindex="-1"></a>simulatie <span class="sc">|&gt;</span></span>
+<span id="cb65-9"><a href="#cb65-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(steekproef) <span class="sc">|&gt;</span></span>
+<span id="cb65-10"><a href="#cb65-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb65-11"><a href="#cb65-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">delen_door_n =</span> <span class="fu">sum</span>((score <span class="sc">-</span> <span class="fu">mean</span>(score))<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="fu">n</span>(),</span>
+<span id="cb65-12"><a href="#cb65-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">delen_door_n_min_1 =</span> <span class="fu">sum</span>((score <span class="sc">-</span> <span class="fu">mean</span>(score))<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">n</span>() <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb65-13"><a href="#cb65-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb65-14"><a href="#cb65-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb65-15"><a href="#cb65-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddeld_door_n =</span> <span class="fu">mean</span>(delen_door_n),</span>
+<span id="cb65-16"><a href="#cb65-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddeld_door_n_min_1 =</span> <span class="fu">mean</span>(delen_door_n_min_1)</span>
+<span id="cb65-17"><a href="#cb65-17" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 2
+  gemiddeld_door_n gemiddeld_door_n_min_1
+             &lt;dbl&gt;                  &lt;dbl&gt;
+1            0.814                   1.02</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-41-contents" aria-controls="callout-41" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-41" class="callout-41-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>rnorm(50000, mean = 0, sd = 1)</code>: trek 50 000 willekeurige scores uit een normaalverdeling met gemiddelde 0 en standaardafwijking 1 (en dus variantie 1).</li>
+<li><code>rep(1:10000, each = 5)</code>: de nummers 1 tot 10 000, elk vijf keer. Zo hoort elke score bij één van de 10 000 steekproeven van 5 personen.</li>
+<li><code>set.seed(2027)</code>: zorgt ervoor dat je bij elke uitvoering dezelfde “willekeurige” getallen krijgt.</li>
+<li>De eerste <code>summarise()</code> berekent per steekproef de variantie op beide manieren; de tweede neemt van elk het gemiddelde over alle steekproeven.</li>
+</ul>
+<p>Ook de data van de ondertitelstudie zijn zo gemaakt: met een simulatie (zie <a href="98-ondertitelstudie.html" class="quarto-xref"><span>Bijlage A</span></a>).</p>
+</div>
+</div>
+</div>
+<p>Delen door <span class="math inline">\(n\)</span> geeft gemiddeld ongeveer 0.8: een onderschatting van de echte variantie (1). Delen door <span class="math inline">\(n - 1\)</span> komt gemiddeld uit op 1. De correctie werkt.</p>
+<p><strong>Bij twee groepen</strong> gebeurt dat in elke groep: elke groep heeft zijn eigen gemiddelde en verliest dus één vrijheidsgraad. Vandaar <span class="math inline">\(n_1 + n_2 - 2\)</span> in de gepoolde standaardafwijking en in de t-test: 12 + 12 − 2 = 22 vrijheidsgraden in de kernstudie.</p>
+<p><strong>En bij de t-verdeling?</strong> Het aantal vrijheidsgraden bepaalt de vorm van de t-verdeling (zie <a href="#sec-uitdieping-t" class="quarto-xref"><span>Paragraaf 3.8.2</span></a>). Hoe minder vrijheidsgraden, hoe groter de t-waarde moet zijn voor een significant resultaat:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qt</span>(</span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.975</span>,</span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">df =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">11</span>, <span class="dv">22</span>, <span class="dv">100</span>, <span class="dv">1000</span>)</span>
+<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4.302653 2.570582 2.200985 2.073873 1.983972 1.962339</code></pre>
+</div>
+</div>
+<p>Met 2 vrijheidsgraden heb je een t-waarde van 4.30 nodig, met 22 vrijheidsgraden 2.07, en vanaf een paar honderd vrijheidsgraden ligt de grens vlak bij 1.96.</p>
+</section>
+<section id="sec-uitdieping-t" class="level3" data-number="3.8.2">
+<h3 data-number="3.8.2" class="anchored" data-anchor-id="sec-uitdieping-t"><span class="header-section-number">3.8.2</span> Waarom de t-verdeling en niet de normaalverdeling?</h3>
+<p>Als we de standaardafwijking in de populatie (<span class="math inline">\(\sigma\)</span>, “sigma”) zouden kennen, konden we de normaalverdeling gebruiken. Maar die kennen we bijna nooit: we schatten ze met <span class="math inline">\(s\)</span>, uit onze steekproef. Die schatting is zelf onzeker, zeker bij kleine groepen. De t-verdeling houdt rekening met die extra onzekerheid: ze lijkt op de normaalverdeling, maar heeft “dikkere staarten”. Extreme t-waarden komen er iets vaker in voor.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(</span>
+<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">fun =</span> dnorm,</span>
+<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">linetype =</span> <span class="st">"normaalverdeling"</span>),</span>
+<span id="cb69-5"><a href="#cb69-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>)</span>
+<span id="cb69-6"><a href="#cb69-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb69-7"><a href="#cb69-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(</span>
+<span id="cb69-8"><a href="#cb69-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">fun =</span> dt,</span>
+<span id="cb69-9"><a href="#cb69-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">list</span>(<span class="at">df =</span> <span class="dv">22</span>),</span>
+<span id="cb69-10"><a href="#cb69-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">linetype =</span> <span class="st">"t-verdeling, df = 22"</span>),</span>
+<span id="cb69-11"><a href="#cb69-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>)</span>
+<span id="cb69-12"><a href="#cb69-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb69-13"><a href="#cb69-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(</span>
+<span id="cb69-14"><a href="#cb69-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">fun =</span> dt,</span>
+<span id="cb69-15"><a href="#cb69-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">list</span>(<span class="at">df =</span> <span class="dv">2</span>),</span>
+<span id="cb69-16"><a href="#cb69-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">linetype =</span> <span class="st">"t-verdeling, df = 2"</span>),</span>
+<span id="cb69-17"><a href="#cb69-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>)</span>
+<span id="cb69-18"><a href="#cb69-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb69-19"><a href="#cb69-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb69-20"><a href="#cb69-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"t"</span>,</span>
+<span id="cb69-21"><a href="#cb69-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"dichtheid"</span>,</span>
+<span id="cb69-22"><a href="#cb69-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="cn">NULL</span></span>
+<span id="cb69-23"><a href="#cb69-23" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div id="fig-tverdeling" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tverdeling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-t-test_files/figure-html/fig-tverdeling-1.png" class="img-fluid figure-img" width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tverdeling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figuur&nbsp;3.2: De t-verdeling bij 2 en bij 22 vrijheidsgraden, vergeleken met de normaalverdeling
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In <a href="#fig-tverdeling" class="quarto-xref">Figuur&nbsp;<span>3.2</span></a> zie je: bij 2 vrijheidsgraden ligt er duidelijk meer gewicht in de staarten; bij 22 vrijheidsgraden is het verschil met de normaalverdeling al klein. Hoe groter de steekproef, hoe preciezer <span class="math inline">\(s\)</span> de echte <span class="math inline">\(\sigma\)</span> benadert, en hoe meer de t-verdeling op de normaalverdeling gaat lijken.</p>
+<p>Daarom berekenen we ook betrouwbaarheidsintervallen met de t-verdeling (<code>qt()</code>) en niet met de vaste waarde 1.96 uit de normaalverdeling. Bij kleine groepen is dat verschil merkbaar (zie <a href="99-functies.html" class="quarto-xref"><span>Bijlage B</span></a>).</p>
+</section>
+<section id="sec-uitdieping-welch" class="level3" data-number="3.8.3">
+<h3 data-number="3.8.3" class="anchored" data-anchor-id="sec-uitdieping-welch"><span class="header-section-number">3.8.3</span> De Welch-correctie</h3>
+<p>Met <code>var.equal = TRUE</code> voegt de t-test de varianties van beide groepen samen tot één gepoolde variantie. Dat mag alleen als die varianties ongeveer gelijk zijn. Verschillen ze, dan berekent <code>var.equal = FALSE</code> de standaardfout met de variantie van elke groep apart, zoals in onze formule voor <em>t</em>. De vraag is dan: hoeveel vrijheidsgraden horen daarbij?</p>
+<p>Bernard Welch (1947) bedacht daarvoor een formule die de vrijheidsgraden aanpast aan hoe sterk de varianties en groepsgroottes verschillen. Je hoeft die formule niet te kennen. Onthoud wel twee dingen:</p>
+<ul>
+<li>het resultaat is meestal geen geheel getal, zoals de 118.2 vrijheidsgraden in oefening 3.4b;</li>
+<li>het aantal vrijheidsgraden ligt altijd tussen de kleinste groep min 1 (hier 79) en <span class="math inline">\(n_1 + n_2 - 2\)</span> (hier 158). Hoe sterker de groepen verschillen in variantie (en grootte), hoe minder vrijheidsgraden, en hoe strenger de toets.</li>
+</ul>
+<p>Veel statistici raden aan om altijd de Welch-versie te gebruiken, ook als de varianties gelijk lijken: bij gelijke varianties geeft ze bijna hetzelfde resultaat, bij ongelijke varianties beschermt ze tegen een te optimistische p-waarde. In dit boek volgen we de klassieke werkwijze met de Levene-test, zodat je beide versies leert herkennen.</p>
+</section>
+</section>
+<section id="functies-in-dit-hoofdstuk" class="level2" data-number="3.9">
+<h2 data-number="3.9" class="anchored" data-anchor-id="functies-in-dit-hoofdstuk"><span class="header-section-number">3.9</span> Functies in dit hoofdstuk</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Functie</th>
+<th>Package</th>
+<th>Doel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>filter()</code></td>
+<td>tidyverse (dplyr)</td>
+<td>rijen selecteren, bv. één meting of twee condities</td>
+</tr>
+<tr class="even">
+<td><code>droplevels()</code></td>
+<td>basis-R</td>
+<td>lege categorieën van een factor opruimen</td>
+</tr>
+<tr class="odd">
+<td><code>group_by()</code> + <code>summarise()</code></td>
+<td>tidyverse (dplyr)</td>
+<td>kengetallen per groep berekenen</td>
+</tr>
+<tr class="even">
+<td><code>mutate()</code></td>
+<td>tidyverse (dplyr)</td>
+<td>een kolom toevoegen, bv. een verschilscore of de grenzen van een BI</td>
+</tr>
+<tr class="odd">
+<td><code>drop_na()</code></td>
+<td>tidyverse (tidyr)</td>
+<td>rijen met ontbrekende waarden verwijderen</td>
+</tr>
+<tr class="even">
+<td><code>pivot_longer()</code>, <code>pivot_wider()</code></td>
+<td>tidyverse (tidyr)</td>
+<td>kolommen onder elkaar zetten, of metingen naast elkaar</td>
+</tr>
+<tr class="odd">
+<td><code>qt()</code>, <code>pt()</code></td>
+<td>basis-R</td>
+<td>kritieke t-waarde; kans in de t-verdeling</td>
+</tr>
+<tr class="even">
+<td><code>ggplot()</code> + <code>geom_pointrange()</code></td>
+<td>tidyverse (ggplot2)</td>
+<td>gemiddelden met BI tekenen</td>
+</tr>
+<tr class="odd">
+<td><code>leveneTest(y ~ x, data = )</code></td>
+<td>car</td>
+<td>assumptie van gelijke varianties nagaan</td>
+</tr>
+<tr class="even">
+<td><code>t.test(y ~ x, data = , var.equal = )</code></td>
+<td>basis-R</td>
+<td>independent samples t-test</td>
+</tr>
+<tr class="odd">
+<td><code>t.test(kolom2, kolom1, paired = TRUE)</code></td>
+<td>basis-R</td>
+<td>paired samples t-test</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Gekopieerd!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Gekopieerd!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./02-kruistabellen.html" class="pagination-link" aria-label="Kruistabellen">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Kruistabellen</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./04-anova.html" class="pagination-link" aria-label="ANOVA">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">ANOVA</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

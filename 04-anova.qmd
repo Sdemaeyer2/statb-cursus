@@ -1,0 +1,796 @@
+# ANOVA {#sec-anova}
+
+```{r}
+#| include: false
+library(tidyverse)
+library(car)
+library(broom)
+
+load("data/Ondertitels.RData")
+load("data/Pisa.RData")
+
+source("R/opmaak.R")
+source("R/teken_model.R")
+```
+
+::: callout-note
+## Doelstellingen
+
+Na dit hoofdstuk
+
+- weet je waarom je bij meer dan twee groepen geen reeks t-testen uitvoert;
+- begrijp je de logica van variantieanalyse: variatie tussen groepen tegenover variatie binnen groepen;
+- kan je een ANOVA uitvoeren in R en de output lezen;
+- kan je de assumptie van gelijke varianties nagaan, en weet je wat je doet als ze niet opgaat;
+- kan je de effectgrootte ($\eta^2$) berekenen en interpreteren;
+- kan je met post-hoc-toetsen nagaan welke groepen van elkaar verschillen;
+- kan je de R-code van een ANOVA regel per regel lezen en uitleggen;
+- kan je een AI-assistent een ANOVA laten uitvoeren en het resultaat kritisch nakijken.
+:::
+
+::: callout-note
+## Nodige bestanden en packages
+
+- `Ondertitels.RData`: het vervolgonderzoek van de ondertitelstudie (zie @sec-ondertitelstudie).
+- `Pisa.RData`: gegevens van Vlaamse 15-jarigen uit PISA 2009, voor een oefening in een andere context.
+- Packages: `tidyverse`, `car` en `broom` (`broom` wordt met de `tidyverse` mee geïnstalleerd, maar moet je apart laden).
+
+```{r}
+#| eval: false
+library(tidyverse)
+library(car)
+library(broom)
+
+load("data/Ondertitels.RData")
+load("data/Pisa.RData")
+```
+:::
+
+## Meer dan twee groepen
+
+In @sec-ttest vergeleken we twee condities. Maar de ondertitelstudie heeft er drie: Engelse ondertitels, Spaanse ondertitels en geen ondertitels. We stellen de vraag: *verschilt de vooruitgang in fluency tussen de drie condities?*
+
+```{r}
+#| echo: false
+#| fig-height: 1.4
+#| fig-width: 6
+teken_model(
+  data.frame(naam = c("conditie", "vooruitgang"), type = c("kwal3", "kwant"), x = c(0, 4), y = 0),
+  pijlen = data.frame(van = "conditie", naar = "vooruitgang", soort = "causaal")
+)
+```
+
+De onafhankelijke variabele is kwalitatief met drie categorieën, de afhankelijke is kwantitatief. Dan is **variantieanalyse** de gepaste techniek, afgekort **ANOVA** (*analysis of variance*, zie @tbl-bivariaat).
+
+### Waarom geen drie t-testen?
+
+Je zou drie t-testen kunnen uitvoeren: Engels tegenover Spaans, Engels tegenover Geen, en Spaans tegenover Geen. Het probleem: bij elke toets neem je een kans van 5% om H0 ten onrechte te verwerpen. Voer je er drie uit, dan loopt de kans dat je *minstens één keer* ten onrechte een verschil vindt op tot ongeveer 14%. Hoe meer groepen, hoe groter dat probleem. Dat heet **alfa-inflatie**; de berekening vind je in @sec-uitdieping-alfa.
+
+ANOVA lost dat op met één toets voor de vraag: *verschillen de groepen, ergens?*
+
+- **H0**: de gemiddelden van alle groepen zijn gelijk in de populatie.
+- **H1**: minstens twee groepsgemiddelden verschillen.
+
+Pas als die ene toets significant is, zoek je uit *welke* groepen verschillen (@sec-posthoc).
+
+## Beschrijven
+
+We berekenen eerst de vooruitgang (`winst`) van elke student: de fluency op het einde min de fluency bij het begin. Omdat `Ondertitels` in breed formaat staat, met elke meting in een eigen kolom, kan dat met één `mutate()`.
+
+```{r}
+Ondertitels <- Ondertitels |>
+  mutate(
+    winst = fluency_einde - fluency_begin
+  )
+
+Ondertitels |>
+  group_by(conditie) |>
+  summarise(
+    gemiddelde = mean(winst),
+    sd = sd(winst),
+    n = n(),
+    se = sd / sqrt(n),
+    ondergrens = gemiddelde - qt(0.975, df = n - 1) * se,
+    bovengrens = gemiddelde + qt(0.975, df = n - 1) * se
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `Ondertitels <- Ondertitels |> mutate(...)`: voeg de kolom `winst` toe en bewaar het resultaat **onder dezelfde naam**. Zo kan je `winst` in de rest van het hoofdstuk gebruiken.
+- `winst = fluency_einde - fluency_begin`: per student het verschil tussen beide metingen.
+- De `summarise()` kent je uit @sec-ttest: gemiddelde, standaardafwijking, aantal, standaardfout en de grenzen van het 95%-betrouwbaarheidsinterval.
+:::
+
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+#| label: fig-anova-winst
+#| fig-cap: "Gemiddelde vooruitgang in fluency met 95%-betrouwbaarheidsinterval per conditie"
+Ondertitels |>
+  group_by(conditie) |>
+  summarise(
+    gemiddelde = mean(winst),
+    se = sd(winst) / sqrt(n()),
+    ondergrens = gemiddelde - qt(0.975, df = n() - 1) * se,
+    bovengrens = gemiddelde + qt(0.975, df = n() - 1) * se
+  ) |>
+  ggplot(
+    aes(
+      x = conditie,
+      y = gemiddelde,
+      ymin = ondergrens,
+      ymax = bovengrens
+    )
+  ) +
+  geom_pointrange() +
+  labs(
+    x = "Conditie",
+    y = "Vooruitgang in fluency"
+  )
+```
+
+Met Engelse ondertitels gingen studenten gemiddeld 13.1 punten vooruit, met Spaanse 6.9 en zonder ondertitels 3.5. Merk ook op dat de spreiding in de Engelse conditie bijna dubbel zo groot is (*SD* = 9.3) als in de andere twee (*SD* = 5.0 en 4.8). Daar komen we op terug in @sec-anova-levene.
+
+## De logica van variantieanalyse
+
+De naam is verwarrend: we willen *gemiddelden* vergelijken, maar we analyseren *varianties*. Hoe zit dat?
+
+Kijk naar alle 240 studenten samen. Hun vooruitgang verschilt: de ene gaat 20 punten vooruit, de andere nauwelijks. Die totale variatie kunnen we opdelen in twee stukken:
+
+- **variatie tussen de groepen**: studenten verschillen omdat ze in een andere conditie zaten. Dat is het *signaal*: het effect van de ondertitels.
+- **variatie binnen de groepen**: ook binnen dezelfde conditie verschillen studenten. Dat is de *ruis*: alles wat we niet verklaren.
+
+Is de variatie tussen de groepen groot ten opzichte van de variatie binnen de groepen, dan liggen de groepsgemiddelden ver uit elkaar in vergelijking met de spreiding rond die gemiddelden. Dan is het onwaarschijnlijk dat de verschillen toeval zijn. Het idee is dus hetzelfde als bij de t-test: signaal gedeeld door ruis.
+
+### Kwadratensommen
+
+Variatie meten we met een **kwadratensom** (*sum of squares*, *SS*): de som van de gekwadrateerde afwijkingen ten opzichte van een gemiddelde. Er zijn er drie, en ze passen in elkaar:
+
+$$
+SS_{totaal} = SS_{tussen} + SS_{binnen}
+$$
+
+$$
+SS_{tussen} = \sum_{j} n_j (\bar{y}_j - \bar{y})^2 \qquad\qquad SS_{binnen} = \sum_{j} \sum_{i} (y_{ij} - \bar{y}_j)^2
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:**
+
+- $SS_{tussen}$: hoe ver ligt het gemiddelde van elke groep van het algemene gemiddelde? Kwadrateer die afstand, en tel hem zo vaak als er studenten in de groep zitten.
+- $SS_{binnen}$: hoe ver ligt elke student van het gemiddelde van *zijn eigen* groep? Kwadrateer en tel op over alle studenten.
+- $SS_{totaal}$: hoe ver ligt elke student van het *algemene* gemiddelde? Dat is de som van de twee vorige.
+
+| Deel van de formule | Spreek uit | Betekenis |
+|---|---|---|
+| $\bar{y}$ | "y-streep" | het algemene gemiddelde, van alle studenten samen |
+| $\bar{y}_j$ | "y-streep j" | het gemiddelde van groep *j* (j staat voor "een groep, welke ook") |
+| $n_j$ | "n j" | het aantal studenten in groep *j* |
+| $y_{ij}$ | "y i j" | de score van student *i* in groep *j* |
+| $\sum_j$ | "de som over j" | tel op over alle groepen |
+| $\sum_j \sum_i$ | "de som over j en over i" | tel op over alle studenten in alle groepen |
+
+Een dubbele som ziet er indrukwekkend uit, maar zegt enkel: doe het voor elke student, in elke groep, en tel alles op.
+
+**Stap voor stap, voor $SS_{tussen}$.** Het algemene gemiddelde is 7.815.
+
+1. Engels: (13.05 − 7.815)² × 80 = 27.42 × 80 = 2193.5.
+2. Spaans: (6.87 − 7.815)² × 80 = 0.89 × 80 = 70.9.
+3. Geen: (3.52 − 7.815)² × 80 = 18.45 × 80 = 1475.8.
+4. Optellen: 2193.5 + 70.9 + 1475.8 = 3740.1.
+
+**Stap voor stap, voor $SS_{binnen}$.** Je hoeft niet 240 afwijkingen te kwadrateren. Binnen een groep is de som van de gekwadrateerde afwijkingen gelijk aan (*n* − 1) × variantie (dat is gewoon de definitie van de variantie, omgekeerd):
+
+1. Engels: 79 × 86.66 = 6845.8.
+2. Spaans: 79 × 25.42 = 2008.3.
+3. Geen: 79 × 22.99 = 1816.2.
+4. Optellen: 6845.8 + 2008.3 + 1816.2 = 10670.3.
+
+$SS_{totaal}$ = 3740.1 + 10670.3 = 14410.4.
+
+**Van formule naar code.**
+
+| In de formule | In de code |
+|---|---|
+| $\bar{y}$ | `mean(winst)` over alle studenten |
+| $\bar{y}_j$, $n_j$ | `gemiddelde` en `n` na `group_by(conditie)` |
+| $n_j (\bar{y}_j - \bar{y})^2$ | `n * (gemiddelde - algemeen)^2` |
+| $\sum_i (y_{ij} - \bar{y}_j)^2$ | `(n - 1) * variantie` |
+| $\sum_j$ | `sum(...)` |
+:::
+
+```{r}
+algemeen <- mean(Ondertitels$winst)
+
+Ondertitels |>
+  group_by(conditie) |>
+  summarise(
+    gemiddelde = mean(winst),
+    variantie = var(winst),
+    n = n()
+  ) |>
+  summarise(
+    ss_tussen = sum(n * (gemiddelde - algemeen)^2),
+    ss_binnen = sum((n - 1) * variantie)
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `algemeen <- mean(Ondertitels$winst)`: bewaar het algemene gemiddelde als één getal. Met `$` haal je één kolom uit een dataset.
+- De eerste `summarise()` geeft één rij per conditie. De tweede vat die drie rijen samen tot één rij met de twee kwadratensommen.
+:::
+
+### Van kwadratensom naar F
+
+Een kwadratensom wordt groter naarmate je meer getallen optelt. Om eerlijk te vergelijken, delen we elke kwadratensom door haar **vrijheidsgraden** (zie @sec-uitdieping-df). Dat geeft een **gemiddelde kwadratensom** (*mean square*, *MS*).
+
+- Tussen de groepen: aantal groepen − 1 = 3 − 1 = 2 vrijheidsgraden.
+- Binnen de groepen: aantal studenten − aantal groepen = 240 − 3 = 237 vrijheidsgraden.
+
+De verhouding van beide is de **F-waarde**:
+
+$$
+F = \frac{MS_{tussen}}{MS_{binnen}} = \frac{SS_{tussen} / (k - 1)}{SS_{binnen} / (N - k)}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** *F* is de variatie tussen de groepen gedeeld door de variatie binnen de groepen, telkens "per vrijheidsgraad". Is H0 juist, dan verwacht je een *F* rond 1: de groepen verschillen dan niet meer dan je op basis van de ruis zou verwachten. Hoe groter *F*, hoe sterker de evidentie tegen H0.
+
+| Deel van de formule | Spreek uit | Betekenis |
+|---|---|---|
+| $MS$ | "M S" (*mean square*) | een gemiddelde kwadratensom |
+| $k$ | "k" | het aantal groepen |
+| $N$ | "grote N" | het totaal aantal respondenten |
+
+**Stap voor stap.**
+
+1. $MS_{tussen}$ = 3740.1 / 2 = 1870.0.
+2. $MS_{binnen}$ = 10670.3 / 237 = 45.02.
+3. *F* = 1870.0 / 45.02 = 41.54.
+
+De variatie tussen de groepen is dus ruim 41 keer zo groot als je bij toeval zou verwachten.
+:::
+
+Net als bij de t-test zoeken we de p-waarde op in een verdeling: de **F-verdeling**. Die heeft twee soorten vrijheidsgraden, één voor de teller (2) en één voor de noemer (237). Hoe ze eruitziet, zie je in @sec-uitdieping-F.
+
+```{r}
+pf(
+  41.54,
+  df1 = 2,
+  df2 = 237,
+  lower.tail = FALSE
+)
+```
+
+### ANOVA in R
+
+In de praktijk doet `aov()` het rekenwerk. Met `summary()` krijg je de klassieke ANOVA-tabel.
+
+```{r}
+anova_winst <- aov(
+  winst ~ conditie,
+  data = Ondertitels
+)
+
+summary(anova_winst)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `aov(winst ~ conditie, data = Ondertitels)`: een variantieanalyse van `winst`, verklaard door `conditie`. De schrijfwijze is dezelfde als bij `t.test()`.
+- `anova_winst <-`: bewaar het resultaat, want we hebben het nog nodig.
+- `summary(anova_winst)`: toon de ANOVA-tabel.
+
+De tabel heeft een rij `conditie` (tussen de groepen) en een rij `Residuals` (binnen de groepen: wat overblijft na het effect van de conditie). De kolommen zijn de vrijheidsgraden (`Df`), de kwadratensom (`Sum Sq`), de gemiddelde kwadratensom (`Mean Sq`), de F-waarde en de p-waarde (`Pr(>F)`). Je vindt de getallen uit onze eigen berekening terug.
+:::
+
+*F*(2, 237) = 41.54, *p* < 0.001. We verwerpen H0: de gemiddelde vooruitgang verschilt tussen de condities.
+
+### Gelijke varianties? {#sec-anova-levene}
+
+Net als de klassieke t-test gaat ANOVA ervan uit dat de varianties in alle groepen ongeveer gelijk zijn: $MS_{binnen}$ is immers één gemiddelde variantie voor alle groepen samen. We gaan dat na met de Levene-test (zie ook @sec-levene).
+
+```{r}
+leveneTest(
+  winst ~ conditie,
+  data = Ondertitels
+)
+```
+
+De Levene-test is significant, *F*(2, 237) = 23.98, *p* < 0.001. Dat hadden we in @fig-anova-winst al gezien: in de Engelse conditie loopt de vooruitgang veel verder uiteen. De assumptie van gelijke varianties gaat dus niet op.
+
+Dan gebruik je de **Welch-ANOVA**, een versie die geen gelijke varianties veronderstelt. Het idee is hetzelfde als bij de Welch t-test (zie @sec-uitdieping-welch).
+
+```{r}
+oneway.test(
+  winst ~ conditie,
+  data = Ondertitels,
+  var.equal = FALSE
+)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `oneway.test()`: een ANOVA met één onafhankelijke variabele (*one-way*).
+- `var.equal = FALSE`: ga **niet** uit van gelijke varianties. Met `var.equal = TRUE` krijg je hetzelfde resultaat als met `aov()`.
+
+De noemer heeft nu 150.36 vrijheidsgraden in plaats van 237: geen geheel getal, en minder dan voorheen. Dat maakt de toets strenger.
+:::
+
+Ook met de Welch-correctie is het verschil significant, *F*(2, 150.36) = 34.67, *p* < 0.001.
+
+### De effectgrootte: $\eta^2$
+
+Net als bij de t-test zegt een kleine p-waarde niets over de *grootte* van het effect. Bij ANOVA gebruiken we **eta-kwadraat** ($\eta^2$): het deel van de totale variatie dat verklaard wordt door de groepen.
+
+$$
+\eta^2 = \frac{SS_{tussen}}{SS_{totaal}}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** welk deel van alle verschillen tussen studenten kan je toeschrijven aan de conditie waarin ze zaten?
+
+| Deel van de formule | Spreek uit | Betekenis |
+|---|---|---|
+| $\eta^2$ | "eta-kwadraat" | de effectgrootte, een getal tussen 0 en 1 |
+| $SS_{tussen}$ | | de variatie tussen de groepen |
+| $SS_{totaal}$ | | de totale variatie: $SS_{tussen} + SS_{binnen}$ |
+
+**Stap voor stap.**
+
+1. $SS_{totaal}$ = 3740.1 + 10670.3 = 14410.4.
+2. $\eta^2$ = 3740.1 / 14410.4 = 0.26.
+
+Vermenigvuldig je met 100, dan lees je: 26% van de verschillen in vooruitgang tussen studenten hangt samen met de conditie. Als vuistregel geldt $\eta^2$ = 0.01 als klein, 0.06 als middelmatig en 0.14 als groot effect.
+
+**Van formule naar code.** Met `tidy()` uit het package `broom` zet je de ANOVA-tabel om naar een gewone tabel (een *tibble*), zodat je er verder mee kan rekenen.
+
+| In de formule | In de code |
+|---|---|
+| $SS_{tussen}$ | `sumsq[1]`: de kwadratensom in de eerste rij (`conditie`) |
+| $SS_{totaal}$ | `sum(sumsq)`: alle kwadratensommen samen |
+:::
+
+```{r}
+tidy(anova_winst)
+
+tidy(anova_winst) |>
+  summarise(
+    eta_kwadraat = sumsq[1] / sum(sumsq)
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `tidy(anova_winst)`: dezelfde ANOVA-tabel, nu als tibble met kolommen `term`, `df`, `sumsq`, `meansq`, `statistic` en `p.value`.
+- `sumsq[1] / sum(sumsq)`: de eerste kwadratensom gedeeld door de som van alle kwadratensommen.
+:::
+
+$\eta^2$ = 0.26: een groot effect.
+
+## Welke groepen verschillen? {#sec-posthoc}
+
+De ANOVA zegt dat de condities verschillen, maar niet *welke*. Verschilt Engels van Spaans? Spaans van Geen? Daarvoor gebruik je **post-hoc-toetsen**: alle paren worden vergeleken, met een correctie voor het aantal vergelijkingen, zodat de alfa-inflatie onder controle blijft.
+
+De **Bonferroni-correctie** is de eenvoudigste: vermenigvuldig elke p-waarde met het aantal vergelijkingen (hier 3). Met `pairwise.t.test()` voer je alle t-testen uit en pas je de correctie toe.
+
+```{r}
+pairwise.t.test(
+  Ondertitels$winst,
+  Ondertitels$conditie,
+  p.adjust.method = "bonferroni",
+  pool.sd = FALSE
+)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `pairwise.t.test()` werkt niet met de formuleschrijfwijze `y ~ x` en kent geen argument `data =`. Je geeft de afhankelijke variabele en de groepsvariabele daarom met `$`: eerst Y, dan X.
+- `p.adjust.method = "bonferroni"`: pas de Bonferroni-correctie toe.
+- `pool.sd = FALSE`: gebruik voor elk paar enkel de spreiding van die twee groepen, zoals bij een Welch t-test. Kies dit als de varianties niet gelijk zijn.
+
+De output is een driehoek met de gecorrigeerde p-waarden van elk paar. Zo lees je: Engels en Spaans verschillen met *p* < 0.001 (`2.3e-06` betekent 0.0000023).
+:::
+
+Alle drie de paren verschillen significant (alle *p* < 0.001).
+
+Zijn de varianties wel gelijk, dan gebruik je vaak de **Tukey-toets**. Die toont ook de verschillen en hun betrouwbaarheidsintervallen. Omdat Tukey uitgaat van gelijke varianties, is hij hier minder geschikt; we tonen hem ter illustratie.
+
+```{r}
+TukeyHSD(anova_winst)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de output
+
+Elke rij is één paar. `diff` is het verschil tussen beide gemiddelden (de eerste groep min de tweede), `lwr` en `upr` zijn de grenzen van het 95%-betrouwbaarheidsinterval voor dat verschil, en `p adj` is de gecorrigeerde p-waarde. `Spaans-Engels` = −6.18 betekent: studenten met Spaanse ondertitels gingen 6.18 punten minder vooruit dan studenten met Engelse ondertitels.
+:::
+
+::: {.callout-tip icon=false}
+## Zo rapporteer je
+
+De gemiddelde vooruitgang in fluency was het grootst met Engelse ondertitels (*M* = 13.1, *SD* = 9.3), gevolgd door Spaanse ondertitels (*M* = 6.9, *SD* = 5.0) en geen ondertitels (*M* = 3.5, *SD* = 4.8). Omdat de varianties niet gelijk waren (Levene: *F*(2, 237) = 23.98, *p* < 0.001), voerden we een Welch-ANOVA uit. De condities verschilden significant, *F*(2, 150.36) = 34.67, *p* < 0.001, met een groot effect, $\eta^2$ = 0.26. Post-hoc-toetsen met Bonferroni-correctie toonden dat alle condities onderling significant verschilden (alle *p* < 0.001).
+:::
+
+::: {.callout-note icon=false}
+## Oefening 4.1
+
+a) Een onderzoeker vergelijkt vijf scholen. Hoeveel paren kan ze vergelijken? Hoe groot is de kans dat ze minstens één keer ten onrechte een verschil vindt, als ze alle paren met een gewone t-test vergelijkt ($\alpha$ = 0.05)? Gebruik de formule uit @sec-uitdieping-alfa.
+
+b) Bij een Bonferroni-correctie met die vijf scholen vindt ze voor één paar een ongecorrigeerde p-waarde van 0.012. Is dat verschil nog significant na correctie?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 4.1
+
+a) Met vijf groepen zijn er 5 × 4 / 2 = 10 paren. De kans op minstens één ten onrechte significant verschil is 1 − 0.95^10^ = 0.40, of 40%.
+
+```{r}
+1 - 0.95^10
+```
+
+b) Gecorrigeerd: 0.012 × 10 = 0.12. Dat is groter dan 0.05: na correctie is het verschil niet meer significant.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 4.2: een randomisatiecheck
+
+In een experiment worden studenten willekeurig over de condities verdeeld. Dan verwacht je dat de groepen *bij de start* niet verschillen. Ga met een ANOVA na of de fluency bij het begin (`fluency_begin`) verschilt tussen de condities. Volg het stappenplan (@sec-anova-stappenplan) en bereken ook $\eta^2$.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 4.2
+
+```{r}
+Ondertitels |>
+  group_by(conditie) |>
+  summarise(
+    gemiddelde = mean(fluency_begin),
+    sd = sd(fluency_begin),
+    n = n()
+  )
+
+leveneTest(
+  fluency_begin ~ conditie,
+  data = Ondertitels
+)
+
+anova_begin <- aov(
+  fluency_begin ~ conditie,
+  data = Ondertitels
+)
+
+summary(anova_begin)
+
+tidy(anova_begin) |>
+  summarise(
+    eta_kwadraat = sumsq[1] / sum(sumsq)
+  )
+```
+
+De varianties zijn gelijk (Levene: *p* = 0.391), dus de gewone ANOVA mag. De condities verschillen niet in fluency bij het begin, *F*(2, 237) = 0.10, *p* = 0.906, $\eta^2$ < 0.001. Dat is wat je verwacht bij een goed uitgevoerde randomisatie: de verschillen in vooruitgang die we vonden, zijn niet te wijten aan een verschil bij de start. Post-hoc-toetsen zijn hier niet nodig.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 4.3
+
+Verschilt de motivatie (`motivatie`) tussen de condities? Let op: bij 6 studenten ontbreekt de motivatie.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 4.3
+
+```{r}
+Ondertitels |>
+  drop_na(motivatie) |>
+  group_by(conditie) |>
+  summarise(
+    gemiddelde = mean(motivatie),
+    sd = sd(motivatie),
+    n = n()
+  )
+
+leveneTest(
+  motivatie ~ conditie,
+  data = Ondertitels
+)
+
+oneway.test(
+  motivatie ~ conditie,
+  data = Ondertitels,
+  var.equal = FALSE
+)
+```
+
+Met `drop_na(motivatie)` houden we enkel de studenten met een motivatiescore over; anders geeft `mean()` als resultaat `NA`. `leveneTest()` en `oneway.test()` laten ontbrekende waarden zelf weg.
+
+De Levene-test is net significant (*p* = 0.042), dus we kiezen de Welch-ANOVA. De motivatie verschilt niet tussen de condities, *F*(2, 152.27) = 1.38, *p* = 0.255. Ook dat past bij een experiment met willekeurige toewijzing.
+:::
+
+## Stappenplan {#sec-anova-stappenplan}
+
+1. **Beschrijf** per groep: gemiddelde, standaardafwijking, *n* en 95%-BI, en teken ze (`geom_pointrange()`).
+2. **Levene-test**: `leveneTest(y ~ x, data = ...)`.
+    - *p* > 0.05: `aov(y ~ x, data = ...)` en `summary()`.
+    - *p* < 0.05: `oneway.test(y ~ x, data = ..., var.equal = FALSE)`.
+3. **Effectgrootte**: $\eta^2$ met `tidy()`: `sumsq[1] / sum(sumsq)`.
+4. **Post-hoc-toetsen**, enkel als de ANOVA significant is: `pairwise.t.test(..., p.adjust.method = "bonferroni")`, met `pool.sd = FALSE` bij ongelijke varianties. Bij gelijke varianties kan ook `TukeyHSD()`.
+5. **Rapporteer** de gemiddelden en standaardafwijkingen, *F* met beide vrijheidsgraden, *p*, $\eta^2$, en welke groepen verschillen.
+
+## In een andere context
+
+::: {.callout-note icon=false}
+## Oefening 4.4: PISA
+
+In PISA 2009 gaven leerlingen aan hoe vaak ze *memoriseren* als leerstrategie (`Memoriserenz`, een gestandaardiseerde schaalscore). Verdeel de leerlingen in drie even grote groepen (laag, midden, hoog) en ga na of hun wiskundescore verschilt tussen die groepen. Gebruik daarvoor:
+
+```r
+Pisa_memo <- Pisa |>
+  drop_na(Memoriserenz, Wiskunde) |>
+  mutate(
+    memoriseren = cut_number(
+      Memoriserenz,
+      n = 3,
+      labels = c("laag", "midden", "hoog")
+    )
+  )
+```
+
+Volg het stappenplan. Wat besluit je? En waarom zijn de drie groepen niet precies even groot?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 4.4
+
+```{r}
+Pisa_memo <- Pisa |>
+  drop_na(Memoriserenz, Wiskunde) |>
+  mutate(
+    memoriseren = cut_number(
+      Memoriserenz,
+      n = 3,
+      labels = c("laag", "midden", "hoog")
+    )
+  )
+
+Pisa_memo |>
+  group_by(memoriseren) |>
+  summarise(
+    gemiddelde = mean(Wiskunde),
+    sd = sd(Wiskunde),
+    n = n()
+  )
+
+leveneTest(
+  Wiskunde ~ memoriseren,
+  data = Pisa_memo
+)
+
+anova_memo <- aov(
+  Wiskunde ~ memoriseren,
+  data = Pisa_memo
+)
+
+summary(anova_memo)
+
+tidy(anova_memo) |>
+  summarise(
+    eta_kwadraat = sumsq[1] / sum(sumsq)
+  )
+
+TukeyHSD(anova_memo)
+```
+
+`cut_number()` verdeelt een kwantitatieve variabele in groepen met (ongeveer) evenveel waarnemingen. De groepen zijn niet precies even groot (1953, 1366 en 1074), omdat veel leerlingen dezelfde schaalscore hebben: wie dezelfde score heeft, komt in dezelfde groep terecht.
+
+De varianties zijn gelijk (Levene: *p* = 0.063), dus de gewone ANOVA mag, met Tukey als post-hoc-toets. De wiskundescore verschilt tussen de groepen, *F*(2, 4390) = 111.9, *p* < 0.001, $\eta^2$ = 0.05: een klein tot middelmatig effect. Hoe vaker leerlingen zeggen te memoriseren, hoe lager hun wiskundescore: laag 566, midden 547, hoog 513. Alle paren verschillen significant.
+
+Twee kanttekeningen. Een kwantitatieve variabele opdelen in groepen kost informatie; in @sec-correlatie zie je hoe je het verband rechtstreeks onderzoekt. En dit is geen experiment: we weten niet of memoriseren tot lagere scores leidt, of zwakkere leerlingen meer memoriseren.
+:::
+
+## Code lezen
+
+::: {.callout-note icon=false}
+## Oefening 4.5: voorspel
+
+Voorspel, zonder de code uit te voeren: wat geeft deze code als resultaat? Is het getal groter of kleiner dan $\eta^2$ voor de vooruitgang (0.26)?
+
+```r
+aov(
+  fluency_einde ~ conditie,
+  data = Ondertitels
+) |>
+  tidy() |>
+  summarise(
+    eta_kwadraat = sumsq[1] / sum(sumsq)
+  )
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 4.5
+
+Hetzelfde als in het hoofdstuk, maar voor de fluency op het einde in plaats van de vooruitgang: één getal, $\eta^2$. Het is kleiner dan 0.26. De fluency op het einde hangt ook sterk af van de fluency bij het begin, en die verschilt *binnen* elke conditie. Daardoor is $SS_{binnen}$ groter, en het aandeel van de conditie kleiner. Door met de vooruitgang te werken, haal je die verschillen bij de start weg. In @sec-lingua-franca zie je een andere manier: de fluency bij het begin als controlevariabele opnemen.
+
+```{r}
+aov(
+  fluency_einde ~ conditie,
+  data = Ondertitels
+) |>
+  tidy() |>
+  summarise(
+    eta_kwadraat = sumsq[1] / sum(sumsq)
+  )
+```
+:::
+
+::: {.callout-note icon=false}
+## Oefening 4.6: zoek de fout
+
+Deze code moet nagaan welke condities verschillen in vooruitgang. Ze geeft een resultaat zonder foutmelding, maar wie het rapporteert, maakt een fout. Welke?
+
+```r
+pairwise.t.test(
+  Ondertitels$winst,
+  Ondertitels$conditie
+)
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 4.6
+
+Er staan twee standaardinstellingen in die je niet ziet:
+
+- Zonder `p.adjust.method` gebruikt R de **Holm**-correctie, niet de Bonferroni-correctie. Wie "Bonferroni" rapporteert, rapporteert iets wat niet gebeurd is. Holm is overigens een goede keuze, iets minder streng dan Bonferroni; rapporteer ze dan ook zo.
+- Zonder `pool.sd = FALSE` gebruikt R één gepoolde standaardafwijking voor alle groepen. Dat veronderstelt gelijke varianties, en die gaan hier niet op.
+
+Code die werkt, doet dus niet altijd wat je denkt. Kijk in de hulp (`?pairwise.t.test`) welke standaardwaarden een functie gebruikt.
+:::
+
+## Werken met AI
+
+::: {.callout-note icon=false}
+## Oefening 4.7: laat AI de analyse uitvoeren, en controleer de keuzes
+
+1. Geef een AI-assistent naar keuze deze prompt:
+
+```text
+Ik werk in R met de tidyverse. In de dataset Ondertitels wil ik met een
+ANOVA nagaan of de vooruitgang in fluency (winst) verschilt tussen drie
+condities (conditie: Engels, Spaans, Geen). Schrijf de code, met:
+1. beschrijvende statistieken per conditie;
+2. een controle op gelijke varianties;
+3. de ANOVA, met een keuze die past bij het resultaat van stap 2;
+4. de effectgrootte eta-kwadraat;
+5. post-hoc-toetsen.
+Leg bij elke stap in één zin uit waarom je die keuze maakt.
+Zet elke functie en elk argument op een eigen regel.
+```
+
+2. Controleer het antwoord met deze vragen:
+    - Hangt de keuze in stap 3 echt af van het resultaat in stap 2? Of voert de AI altijd dezelfde ANOVA uit?
+    - Welk package gebruikt de AI voor de Levene-test? Gebruikt ze `center = mean` of `center = median`? (De standaard in `car` is de mediaan.)
+    - Berekent de AI $\eta^2$ zelf, of gebruikt ze een package zoals `effectsize`? Is dat geïnstalleerd op jouw pc?
+    - Past de post-hoc-toets bij ongelijke varianties?
+3. Voer de code uit en vergelijk met de resultaten in dit hoofdstuk.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 4.7
+
+Veel AI-assistenten schrijven een Levene-test, en voeren daarna toch de gewone `aov()` uit met `TukeyHSD()`, ook al is de Levene-test significant. Ze "vergeten" dus hun eigen controle. Andere voeren de Games-Howell-toets uit, een goede post-hoc-toets bij ongelijke varianties, maar met een package dat je misschien niet hebt (`rstatix` of `PMCMRplus`). In dit boek gebruiken we `pairwise.t.test()` met `pool.sd = FALSE`, omdat die in basis-R zit.
+
+De belangrijkste les: een AI kan correcte code schrijven die een verkeerde keuze maakt. Jij beoordeelt de keuzes.
+:::
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Verder oefenen
+
+- [Online oefeningen ANOVA](https://statb-2026-2027.netlify.app/Zelftest_ANOVA.html): interactieve oefeningen in je browser.
+- [ANOVA rapporteren](https://statb-2026-2027.netlify.app/ANOVA_Rapportage.html): voorbeelden van een goede rapportering.
+:::
+:::
+
+## Uitdiepingen {#sec-uitdiepingen-anova}
+
+### Alfa-inflatie {#sec-uitdieping-alfa}
+
+Stel dat H0 juist is: in de populatie verschillen de groepen niet. Bij één toets met $\alpha$ = 0.05 is de kans dat je terecht *geen* verschil vindt 0.95. Bij drie onafhankelijke toetsen is de kans dat je bij alle drie terecht geen verschil vindt 0.95 × 0.95 × 0.95 = 0.95³ = 0.857. De kans dat je *minstens één keer* ten onrechte een verschil vindt, is dan 1 − 0.857 = 0.143.
+
+$$
+P(\text{minstens één vals alarm}) = 1 - (1 - \alpha)^m
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** $(1 - \alpha)$ is de kans dat één toets geen vals alarm geeft. Tot de macht $m$ (het aantal toetsen) is de kans dat geen enkele toets een vals alarm geeft. Eén min dat is de kans op minstens één vals alarm.
+
+| Aantal groepen | Aantal paren ($m$) | Kans op minstens één vals alarm |
+|---|---|---|
+| 3 | 3 | 0.14 |
+| 4 | 6 | 0.26 |
+| 5 | 10 | 0.40 |
+| 6 | 15 | 0.54 |
+:::
+
+De Bonferroni-correctie draait dat om: wie elke p-waarde vergelijkt met $\alpha$ / *m* (of, wat op hetzelfde neerkomt, elke p-waarde met *m* vermenigvuldigt), houdt de kans op minstens één vals alarm onder 5%.
+
+### De F-verdeling {#sec-uitdieping-F}
+
+Als H0 juist is, en je zou het experiment duizenden keren herhalen, dan krijg je telkens een andere *F*-waarde. De verdeling van al die waarden is de **F-verdeling**. Ze heeft twee soorten vrijheidsgraden: die van de teller ($k - 1$) en die van de noemer ($N - k$).
+
+```{r}
+#| fig-width: 6
+#| fig-height: 3.5
+#| label: fig-Fverdeling
+#| fig-cap: "De F-verdeling met 2 en 237 vrijheidsgraden. Rechts van de stippellijn ligt 5% van de verdeling."
+tibble(
+  F = seq(0, 6, by = 0.01)
+) |>
+  mutate(
+    dichtheid = df(F, df1 = 2, df2 = 237)
+  ) |>
+  ggplot(
+    aes(
+      x = F,
+      y = dichtheid
+    )
+  ) +
+  geom_line() +
+  geom_vline(
+    xintercept = qf(0.95, df1 = 2, df2 = 237),
+    linetype = "dashed"
+  ) +
+  labs(
+    x = "F-waarde",
+    y = "Dichtheid"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `tibble(F = seq(0, 6, by = 0.01))`: een tabel met F-waarden van 0 tot 6, in stapjes van 0.01.
+- `df(F, df1 = 2, df2 = 237)`: de hoogte van de F-verdeling bij elke waarde. Verwar de functie `df()` niet met de afkorting voor vrijheidsgraden (*degrees of freedom*).
+- `qf(0.95, df1 = 2, df2 = 237)`: de F-waarde waar 95% van de verdeling links van ligt: 3.03.
+:::
+
+Drie dingen vallen op:
+
+- *F* kan niet negatief zijn: het is een verhouding van twee kwadratensommen.
+- De meeste waarden liggen dicht bij 0 en 1. Is H0 juist, dan verschillen de groepsgemiddelden niet meer dan door toeval.
+- Vanaf 3.03 ligt maar 5% van de verdeling. Onze *F* = 41.54 ligt ver buiten de figuur.
+
+Bij twee groepen is ANOVA overigens hetzelfde als een t-test met `var.equal = TRUE`: *F* is dan precies *t*². Voor de kernstudie (@sec-independent): 6.67² = 44.5.
+
+## Functies in dit hoofdstuk
+
+| Functie | Package | Doel |
+|---|---|---|
+| `mutate()` | tidyverse (dplyr) | een nieuwe variabele maken, bv. een verschilscore |
+| `aov(y ~ x, data = )` | basis-R | variantieanalyse |
+| `summary()` | basis-R | de ANOVA-tabel tonen |
+| `tidy()` | broom | de ANOVA-tabel als tibble, bv. om $\eta^2$ te berekenen |
+| `leveneTest(y ~ x, data = )` | car | assumptie van gelijke varianties nagaan |
+| `oneway.test(y ~ x, data = , var.equal = FALSE)` | basis-R | Welch-ANOVA bij ongelijke varianties |
+| `pairwise.t.test(y, x, p.adjust.method = , pool.sd = )` | basis-R | post-hoc-toetsen met correctie |
+| `TukeyHSD()` | basis-R | post-hoc-toets van Tukey, bij gelijke varianties |
+| `pf()`, `qf()`, `df()` | basis-R | kans, kritieke waarde en dichtheid van de F-verdeling |
+| `cut_number()` | tidyverse (ggplot2) | een kwantitatieve variabele in even grote groepen verdelen |

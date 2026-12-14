@@ -1,0 +1,151 @@
+# Aan de slag met R {#sec-aan-de-slag .unnumbered}
+
+In dit boek gebruik je R via RStudio. Dit hoofdstuk zet de afspraken op een rij die in alle volgende hoofdstukken terugkomen: hoe je een project opzet, welke packages je gebruikt, hoe de code eruitziet en hoe je ze leest.
+
+## Werken in een project
+
+Maak per hoofdstuk (of per opdracht) een **RStudio-project**: *File → New Project → New Directory*. Zet in die map:
+
+- de databestanden (in een submap `data`);
+- je script (`.R`) of Quarto-document (`.qmd`).
+
+Zo vindt R je bestanden altijd terug, op welke pc je ook werkt.
+
+## Packages
+
+In dit boek gebruiken we deze packages. Ze staan op de pc's in de computerlokalen; thuis installeer je ze één keer met `install.packages()` of via de Packages tab in RStudio.
+
+| Package | Waarvoor |
+|---|---|
+| `tidyverse` | Data bewerken en grafieken maken (bevat o.a. `dplyr`, `tidyr`, `ggplot2`, `forcats`) |
+| `car` | `leveneTest()` en `vif()` |
+| `psych` | Correlatiematrix met p-waarden |
+| `performance`, `see` | Assumpties van regressiemodellen nagaan |
+| `parameters` | Overzicht van modelresultaten |
+| `emmeans` | Post-hoc vergelijkingen |
+
+```{r}
+#| eval: false
+install.packages(
+  c(
+    "tidyverse", 
+    "car", 
+    "psych", 
+    "performance", 
+    "see", 
+    "parameters", 
+    "emmeans"
+    )
+  )
+```
+
+## Het startscript
+
+Elk script begint met dezelfde blokken: packages activeren en data inladen.
+
+```{r}
+#| eval: false
+library(tidyverse)
+library(car)
+
+load("data/Ondertitels.RData")
+```
+
+## Codestijl
+
+Alle code in dit boek volgt dezelfde vijf afspraken. Ze maken code langer, maar veel makkelijker om te lezen en na te kijken.
+
+1. Packages en data laden staan bovenaan.
+2. Elke stap van een pipe (`|>`) staat op een eigen regel.
+3. Een functie met meer dan één argument krijgt elk argument op een eigen regel, met de naam erbij (`data = `, `var.equal = `).
+4. Analysefuncties krijgen een formule plus `data =`: `t.test(fluency ~ conditie, data = einde)`.
+5. Nieuwe objecten krijgen een naam in kleine letters met `_`: `model_wiskunde`.
+
+## Code lezen
+
+Code schrijven begint met code lezen. Gebruik deze leesregels:
+
+| Je ziet | Je leest | Voorbeeld |
+|---|---|---|
+| `|>` | "en dan" | `Ondertitels |> group_by(conditie)`: neem `Ondertitels`, *en dan* verdeel in groepen volgens `conditie` |
+| `y ~ x` | "y verklaard door x" | `fluency ~ conditie` |
+| `naam = waarde` in een functie | "met als instelling" | `var.equal = TRUE` |
+| `nieuw = berekening` in `summarise()` of `mutate()` | "maak een kolom ... met als inhoud ..." | `gemiddelde = mean(fluency)` |
+| `object <- ...` | "bewaar het resultaat als" | `model <- lm(...)` |
+| `+` in een grafiek | "en voeg toe" | `ggplot(...) + geom_point()` |
+
+De werkwoorden van `dplyr` zeggen wat ze doen:
+
+| Functie | Wat ze doet | Aantal rijen |
+|---|---|---|
+| `filter()` | houdt rijen over die aan een voorwaarde voldoen | minder |
+| `drop_na()` | houdt rijen over zonder ontbrekende waarden | minder |
+| `select()` | houdt kolommen over | gelijk |
+| `mutate()` | voegt een kolom toe of past ze aan | gelijk |
+| `group_by()` | verdeelt in groepen; wat volgt, gebeurt per groep | gelijk |
+| `summarise()` | vat elke groep samen in één rij | één per groep |
+| `pivot_longer()` | zet kolommen onder elkaar | meer |
+
+Een blok code lees je zo: begin bij de dataset, lees elke regel als een zin, houd bij hoe de data er na elke stap uitziet, en voorspel het resultaat vóór je de code uitvoert. Voer daarna stap voor stap uit: selecteer de code tot net vóór een `|>` en druk Ctrl+Enter (Cmd+Enter op een Mac). Zo zie je wat het stuk code tot daar doet.
+
+## Formules lezen, zonder schrik
+
+Misschien is het lang geleden dat je nog wiskunde deed, en word je wat onrustig bij het zien van een formule. Dat is heel normaal, en je bent zeker niet de enige. Goed nieuws: in dit boek hoef je geen formules af te leiden of van buiten te leren, en het rekenwerk doet R. Wel wil je kunnen **lezen** wat een formule zegt. Een formule is niets anders dan een korte notatie voor een redenering in woorden. En we willen dat je inzicht krijgt in wat we wanneer doen. Dus vooral formules als redenering begrijpen staat centraal. Bij elke formule in dit boek vind je daarom een kader *Lees de formule* dat de formule vertaalt naar gewone taal, een rekenvoorbeeld en de R-code.
+
+### De symbolen die je tegenkomt
+
+| Symbool | Spreek uit | Betekenis | In R |
+|---|---|---|---|
+| $y$ | "y" | de scores op een variabele | een kolom, bv. `fluency` |
+| $n$ | "n" | het aantal respondenten | `n()` |
+| $\bar{y}$ | "y-streep" | het gemiddelde van $y$ | `mean(y)` |
+| $s$ | "s" | de standaardafwijking: hoe ver scores typisch van het gemiddelde liggen | `sd(y)` |
+| $s^2$ | "s kwadraat" | de variantie: de standaardafwijking in het kwadraat | `var(y)` of `sd(y)^2` |
+| $\bar{y}_1$, $\bar{y}_2$ | "y-streep één", "y-streep twee" | het kleine cijfer onderaan zegt over welke groep het gaat | `gemiddelde[1]`, `gemiddelde[2]` |
+| $\sum$ | "de som van" | tel alles op | `sum()` |
+| $\sqrt{\ldots}$ | "de wortel van" | de vierkantswortel | `sqrt()` |
+| $\frac{a}{b}$ | "a gedeeld door b" | een breuk: wat boven staat, gedeeld door wat onder staat | `a / b` |
+| $\pm$ | "plus of min" | één keer erbij en één keer eraf | twee berekeningen |
+
+### Vier stappen om een formule te lezen
+
+1. **Zeg ze in woorden.** Lees elk symbool hardop met de tabel hierboven. "y-streep één min y-streep twee" wordt "het gemiddelde van groep 1 min het gemiddelde van groep 2".
+2. **Werk van binnen naar buiten.** Begin bij wat het diepst binnenin staat (onder een wortel, boven of onder een breukstreep) en werk naar buiten, net zoals je bij een rekensom eerst de haakjes uitrekent.
+3. **Vul getallen in.** Een formule wordt meteen concreter met echte cijfers. Bij elke formule in dit boek rekenen we één voorbeeld stap voor stap uit.
+4. **Leg ze naast de code.** De R-code doet dezelfde stappen, in woorden die je kan lezen: `sum()` is optellen, `sqrt()` is de wortel, `/` is delen.
+
+### Een eerste voorbeeld: het gemiddelde
+
+$$
+\bar{y} = \frac{\sum y}{n}
+$$
+
+In woorden: *het gemiddelde is de som van alle scores, gedeeld door het aantal scores.* Dat is precies wat je al jaren doet als je een gemiddelde uitrekent. Met de scores 4, 6 en 8: de som is 18, het aantal is 3, dus het gemiddelde is 18 / 3 = 6.
+
+In R kan dat op twee manieren, en ze geven hetzelfde:
+
+```{r}
+scores <- c(4, 6, 8)
+
+sum(scores) / length(scores)
+
+mean(scores)
+```
+
+De eerste regel is de formule, letterlijk in code. De tweede is de kortere functie die R voor ons klaar heeft. Zo werkt het in het hele boek: de formule leert je **wat** er berekend wordt, de code **doet** het.
+
+## Werken met AI
+
+AI-assistenten (ChatGPT, Copilot, Claude, Gemini, ...) kunnen R-code schrijven en uitleggen. In dit boek gebruiken we ze als oefenpartner, met één regel: **je gebruikt enkel code die je zelf kan lezen en uitleggen.**
+
+Een goede prompt bevat vijf bouwstenen:
+
+| Bouwsteen | Wat je meegeeft |
+|---|---|
+| **Context** | De dataset, de variabelen en hun meetniveau |
+| **Taak** | Wat de code precies moet doen, stap voor stap |
+| **Randvoorwaarden** | Welke packages, welke codestijl, wat niet mag |
+| **Uitleg** | Vraag om elke regel kort toe te lichten |
+| **Controle** | Vraag welke keuzes gemaakt zijn en waarom |
+
+Controleer het antwoord daarna zoals je code van een medestudent zou nalezen: kan je elke regel uitleggen, zijn de variabelen en de techniek juist, bestaan alle functies, en is de output plausibel? Plak nooit persoonlijke of vertrouwelijke onderzoeksdata in een AI-tool: beschrijf de structuur van je data in plaats van de data zelf.

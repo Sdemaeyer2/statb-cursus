@@ -1,0 +1,703 @@
+# Correlatie {#sec-correlatie}
+
+```{r}
+#| include: false
+library(tidyverse)
+library(psych)
+
+load("data/Ondertitels.RData")
+load("data/Pisa.RData")
+
+source("R/opmaak.R")
+source("R/teken_model.R")
+```
+
+::: callout-note
+## Doelstellingen
+
+Na dit hoofdstuk
+
+- kan je de samenhang tussen twee kwantitatieve variabelen weergeven in een spreidingsdiagram;
+- begrijp je wat een covariantie en een correlatiecoëfficiënt uitdrukken;
+- kan je een correlatie berekenen en toetsen in R;
+- kan je de sterkte van een correlatie interpreteren;
+- weet je hoe uitschieters een correlatie kunnen beïnvloeden;
+- kan je een correlatiematrix maken en lezen;
+- weet je waarom een correlatie geen bewijs is voor een causaal verband;
+- kan je de R-code voor een correlatie regel per regel lezen en uitleggen;
+- kan je een AI-assistent een correlatie laten interpreteren en die uitleg kritisch nakijken.
+:::
+
+::: callout-note
+## Nodige bestanden en packages
+
+- `Ondertitels.RData`: het vervolgonderzoek van de ondertitelstudie (zie @sec-ondertitelstudie).
+- `Pisa.RData`: gegevens van Vlaamse 15-jarigen uit PISA 2009, voor een oefening in een andere context.
+- Packages: `tidyverse` en `psych`.
+
+```{r}
+#| eval: false
+library(tidyverse)
+library(psych)
+
+load("data/Ondertitels.RData")
+load("data/Pisa.RData")
+```
+:::
+
+## Samenhang tussen twee kwantitatieve variabelen
+
+In het vervolgonderzoek weten we hoeveel uur per week studenten thuis Engelstalige media bekijken (`media_uren`) en hoe gemotiveerd ze zijn om Engels te leren (`motivatie`). We stellen de vraag: *hangen media-uren en motivatie samen?*
+
+```{r}
+#| echo: false
+#| fig-height: 1.4
+#| fig-width: 6
+teken_model(
+  data.frame(naam = c("media-uren", "motivatie"), type = "kwant", x = c(0, 4), y = 0),
+  pijlen = data.frame(van = "media-uren", naar = "motivatie", soort = "samenhang")
+)
+```
+
+We tekenen een pijl in twee richtingen. Misschien kijken gemotiveerde studenten meer Engelstalige media; misschien worden studenten die veel kijken gemotiveerder; misschien spelen beide. We doen geen uitspraak over oorzaak en gevolg. Beide variabelen zijn kwantitatief: dan is **correlatie** de gepaste techniek (zie @tbl-samenhang).
+
+### Het spreidingsdiagram
+
+Begin altijd met een figuur. In een **spreidingsdiagram** (*scatterplot*) is elke student een punt: de ene variabele op de x-as, de andere op de y-as.
+
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+#| label: fig-spreiding-media
+#| fig-cap: "Media-uren en motivatie van 234 studenten"
+ggplot(
+  Ondertitels,
+  aes(
+    x = media_uren,
+    y = motivatie
+  )
+) +
+  geom_point(
+    alpha = 0.5
+  ) +
+  labs(
+    x = "Engelstalige media (uren per week)",
+    y = "Motivatie"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `aes(x = media_uren, y = motivatie)`: media-uren op de x-as, motivatie op de y-as. Bij samenhang maakt het niet uit welke variabele waar staat.
+- `geom_point(alpha = 0.5)`: teken een punt per student. `alpha = 0.5` maakt de punten half doorzichtig, zodat je ziet waar ze op elkaar liggen.
+
+R geeft een waarschuwing dat 6 rijen niet getekend zijn: bij die studenten ontbreekt de motivatie. (In dit boek tonen we waarschuwingen niet.)
+:::
+
+Wat zie je?
+
+- De meeste studenten kijken tussen 0 en 15 uur per week. Wie meer kijkt, is gemiddeld wat meer gemotiveerd: de puntenwolk loopt licht schuin naar boven.
+- Twee studenten kijken veel meer dan de rest: 32 en 38 uur per week. Hun motivatie is eerder laag. Zulke punten noemen we **uitschieters**. We komen erop terug in @sec-uitschieters.
+
+## Covariantie en correlatie
+
+Hoe vatten we zo'n puntenwolk samen in één getal? Het idee: kijk voor elke student of die op *beide* variabelen boven of onder het gemiddelde scoort.
+
+- Boven het gemiddelde op beide, of onder het gemiddelde op beide: dat wijst op een **positieve** samenhang.
+- Boven op de ene en onder op de andere: dat wijst op een **negatieve** samenhang.
+
+### De covariantie
+
+$$
+\text{cov}_{xy} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** neem voor elke persoon de afwijking van het gemiddelde op x, en de afwijking van het gemiddelde op y. Vermenigvuldig die twee. Tel die producten op over alle personen, en deel door het aantal personen min 1. De covariantie is dus een soort "gemiddeld product van afwijkingen".
+
+| Deel van de formule | Spreek uit | Betekenis |
+|---|---|---|
+| $x_i - \bar{x}$ | "x i min x-streep" | hoe ver persoon *i* boven of onder het gemiddelde van x scoort |
+| $y_i - \bar{y}$ | "y i min y-streep" | hetzelfde voor y |
+| $(x_i - \bar{x})(y_i - \bar{y})$ | "het product van beide" | twee haakjes naast elkaar betekent: vermenigvuldig ze |
+| $n - 1$ | "n min één" | het aantal personen min 1 (zie @sec-uitdieping-n1) |
+
+Waarom vermenigvuldigen? Kijk naar het teken:
+
+| Afwijking op x | Afwijking op y | Product |
+|---|---|---|
+| \+ (boven het gemiddelde) | \+ | \+ |
+| − (onder het gemiddelde) | − | \+ (min maal min is plus) |
+| \+ | − | − |
+| − | \+ | − |
+
+Liggen de meeste punten aan dezelfde kant van beide gemiddelden, dan zijn de meeste producten positief, en is de som positief.
+
+**Een klein rekenvoorbeeld met vier studenten.**
+
+| Student | Media-uren (x) | Motivatie (y) | $x - \bar{x}$ | $y - \bar{y}$ | Product |
+|---|---|---|---|---|---|
+| A | 2 | 2.5 | −3 | −0.5 | 1.5 |
+| B | 4 | 3.0 | −1 | 0.0 | 0.0 |
+| C | 6 | 3.5 | 1 | 0.5 | 0.5 |
+| D | 8 | 3.0 | 3 | 0.0 | 0.0 |
+
+1. Gemiddelden: $\bar{x}$ = (2 + 4 + 6 + 8) / 4 = 5 en $\bar{y}$ = (2.5 + 3.0 + 3.5 + 3.0) / 4 = 3.
+2. Som van de producten: 1.5 + 0 + 0.5 + 0 = 2.
+3. Delen door *n* − 1 = 3: covariantie = 2 / 3 = 0.67.
+
+**Van formule naar code.**
+
+| In de formule | In de code |
+|---|---|
+| $x_i - \bar{x}$ | `x - mean(x)` |
+| het product | `*` |
+| $\sum$ | `sum()` |
+| $n - 1$ | `n() - 1` |
+| alles samen | `cov(x, y)` |
+:::
+
+```{r}
+vier <- tibble(
+  x = c(2, 4, 6, 8),
+  y = c(2.5, 3.0, 3.5, 3.0)
+)
+
+vier |>
+  summarise(
+    covariantie_zelf = sum((x - mean(x)) * (y - mean(y))) / (n() - 1),
+    covariantie_r = cov(x, y)
+  )
+```
+
+De covariantie heeft een nadeel: ze hangt af van de **eenheden** van de variabelen. Meet je media in minuten in plaats van uren, dan wordt de covariantie 60 keer groter, terwijl de samenhang dezelfde blijft. Daardoor kan je niet zeggen of een covariantie "groot" is.
+
+### De correlatiecoëfficiënt
+
+De oplossing: deel de covariantie door de standaardafwijkingen van beide variabelen. Dan vallen de eenheden weg. Het resultaat is de **correlatiecoëfficiënt van Pearson**, *r*.
+
+$$
+r = \frac{\text{cov}_{xy}}{s_x \times s_y}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** de correlatie is de covariantie, uitgedrukt in standaardafwijkingen. Daardoor ligt ze altijd tussen −1 en +1.
+
+| Deel van de formule | Spreek uit | Betekenis |
+|---|---|---|
+| $r$ | "r" | de correlatiecoëfficiënt |
+| $\text{cov}_{xy}$ | "de covariantie van x en y" | zie hierboven |
+| $s_x$, $s_y$ | "s x", "s y" | de standaardafwijking van x en van y |
+
+**Stap voor stap, met de fluency bij het begin (x) en op het einde (y) in het vervolgonderzoek.**
+
+1. Covariantie: 73.89.
+2. Standaardafwijkingen: $s_x$ = 8.20 en $s_y$ = 11.87.
+3. Noemer: 8.20 × 11.87 = 97.31.
+4. *r* = 73.89 / 97.31 = 0.76.
+
+**Zo lees je r.**
+
+| Waarde | Betekenis |
+|---|---|
+| +1 | perfect positief verband: alle punten op een stijgende rechte |
+| 0 | geen lineair verband |
+| −1 | perfect negatief verband: alle punten op een dalende rechte |
+
+Als vuistregel voor de sterkte (Cohen) geldt |*r*| = 0.10 als zwak, 0.30 als middelmatig en 0.50 als sterk. De verticale strepen betekenen: kijk enkel naar de grootte, niet naar het teken. Een correlatie van −0.50 is dus even sterk als een van +0.50.
+
+**Van formule naar code.**
+
+| In de formule | In de code |
+|---|---|
+| $\text{cov}_{xy}$ | `cov(fluency_begin, fluency_einde)` |
+| $s_x \times s_y$ | `sd(fluency_begin) * sd(fluency_einde)` |
+| alles samen | `cor(fluency_begin, fluency_einde)` |
+:::
+
+```{r}
+Ondertitels |>
+  summarise(
+    covariantie = cov(fluency_begin, fluency_einde),
+    sd_begin = sd(fluency_begin),
+    sd_einde = sd(fluency_einde),
+    r_zelf = covariantie / (sd_begin * sd_einde),
+    r = cor(fluency_begin, fluency_einde)
+  )
+```
+
+```{r}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 2.4
+#| label: fig-correlaties
+#| fig-cap: "Gesimuleerde puntenwolken bij verschillende correlaties"
+set.seed(7)
+map_dfr(
+  c(-0.8, -0.3, 0, 0.3, 0.8),
+  \(r) {
+    x <- rnorm(150)
+    tibble(r = r, x = x, y = r * x + sqrt(1 - r^2) * rnorm(150))
+  }
+) |>
+  mutate(r = factor(paste("r =", r), levels = paste("r =", c(-0.8, -0.3, 0, 0.3, 0.8)))) |>
+  ggplot(aes(x = x, y = y)) +
+  geom_point(alpha = 0.4, size = 0.8) +
+  facet_wrap(~ r, nrow = 1) +
+  theme(axis.text = element_blank(), axis.ticks = element_blank()) +
+  labs(x = NULL, y = NULL)
+```
+
+@fig-correlaties toont hoe puntenwolken eruitzien bij verschillende correlaties. Bij *r* = 0.3 zie je met het blote oog nauwelijks een verband; bij 0.8 is het duidelijk.
+
+::: {.callout-warning icon=false}
+## Let op: r meet enkel lineaire samenhang
+
+Een correlatie van 0 betekent niet dat er geen verband is, enkel dat er geen *rechtlijnig* verband is. Een U-vormig verband (bijvoorbeeld tussen stress en prestatie: te weinig en te veel stress zijn allebei nadelig) kan een correlatie rond 0 geven. Daarom: altijd eerst een spreidingsdiagram.
+:::
+
+### r²: gedeelde variantie
+
+Kwadrateer je *r*, dan krijg je het deel van de variantie dat beide variabelen **delen**. Bij *r* = 0.76 is *r*² = 0.58: 58% van de verschillen in fluency op het einde hangt samen met de verschillen bij het begin. Dat getal kom je terug tegen in @sec-regressie, als *R*².
+
+## Van steekproef naar populatie
+
+Is de correlatie in onze steekproef groot genoeg om te besluiten dat er ook in de populatie een samenhang is?
+
+- **H0**: in de populatie is er geen samenhang: $\rho$ = 0 (spreek uit: "rho", de Griekse r).
+- **H1**: in de populatie is er wel samenhang: $\rho \neq 0$.
+
+```{r}
+cor.test(
+  ~ media_uren + motivatie,
+  data = Ondertitels
+)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `cor.test()`: toets een correlatie.
+- `~ media_uren + motivatie`: let op de schrijfwijze. Bij samenhang is er geen afhankelijke variabele, dus staat er niets vóór de tilde. Beide variabelen staan erna, verbonden met `+`.
+- `data = Ondertitels`: de dataset. Studenten met een ontbrekende waarde laat de functie zelf weg.
+
+In de output vind je de toetsingsgrootheid (`t`), de vrijheidsgraden (`df` = *n* − 2), de p-waarde, een 95%-betrouwbaarheidsinterval voor de correlatie in de populatie, en onderaan de correlatie zelf (`cor`). Hoe *r* wordt omgezet in *t*, lees je in @sec-uitdieping-t-r.
+:::
+
+Er is een significante, middelmatig sterke positieve samenhang tussen media-uren en motivatie, *r*(232) = 0.32, *p* < 0.001, 95%-BI [0.20, 0.43]. Tussen haakjes staan de vrijheidsgraden (*n* − 2).
+
+Wil je enkel het getal, zonder toets, dan gebruik je `cor()`. Omdat er ontbrekende waarden zijn, voeg je `use = "complete.obs"` toe: gebruik enkel de studenten met een score op beide variabelen. Zonder dat argument is het resultaat `NA`.
+
+```{r}
+Ondertitels |>
+  summarise(
+    r = cor(
+      media_uren,
+      motivatie,
+      use = "complete.obs"
+    )
+  )
+```
+
+::: {.callout-warning icon=false}
+## Let op: correlatie is geen causaliteit
+
+Een samenhang tussen media-uren en motivatie zegt niet dat media kijken motiveert. Het kan ook omgekeerd zijn, of beide kunnen het gevolg zijn van een derde variabele (zoals een Engelstalige partner of vriendengroep). Enkel een experiment, waarin de onderzoeker de onafhankelijke variabele bepaalt, laat toe om oorzaak en gevolg vast te stellen (zie hoofdstuk 1).
+:::
+
+## Uitschieters {#sec-uitschieters}
+
+In @fig-spreiding-media zagen we twee studenten die veel meer media kijken dan de rest. Wat doen die met de correlatie? We berekenen ze opnieuw zonder die twee studenten.
+
+```{r}
+cor.test(
+  ~ media_uren + motivatie,
+  data = filter(Ondertitels, media_uren < 30)
+)
+```
+
+Zonder de twee uitschieters stijgt de correlatie van 0.32 naar 0.53! Twee van de 234 studenten trekken het verband dus sterk naar beneden. Ze liggen ver rechts in de figuur, met een lage motivatie, en "kantelen" zo de puntenwolk.
+
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+#| label: fig-uitschieters
+#| fig-cap: "De twee uitschieters in rood"
+Ondertitels |>
+  mutate(
+    uitschieter = media_uren > 30
+  ) |>
+  ggplot(
+    aes(
+      x = media_uren,
+      y = motivatie,
+      colour = uitschieter
+    )
+  ) +
+  geom_point(
+    alpha = 0.6
+  ) +
+  scale_colour_manual(
+    values = c("grey40", "red")
+  ) +
+  labs(
+    x = "Engelstalige media (uren per week)",
+    y = "Motivatie",
+    colour = "Meer dan 30 uur"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `mutate(uitschieter = media_uren > 30)`: maak een variabele die `TRUE` is voor studenten met meer dan 30 uur, en anders `FALSE`.
+- `colour = uitschieter`: kleur de punten volgens die variabele.
+- `scale_colour_manual(values = c("grey40", "red"))`: kies zelf de kleuren, in de volgorde `FALSE`, `TRUE`.
+:::
+
+Wat doe je met zulke uitschieters? Zeker niet zomaar weglaten omdat het resultaat dan mooier is. Ga eerst na of het om een fout gaat (een tikfout, een verkeerd begrepen vraag). 38 uur per week is veel, maar niet onmogelijk: misschien werkt die student in een Engelstalige omgeving. Is er geen reden om de waarde te wantrouwen, dan rapporteer je best beide analyses, met en zonder uitschieters, en leg je uit waarom ze verschillen. In @sec-assumpties leer je hoe je invloedrijke punten systematisch opspoort.
+
+Een alternatief is de **rangcorrelatie van Spearman**. Die berekent de correlatie niet op de scores zelf, maar op hun rangnummers (1 voor de laagste, 2 voor de volgende, enzovoort). Een uitschieter is dan gewoon "de hoogste", ongeacht hoe ver hij van de rest ligt.
+
+```{r}
+cor.test(
+  ~ media_uren + motivatie,
+  data = Ondertitels,
+  method = "spearman",
+  exact = FALSE
+)
+```
+
+Met Spearman vinden we $\rho_s$ = 0.52, dicht bij de Pearson-correlatie zonder uitschieters. `exact = FALSE` vermijdt een waarschuwing over gelijke scores (*ties*). Spearman is ook de gepaste keuze als een van beide variabelen ordinaal is.
+
+::: {.callout-tip icon=false}
+## Zo rapporteer je
+
+Er is een significante positieve samenhang tussen het aantal uren Engelstalige media dat studenten thuis kijken en hun motivatie om Engels te leren, *r*(232) = 0.32, *p* < 0.001. Twee studenten keken uitzonderlijk veel media (32 en 38 uur per week) en hadden een lage motivatie. Zonder hen is de samenhang sterk, *r*(230) = 0.53, *p* < 0.001. Ook de rangcorrelatie van Spearman, die minder gevoelig is voor uitschieters, wijst op een sterke samenhang, $\rho_s$ = 0.52, *p* < 0.001.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 5.1
+
+Welke correlatie verwacht je (positief, negatief, ongeveer nul)? Hoe sterk? Is een causale interpretatie mogelijk?
+
+a) Het aantal jaren ervaring van leraren in het lager onderwijs en hun gevoel van competentie.
+
+b) Het aantal afwezige dagen van leerlingen en hun eindcijfer.
+
+c) De schoenmaat en de leesvaardigheid van kinderen tussen 6 en 12 jaar.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 5.1
+
+a) Positief, waarschijnlijk zwak tot middelmatig. Geen causale interpretatie: ervaring wordt niet willekeurig toegewezen. Leraren die zich weinig competent voelen, verlaten misschien sneller het beroep, waardoor bij de ervaren leraren vooral de zelfzekere overblijven.
+
+b) Negatief: meer afwezigheid, lagere cijfers. Ook hier geen bewijs voor oorzaak: ziekte of problemen thuis kunnen zowel afwezigheid als lagere cijfers veroorzaken.
+
+c) Positief en waarschijnlijk sterk, maar volledig te verklaren door een derde variabele: de **leeftijd**. Oudere kinderen hebben grotere voeten én lezen beter. Zo'n samenhang die verdwijnt als je controleert voor een derde variabele, heet een **schijnverband**. In @sec-meervoudige-regressie leer je hoe je voor een derde variabele controleert.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 5.2
+
+Gebruik `Ondertitels`.
+
+a) Teken een spreidingsdiagram van de fluency bij het begin en op het einde. Wat zie je?
+
+b) Toets de samenhang. Hoe sterk is ze? Hoeveel procent variantie delen beide metingen?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 5.2
+
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+ggplot(
+  Ondertitels,
+  aes(
+    x = fluency_begin,
+    y = fluency_einde
+  )
+) +
+  geom_point(
+    alpha = 0.5
+  ) +
+  labs(
+    x = "Fluency bij het begin",
+    y = "Fluency op het einde"
+  )
+
+cor.test(
+  ~ fluency_begin + fluency_einde,
+  data = Ondertitels
+)
+```
+
+De punten liggen in een duidelijke, stijgende band: wie hoog start, eindigt ook hoog. Er zijn geen duidelijke uitschieters. De samenhang is significant en sterk, *r*(238) = 0.76, *p* < 0.001, 95%-BI [0.70, 0.81]. Beide metingen delen 0.76² = 58% variantie. Hier is een causale richting wel aannemelijk (de beginmeting komt eerst), maar we tekenen ze als samenhang, omdat de vraag enkel naar samenhang peilt. In @sec-regressie maken we er een voorspelling van.
+:::
+
+## Meerdere correlaties tegelijk
+
+Wil je de samenhang tussen meer dan twee variabelen kennen, dan maak je een **correlatiematrix**. Met `corr.test()` uit het package `psych` krijg je alle correlaties, het aantal studenten per paar, en de p-waarden in één keer.
+
+```{r}
+Ondertitels |>
+  select(
+    fluency_begin,
+    fluency_einde,
+    media_uren,
+    motivatie
+  ) |>
+  corr.test()
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `select(...)`: houd enkel de variabelen over die in de matrix moeten.
+- `corr.test()`: bereken alle correlaties tussen die variabelen, met hun toetsen.
+
+De output heeft drie delen:
+
+- `Correlation matrix`: alle correlaties. De matrix is symmetrisch: de correlatie van A met B staat zowel rechtsboven als linksonder. Op de diagonaal staat 1: elke variabele correleert perfect met zichzelf.
+- `Sample Size`: het aantal studenten per paar. Bij paren met `motivatie` zijn dat er 234, bij de andere 240. `corr.test()` gebruikt per paar alle studenten met een score op beide (*pairwise*).
+- `Probability values`: de p-waarden. **Onder** de diagonaal staan de gewone p-waarden, **boven** de diagonaal p-waarden met een correctie voor het aantal toetsen (standaard Holm, zie oefening 4.6). Met `adjust = "none"` zet je die correctie uit.
+
+`psych` rondt p-waarden af op twee decimalen: `0.00` betekent dus *p* < 0.005, niet *p* = 0.
+:::
+
+Alle correlaties zijn positief. De sterkste samenhang is die tussen beide fluency-metingen (0.76). Media-uren hangen middelmatig samen met fluency en met motivatie (rond 0.30). Motivatie hangt zwak samen met de fluency bij het begin (0.11, na correctie niet significant: *p* = 0.09).
+
+## Stappenplan
+
+1. **Teken** een spreidingsdiagram (`geom_point()`). Is het verband ongeveer lineair? Zijn er uitschieters?
+2. **Toets** de correlatie: `cor.test(~ x + y, data = ...)`.
+3. **Interpreteer** de richting (teken) en de sterkte (0.10, 0.30, 0.50).
+4. **Uitschieters?** Ga na of het om fouten gaat. Rapporteer de analyse met en zonder, of gebruik Spearman (`method = "spearman"`).
+5. **Meerdere variabelen**: `corr.test()` op een selectie van variabelen.
+6. **Rapporteer** *r* met vrijheidsgraden, *p* en eventueel het BI. Vermijd causale taal.
+
+## In een andere context
+
+::: {.callout-note icon=false}
+## Oefening 5.3: PISA
+
+Gebruik `Pisa`.
+
+a) Hoe sterk hangen de scores voor wiskunde (`Wiskunde`) en lezen (`Lezen`) samen?
+
+b) Hangt de attitude tegenover school (`Attitudeschoolz`) samen met de leesscore?
+
+c) In oefening 4.4 deelden we het memoriseren op in drie groepen. Bereken nu rechtstreeks de correlatie tussen `Memoriserenz` en `Wiskunde`.
+
+d) Maak een correlatiematrix van de drie toetsscores (`Wiskunde`, `Lezen`, `Wetenschappen`).
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 5.3
+
+```{r}
+cor.test(
+  ~ Wiskunde + Lezen,
+  data = Pisa
+)
+
+cor.test(
+  ~ Attitudeschoolz + Lezen,
+  data = Pisa
+)
+
+cor.test(
+  ~ Memoriserenz + Wiskunde,
+  data = Pisa
+)
+
+Pisa |>
+  select(
+    Wiskunde,
+    Lezen,
+    Wetenschappen
+  ) |>
+  corr.test()
+```
+
+a) Wiskunde en lezen hangen zeer sterk samen, *r*(4413) = 0.84, *p* < 0.001. Leerlingen die goed zijn in het ene, zijn meestal ook goed in het andere.
+
+b) De attitude tegenover school hangt nauwelijks samen met de leesscore, *r*(4165) = 0.03, *p* = 0.090. Ondanks meer dan 4000 leerlingen is die correlatie niet significant: ze is werkelijk bijna 0.
+
+c) *r*(4391) = −0.21, *p* < 0.001: een zwakke negatieve samenhang. Dat is informatiever dan de ANOVA met drie groepen, omdat we alle verschillen in memoriseren gebruiken. Een kwantitatieve variabele opdelen in groepen kost informatie (en statistische kracht).
+
+d) De drie toetsscores correleren onderling allemaal sterk (0.84 tot 0.89). PISA-toetsen meten dus deels een gemeenschappelijke vaardigheid. Dat wordt belangrijk in @sec-meervoudige-regressie, bij multicollineariteit.
+:::
+
+## Code lezen
+
+::: {.callout-note icon=false}
+## Oefening 5.4: voorspel
+
+Voorspel, zonder de code uit te voeren: wat is het resultaat? Waarom?
+
+```r
+Ondertitels |>
+  mutate(
+    media_minuten = media_uren * 60
+  ) |>
+  summarise(
+    cov_uren = cov(media_uren, fluency_begin),
+    cov_minuten = cov(media_minuten, fluency_begin),
+    r_uren = cor(media_uren, fluency_begin),
+    r_minuten = cor(media_minuten, fluency_begin)
+  )
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 5.4
+
+De covariantie in minuten is 60 keer groter dan die in uren, want elke afwijking op x wordt 60 keer groter. De correlaties zijn precies gelijk: ook de standaardafwijking van x wordt 60 keer groter, en dat valt in de breuk weg. Dat is net de reden waarom we met correlaties werken.
+
+```{r}
+Ondertitels |>
+  mutate(
+    media_minuten = media_uren * 60
+  ) |>
+  summarise(
+    cov_uren = cov(media_uren, fluency_begin),
+    cov_minuten = cov(media_minuten, fluency_begin),
+    r_uren = cor(media_uren, fluency_begin),
+    r_minuten = cor(media_minuten, fluency_begin)
+  )
+```
+:::
+
+::: {.callout-note icon=false}
+## Oefening 5.5: zoek de fout
+
+Deze code moet de correlatie tussen motivatie en fluency op het einde geven. Het resultaat is `NA`. Waarom? Hoe los je het op?
+
+```r
+Ondertitels |>
+  summarise(
+    r = cor(
+      motivatie,
+      fluency_einde
+    )
+  )
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 5.5
+
+Bij 6 studenten ontbreekt de motivatie. Zodra er één `NA` in de berekening zit, is het resultaat ook `NA`. R weigert stilzwijgend studenten weg te laten. Voeg `use = "complete.obs"` toe, of laat eerst de rijen met ontbrekende waarden weg met `drop_na(motivatie)`.
+
+```{r}
+Ondertitels |>
+  summarise(
+    r = cor(
+      motivatie,
+      fluency_einde,
+      use = "complete.obs"
+    )
+  )
+```
+
+Let op: `cor()` gebruikt `use = "complete.obs"`, terwijl `mean()` en `sd()` `na.rm = TRUE` gebruiken. Zulke kleine verschillen tussen functies vind je in de hulp (`?cor`).
+:::
+
+## Werken met AI
+
+::: {.callout-note icon=false}
+## Oefening 5.6: laat AI een correlatie interpreteren, en controleer de uitleg
+
+1. Voer `cor.test(~ media_uren + motivatie, data = Ondertitels)` uit.
+2. Kopieer de output naar een AI-assistent naar keuze, met deze prompt:
+
+```text
+Hieronder staat de output van een correlatietoets in R. De variabelen
+zijn het aantal uren Engelstalige media dat studenten per week thuis
+kijken, en hun motivatie om Engels te leren (schaalscore van 1 tot 5).
+Interpreteer het resultaat in eenvoudige taal, voor iemand zonder
+statistische achtergrond. Schrijf daarna een rapportering van één zin
+zoals in een wetenschappelijk artikel.
+
+[plak hier de output]
+```
+
+3. Controleer de uitleg met deze vragen:
+    - Gebruikt de AI causale taal ("media kijken verhoogt de motivatie")? Mag dat?
+    - Wordt de sterkte correct benoemd (middelmatig)?
+    - Wordt het betrouwbaarheidsinterval correct gelezen: als een interval voor de correlatie in de populatie?
+    - Kan de AI weten dat er uitschieters zijn? Wat moet je haar daarvoor geven?
+4. Vraag de AI in een tweede prompt: *"Welke controles had ik moeten doen voor ik deze correlatie rapporteer?"* Staat het spreidingsdiagram in het antwoord?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 5.6
+
+AI-assistenten schuiven makkelijk naar causale taal ("hoe meer media, hoe meer motivatie" klinkt alsof het ene het andere veroorzaakt). Een correcte formulering is: *studenten die meer Engelstalige media kijken, zijn gemiddeld meer gemotiveerd*.
+
+Belangrijker: de AI ziet enkel de output, niet de data. Ze kan dus niet weten dat twee uitschieters de correlatie naar beneden trekken. Een AI vat samen wat je haar geeft; wat je haar *niet* geeft, ontbreekt in haar antwoord. Een spreidingsdiagram maken blijft jouw taak.
+:::
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Verder oefenen
+
+- [Online oefeningen correlaties](https://statb-2026-2027.netlify.app/Zelftest_correlaties.html): interactieve oefeningen in je browser.
+:::
+:::
+
+## Uitdiepingen {#sec-uitdiepingen-correlatie}
+
+### Waarom delen door n − 1? {#sec-uitdieping-n1}
+
+Bij de variantie, de standaardafwijking en de covariantie delen we door *n* − 1 en niet door *n*. Waarom?
+
+We berekenen de afwijkingen ten opzichte van het **steekproefgemiddelde** $\bar{x}$, niet ten opzichte van het (onbekende) populatiegemiddelde. Het steekproefgemiddelde ligt per definitie precies in het midden van onze data: de afwijkingen ervan zijn daardoor gemiddeld iets kleiner dan de afwijkingen ten opzichte van het echte populatiegemiddelde. Delen door *n* zou de spreiding in de populatie dus systematisch onderschatten.
+
+Delen door *n* − 1 corrigeert precies dat. Het is hetzelfde idee als bij de vrijheidsgraden (@sec-uitdieping-df): omdat we het gemiddelde uit de data zelf schatten, is één afwijking niet meer "vrij". Bij grote steekproeven maakt het nauwelijks uit (240 of 239), bij kleine wel.
+
+### Van r naar t {#sec-uitdieping-t-r}
+
+`cor.test()` zet de correlatie om in een t-waarde:
+
+$$
+t = \frac{r \sqrt{n - 2}}{\sqrt{1 - r^2}}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** de t-waarde wordt groter naarmate de correlatie sterker is (de teller) en naarmate er meer personen zijn ($\sqrt{n - 2}$). De noemer $\sqrt{1 - r^2}$ is de "ruis": hoe zwakker de correlatie, hoe meer variantie niet gedeeld wordt.
+
+**Stap voor stap, voor media-uren en motivatie** (*r* = 0.3196, *n* = 234):
+
+1. Teller: 0.3196 × √232 = 0.3196 × 15.23 = 4.868.
+2. Noemer: √(1 − 0.3196²) = √(1 − 0.1021) = √0.8979 = 0.9476.
+3. *t* = 4.868 / 0.9476 = 5.14.
+
+Dat is de t-waarde in de output, met *n* − 2 = 232 vrijheidsgraden. We verliezen twee vrijheidsgraden, omdat we twee gemiddelden schatten (van x en van y).
+:::
+
+Deze formule verklaart ook waarom bij zeer grote steekproeven zelfs een zwakke correlatie significant wordt: $\sqrt{n - 2}$ in de teller wordt dan heel groot. Bij de PISA-data (*n* = 4393) is *r* = −0.21 sterk significant, terwijl die correlatie slechts 4% gedeelde variantie betekent. Significant betekent niet sterk.
+
+## Functies in dit hoofdstuk
+
+| Functie | Package | Doel |
+|---|---|---|
+| `ggplot()` + `geom_point()` | tidyverse (ggplot2) | spreidingsdiagram |
+| `scale_colour_manual()` | tidyverse (ggplot2) | zelf kleuren kiezen |
+| `cov(x, y)` | basis-R | covariantie |
+| `cor(x, y, use = "complete.obs")` | basis-R | correlatie, met weglating van ontbrekende waarden |
+| `cor.test(~ x + y, data = )` | basis-R | correlatie toetsen |
+| `cor.test(..., method = "spearman")` | basis-R | rangcorrelatie van Spearman |
+| `corr.test()` | psych | correlatiematrix met aantallen en p-waarden |
+| `tibble()` | tidyverse (tibble) | een kleine dataset aanmaken, kolom per kolom |

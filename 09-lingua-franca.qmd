@@ -1,0 +1,913 @@
+# Regressie als lingua franca {#sec-lingua-franca}
+
+```{r}
+#| include: false
+library(tidyverse)
+library(broom)
+library(car)
+library(performance)
+
+load("data/Ondertitels.RData")
+load("data/Ondertitels_kern_breed.RData")
+load("data/Pisa.RData")
+
+source("R/opmaak.R")
+source("R/teken_model.R")
+```
+
+::: callout-note
+## Doelstellingen
+
+Na dit hoofdstuk
+
+- weet je wat centreren en standaardiseren is, en waarom het de interpretatie van een regressie vergemakkelijkt;
+- kan je variabelen centreren en standaardiseren in R;
+- begrijp je hoe een kwalitatieve variabele met dummyvariabelen in een regressie wordt opgenomen;
+- zie je dat een t-test en een ANOVA bijzondere gevallen zijn van regressie;
+- kan je de referentiecategorie van een factor kiezen;
+- kan je een regressie met een kwalitatieve en een kwantitatieve predictor (ANCOVA) uitvoeren en interpreteren;
+- kan je een interactie-effect opnemen, interpreteren en in een grafiek tonen;
+- kan je de R-code van zulke modellen regel per regel lezen en uitleggen;
+- kan je een AI-assistent een model met interacties laten interpreteren en die uitleg kritisch nakijken.
+:::
+
+::: callout-note
+## Nodige bestanden en packages
+
+- `Ondertitels.RData` en `Ondertitels_kern_breed.RData`: de ondertitelstudie (zie @sec-ondertitelstudie).
+- `Pisa.RData`: gegevens van Vlaamse 15-jarigen uit PISA 2009, voor een oefening in een andere context.
+- Packages: `tidyverse`, `broom`, `car` en `performance`.
+
+```{r}
+#| eval: false
+library(tidyverse)
+library(broom)
+library(car)
+library(performance)
+
+load("data/Ondertitels.RData")
+load("data/Ondertitels_kern_breed.RData")
+load("data/Pisa.RData")
+```
+:::
+
+## Eén taal voor alle technieken
+
+In de vorige hoofdstukken leerde je verschillende technieken: de t-test, ANOVA, regressie. Ze lijken elk hun eigen logica te hebben. Maar het zijn allemaal varianten van één model: het **lineaire model**. In dit hoofdstuk zie je hoe je met één functie, `lm()`, al die technieken kan uitvoeren, en meer: kwalitatieve en kwantitatieve predictoren combineren, en nagaan of het effect van de ene variabele afhangt van een andere. Daarom noemen we regressie een **lingua franca**: een gemeenschappelijke taal (zie ook hoofdstuk 1).
+
+We beginnen met twee technieken die de interpretatie van de coëfficiënten vergemakkelijken: centreren en standaardiseren.
+
+## Centreren en standaardiseren
+
+### Centreren
+
+In @sec-regressie vonden we voor de fluency op het einde een intercept van −2.60: de voorspelde fluency voor een student die bij de start een fluency van 0 had. Zo'n student bestaat niet. Het intercept heeft dan geen inhoudelijke betekenis.
+
+**Centreren** lost dat op: trek van de predictor het gemiddelde af. De gecentreerde variabele heeft gemiddelde 0, en een waarde van 0 betekent nu "een gemiddelde student".
+
+$$
+x_c = x - \bar{x}
+$$
+
+```{r}
+Ondertitels <- Ondertitels |>
+  mutate(
+    begin_c = fluency_begin - mean(fluency_begin)
+  )
+
+Ondertitels |>
+  summarise(
+    gemiddelde_begin = mean(fluency_begin),
+    gemiddelde_begin_c = mean(begin_c),
+    sd_begin = sd(fluency_begin),
+    sd_begin_c = sd(begin_c)
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `begin_c = fluency_begin - mean(fluency_begin)`: trek van elke score het gemiddelde (105.08) af. Een student met 110 krijgt 4.92, een student met 100 krijgt −5.08.
+- Het gemiddelde van `begin_c` is (praktisch) 0. R toont een getal als `-1.2e-14`: dat is 0, op afrondingsfouten na.
+- De standaardafwijking verandert niet: centreren verschuift alle scores even ver.
+:::
+
+```{r}
+lm(
+  fluency_einde ~ begin_c,
+  data = Ondertitels
+) |>
+  tidy()
+```
+
+De helling blijft 1.10: de lijn wordt enkel verschoven, niet gekanteld. Het intercept is nu 112.89: de voorspelde fluency op het einde voor een student met een gemiddelde beginscore. Dat is ook het gemiddelde van `fluency_einde`, want de regressielijn gaat altijd door het punt van beide gemiddelden.
+
+Je kan ook rond een andere zinvolle waarde centreren, zoals het midden van een schaal (3 bij een schaal van 1 tot 5), of een grens (bijvoorbeeld 120 als dat de grens voor B2 is). Kies een waarde die het intercept betekenis geeft. Centreren wordt vooral belangrijk bij interacties (@sec-interactie).
+
+### Standaardiseren
+
+**Standaardiseren** gaat een stap verder: na het centreren deel je ook door de standaardafwijking. Het resultaat is een **z-score**: hoeveel standaardafwijkingen een student boven of onder het gemiddelde zit.
+
+$$
+z = \frac{x - \bar{x}}{s_x}
+$$
+
+In @sec-meervoudige-regressie gebruikten we dat met `scale()`, om gestandaardiseerde coëfficiënten te krijgen. Standaardiseer je enkel de predictor, dan lees je de helling als: hoeveel verandert Y als X met één standaardafwijking toeneemt? Dat is handig als de eenheid van X weinig zegt, zoals bij schaalscores.
+
+```{r}
+Ondertitels |>
+  mutate(
+    begin_z = (fluency_begin - mean(fluency_begin)) / sd(fluency_begin)
+  ) |>
+  lm(
+    formula = fluency_einde ~ begin_z
+  ) |>
+  tidy()
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `begin_z = (...) / sd(fluency_begin)`: de z-score, met de formule uitgeschreven. `scale(fluency_begin)` doet hetzelfde.
+- `lm(formula = ...)`: na een pipe komt de dataset als *eerste* argument van de volgende functie. Bij `lm()` is het eerste argument de formule, niet de data. Daarom schrijven we `formula =` voluit: dan gaat de dataset via de pipe naar het argument `data`.
+:::
+
+Per standaardafwijking (8.2 punten) hoger bij de start ligt de verwachte fluency op het einde 9.01 punten hoger.
+
+## Dummyvariabelen
+
+Tot nu toe waren alle predictoren in een regressie kwantitatief. Kan een kwalitatieve variabele, zoals de conditie, ook een predictor zijn? Ja: met **dummyvariabelen**.
+
+### Een t-test als regressie
+
+Neem de vraag uit @sec-independent: verschilt de fluency op het einde tussen Engelse ondertitels en geen ondertitels, in de kernstudie? We maken een variabele `engels` die 1 is voor studenten in de Engelse conditie en 0 voor studenten zonder ondertitels. Zo'n variabele met enkel 0 en 1 heet een **dummyvariabele**.
+
+```{r}
+einde <- Ondertitels_kern_breed |>
+  filter(conditie %in% c("Engels", "Geen")) |>
+  mutate(
+    engels = if_else(conditie == "Engels", 1, 0)
+  )
+
+einde |>
+  select(
+    student,
+    conditie,
+    engels,
+    fluency_einde
+  ) |>
+  head()
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `if_else(conditie == "Engels", 1, 0)`: als de conditie "Engels" is, krijgt de student een 1, anders een 0. Lees `if_else(voorwaarde, dan, anders)`.
+- `head()`: toon enkel de eerste zes rijen.
+:::
+
+Nu gebruiken we die dummy als predictor:
+
+```{r}
+lm(
+  fluency_einde ~ engels,
+  data = einde
+) |>
+  tidy()
+```
+
+Vul de regressievergelijking in voor beide groepen:
+
+| Groep | `engels` | Voorspelde waarde |
+|---|---|---|
+| Geen | 0 | 105.08 + 14.73 × 0 = **105.08** |
+| Engels | 1 | 105.08 + 14.73 × 1 = **119.81** |
+
+Het **intercept** is het gemiddelde van de groep met dummy 0 (Geen). De **coëfficiënt** van de dummy is het *verschil* tussen beide groepen. Kijk ook naar de t-waarde: 6.67. Dat is precies de t-waarde van de t-test in @sec-ttest. Een t-test is dus een regressie met één dummyvariabele.
+
+### R maakt de dummy's zelf
+
+Je hoeft dummyvariabelen niet zelf aan te maken. Geef je `lm()` een factor, dan doet R het voor je.
+
+```{r}
+lm(
+  fluency_einde ~ conditie,
+  data = droplevels(einde)
+) |>
+  tidy()
+```
+
+R noemt de coëfficiënt `conditieGeen`: de dummy voor de categorie Geen. De andere categorie, Engels, is de **referentiecategorie**: haar gemiddelde is het intercept (119.81), en de coëfficiënt is het verschil van Geen ten opzichte van Engels (−14.73). R kiest als referentie standaard de **eerste categorie** van de factor; in onze data is dat Engels.
+
+Met `fct_relevel()` kies je zelf de referentiecategorie. Het is meestal het duidelijkst om een "controlegroep" als referentie te nemen, zodat elke coëfficiënt een effect ten opzichte van die controlegroep is.
+
+```{r}
+Ondertitels <- Ondertitels |>
+  mutate(
+    conditie = fct_relevel(conditie, "Geen")
+  )
+
+levels(Ondertitels$conditie)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `fct_relevel(conditie, "Geen")`: zet de categorie "Geen" vooraan. De andere categorieën behouden hun volgorde.
+- `levels()`: toon de categorieën van een factor, in hun volgorde. De eerste is de referentie.
+:::
+
+### Een ANOVA als regressie
+
+Bij drie condities heb je **twee** dummy's nodig: één voor Engels en één voor Spaans. De derde conditie (Geen) is de referentie: zij heeft op beide dummy's een 0.
+
+| Conditie | `conditieEngels` | `conditieSpaans` |
+|---|---|---|
+| Geen | 0 | 0 |
+| Engels | 1 | 0 |
+| Spaans | 0 | 1 |
+
+Algemeen: een kwalitatieve variabele met *k* categorieën vervang je door *k* − 1 dummy's. Waarom niet *k*, lees je in @sec-uitdieping-dummyval.
+
+We voeren de analyse uit @sec-anova opnieuw uit, nu met `lm()`:
+
+```{r}
+Ondertitels <- Ondertitels |>
+  mutate(
+    winst = fluency_einde - fluency_begin
+  )
+
+model_winst <- lm(
+  winst ~ conditie,
+  data = Ondertitels
+)
+
+summary(model_winst)
+```
+
+$$
+\widehat{winst} = 3.52 + 9.53 \times Engels + 3.35 \times Spaans
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** begin bij het gemiddelde van de referentiegroep (Geen: 3.52). Zit een student in de Engelse conditie, tel dan 9.53 op. Zit hij in de Spaanse, tel dan 3.35 op. Een student zit maar in één conditie, dus hoogstens één dummy is 1.
+
+**Stap voor stap, per conditie.**
+
+| Conditie | Engels | Spaans | Berekening | Voorspeld |
+|---|---|---|---|---|
+| Geen | 0 | 0 | 3.52 + 9.53 × 0 + 3.35 × 0 | 3.52 |
+| Engels | 1 | 0 | 3.52 + 9.53 × 1 + 3.35 × 0 | 13.05 |
+| Spaans | 0 | 1 | 3.52 + 9.53 × 0 + 3.35 × 1 | 6.87 |
+
+Dat zijn precies de groepsgemiddelden uit @sec-anova.
+:::
+
+Vergelijk de output met de ANOVA:
+
+- De F-toets onderaan, *F*(2, 237) = 41.54, is **dezelfde** als die van `aov()`. Ook *R*² = 0.26 is $\eta^2$.
+- De coëfficiënten zeggen meer dan de ANOVA: Engels verschilt significant van Geen (*b* = 9.53, *p* < 0.001), en Spaans ook (*b* = 3.35, *p* = 0.002).
+- Het verschil tussen Engels en Spaans staat niet in de tabel. Je berekent het (9.53 − 3.35 = 6.18, zoals bij Tukey) of je kiest Spaans als referentie en schat het model opnieuw. Let wel: deze p-waarden zijn niet gecorrigeerd voor meerdere vergelijkingen.
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Interactief
+
+In [Dummyvariabelen](https://statb-2026-2027.netlify.app/Scrollytelling_pages/Dummyvariabelen.html) zie je stap voor stap hoe een kwalitatieve variabele in een regressie terechtkomt.
+:::
+:::
+
+::: {.callout-note icon=false}
+## Oefening 9.1
+
+a) Een onderzoeker neemt de variabele *woonbuurt* (centrum, rand, landelijk) op in een regressie. Hoeveel dummy's heeft ze nodig? Met "landelijk" als referentie: welke waarden krijgt een inwoner van de rand op de dummy's?
+
+b) Schat het model `winst ~ conditie` opnieuw met Spaans als referentiecategorie. Welke coëfficiënten krijg je, en wat betekenen ze?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 9.1
+
+a) Drie categorieën, dus twee dummy's: `centrum` en `rand`. Een inwoner van de rand krijgt 0 op `centrum` en 1 op `rand`. Een inwoner van het platteland krijgt op beide een 0.
+
+b)
+
+```{r}
+Ondertitels |>
+  mutate(
+    conditie = fct_relevel(conditie, "Spaans")
+  ) |>
+  lm(
+    formula = winst ~ conditie
+  ) |>
+  tidy()
+```
+
+Het intercept (6.87) is nu het gemiddelde van de Spaanse conditie. Studenten zonder ondertitels gaan gemiddeld 3.35 punten minder vooruit (`conditieGeen` = −3.35), studenten met Engelse ondertitels 6.18 punten meer (`conditieEngels` = 6.18, *p* < 0.001). De voorspelde gemiddelden, de F-toets en *R*² zijn dezelfde als voorheen: je kiest enkel een ander vergelijkingspunt.
+
+De `mutate()` gebeurt hier binnen de pipe, zonder het resultaat te bewaren. `Ondertitels` houdt dus Geen als referentie voor de rest van het hoofdstuk.
+:::
+
+## Kwalitatieve en kwantitatieve predictoren samen {#sec-ancova}
+
+In @sec-anova analyseerden we de *vooruitgang*, om rekening te houden met verschillen bij de start. Er is een andere manier: analyseer de fluency op het einde, en neem de fluency bij het begin op als **controlevariabele**. Zo'n model, met een kwalitatieve onafhankelijke variabele en een kwantitatieve controlevariabele, heet traditioneel een **covariantieanalyse** of **ANCOVA**. In regressietaal is het gewoon een meervoudige regressie met dummy's.
+
+```{r}
+#| echo: false
+#| fig-height: 2.4
+#| fig-width: 6
+teken_model(
+  data.frame(naam = c("conditie", "fluency begin", "fluency einde"), type = c("kwal3", "kwant", "kwant"), x = c(0, 0, 4), y = c(1, -0.6, 0.2)),
+  pijlen = data.frame(van = c("conditie", "fluency begin"), naar = "fluency einde", soort = "causaal")
+)
+```
+
+```{r}
+model_ancova <- lm(
+  fluency_einde ~ conditie + begin_c,
+  data = Ondertitels
+)
+
+summary(model_ancova)
+```
+
+- **Intercept** (108.58): de voorspelde fluency op het einde voor een student in de referentiegroep (Geen) met een gemiddelde beginscore (`begin_c` = 0). Dankzij het centreren is het intercept zinvol.
+- **Engels** (9.59): bij gelijke beginscore ligt de fluency op het einde in de Engelse conditie 9.59 punten hoger dan zonder ondertitels.
+- **Spaans** (3.36): bij gelijke beginscore 3.36 punten hoger dan zonder ondertitels.
+- **Fluency bij het begin** (1.11): binnen dezelfde conditie ligt de fluency op het einde 1.11 punten hoger per punt hoger bij de start.
+
+Het model verklaart 69% van de variantie, tegenover 58% met enkel de beginscore. Grafisch ziet het model eruit als drie **evenwijdige** lijnen: één per conditie, met dezelfde helling maar een ander intercept.
+
+```{r}
+#| fig-width: 6
+#| fig-height: 4
+#| label: fig-ancova
+#| fig-cap: "Het ANCOVA-model: drie evenwijdige lijnen"
+augment(model_ancova) |>
+  ggplot(
+    aes(
+      x = begin_c,
+      y = fluency_einde,
+      colour = conditie
+    )
+  ) +
+  geom_point(
+    alpha = 0.4
+  ) +
+  geom_line(
+    aes(y = .fitted),
+    linewidth = 1
+  ) +
+  labs(
+    x = "Fluency bij het begin (gecentreerd)",
+    y = "Fluency op het einde",
+    colour = "Conditie"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `augment(model_ancova)`: de data van het model, met de voorspelde waarden in `.fitted`.
+- `colour = conditie`: een kleur per conditie, zowel voor de punten als voor de lijnen.
+- `geom_line(aes(y = .fitted))`: teken de lijnen met de voorspelde waarden op de y-as, in plaats van de geobserveerde. Zo zie je wat het model voorspelt.
+:::
+
+### De assumpties
+
+```{r}
+check_normality(model_ancova)
+
+check_heteroscedasticity(model_ancova)
+```
+
+Nu de conditie in het model zit, zijn de residuen wel normaal verdeeld (*p* = 0.138). Zoals we in @sec-assumpties vermoedden, wees de niet-normaliteit op een ontbrekende variabele. Maar er is een nieuw probleem: heteroscedasticiteit (*p* = 0.004). Dat kennen we uit @sec-anova-levene: in de Engelse conditie lopen de resultaten verder uiteen. Robuuste standaardfouten (@sec-uitdieping-robuust) houden daar rekening mee.
+
+```{r}
+S(
+  model_ancova,
+  vcov. = hccm
+)
+```
+
+De standaardfouten veranderen een beetje (voor Engels van 1.05 naar 1.15), maar alle conclusies blijven dezelfde.
+
+::: {.callout-tip icon=false}
+## Zo rapporteer je
+
+Om rekening te houden met verschillen bij de start, voorspelden we de fluency op het einde met de conditie (referentie: geen ondertitels) en de gecentreerde fluency bij het begin. Omdat de residuen heteroscedastisch waren, rapporteren we robuuste standaardfouten (HC3). Het model verklaart 69% van de variantie, *R*² = 0.69. Bij gelijke beginscore hadden studenten met Engelse ondertitels op het einde een hogere fluency dan studenten zonder ondertitels, *b* = 9.59, *SE* = 1.15, *p* < 0.001, en studenten met Spaanse ondertitels ook, *b* = 3.36, *SE* = 0.80, *p* < 0.001. Per punt hoger bij de start lag de fluency op het einde 1.11 punten hoger, *SE* = 0.06, *p* < 0.001.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 9.2
+
+Gebruik `model_ancova`. Vul de tabel in met de voorspelde fluency op het einde. Reken eerst met de hand, met de coëfficiënten; controleer daarna met `predict()`. Let op: het model gebruikt de *gecentreerde* beginscore, en het gemiddelde van `fluency_begin` is 105.08.
+
+| Fluency bij het begin | Geen | Engels | Spaans |
+|---|---|---|---|
+| 5 punten onder het gemiddelde (`begin_c` = −5) | | | |
+| gemiddeld (`begin_c` = 0) | | | |
+| 110 | | | |
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 9.2
+
+Met de coëfficiënten (108.58, 9.59, 3.36 en 1.11):
+
+- Geen, `begin_c` = −5: 108.58 + 1.11 × (−5) = 103.0. Engels: tel er 9.59 bij (112.6), Spaans 3.36 (106.4).
+- Gemiddelde beginscore: enkel het intercept en de dummy's: Geen 108.6, Engels 118.2, Spaans 111.9.
+- Een beginscore van 110 is gecentreerd 110 − 105.08 = 4.92: Geen 108.58 + 1.11 × 4.92 = 114.0, Engels 123.6, Spaans 117.4.
+
+Omdat er geen interactie in het model zit, is het verschil tussen de condities in elke rij hetzelfde: de lijnen in @fig-ancova lopen evenwijdig.
+
+```{r}
+nieuw <- expand_grid(
+  conditie = c("Geen", "Engels", "Spaans"),
+  begin_c = c(-5, 0, 110 - mean(Ondertitels$fluency_begin))
+)
+
+nieuw |>
+  mutate(
+    voorspeld = predict(model_ancova, newdata = nieuw)
+  ) |>
+  pivot_wider(
+    names_from = conditie,
+    values_from = voorspeld
+  )
+```
+
+`expand_grid()` maakt alle combinaties van de opgegeven waarden: drie condities maal drie beginscores, negen rijen. Met `pivot_wider()` zet je ze in dezelfde vorm als de tabel. Kleine verschillen met je handberekening komen van de afronding van de coëfficiënten.
+:::
+
+## Interactie-effecten {#sec-interactie}
+
+In het ANCOVA-model hebben de drie condities dezelfde helling. Dat is een veronderstelling: het effect van de beginscore is in elke conditie even groot, en het effect van de conditie is voor elke beginscore even groot. Maar misschien werken ondertitels niet voor iedereen even goed.
+
+### Twee kwalitatieve predictoren
+
+We stellen de vraag: *hangt het effect van de conditie op de vooruitgang af van de voorkennis?* Werken Engelse ondertitels bijvoorbeeld beter voor studenten die al veel Engels kennen? In hoofdstuk 1 tekenden we zo'n vraag met een gevorkte pijl vanuit de conditie en de voorkennis naar de vooruitgang, naast de directe pijlen van beide variabelen (@fig-interactie). Elke pijl in de tekening wordt een (set van) parameter(s) in het model: de directe pijlen worden de hoofdeffecten, de gevorkte pijl de interactietermen.
+
+```{r}
+#| echo: false
+#| fig-height: 2.4
+#| fig-width: 6
+teken_model(
+  data.frame(naam = c("conditie", "voorkennis", "vooruitgang"), type = c("kwal3", "kwal2", "kwant"), x = c(0, 0, 4.5), y = c(1, -0.8, 0.1)),
+  pijlen = data.frame(van = c("conditie", "voorkennis"), naar = "vooruitgang", soort = "causaal"),
+  interacties = data.frame(moderator = "voorkennis", van = "conditie", naar = "vooruitgang")
+)
+```
+
+Begin met de gemiddelden per combinatie:
+
+```{r}
+Ondertitels |>
+  group_by(
+    conditie,
+    voorkennis
+  ) |>
+  summarise(
+    gemiddelde = mean(winst),
+    n = n()
+  )
+```
+
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+#| label: fig-interactieplot
+#| fig-cap: "Gemiddelde vooruitgang per conditie en voorkennis"
+Ondertitels |>
+  group_by(
+    conditie,
+    voorkennis
+  ) |>
+  summarise(
+    gemiddelde = mean(winst)
+  ) |>
+  ggplot(
+    aes(
+      x = conditie,
+      y = gemiddelde,
+      colour = voorkennis,
+      group = voorkennis
+    )
+  ) +
+  geom_point(
+    size = 3
+  ) +
+  geom_line() +
+  labs(
+    x = "Conditie",
+    y = "Gemiddelde vooruitgang",
+    colour = "Voorkennis"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `group_by(conditie, voorkennis)`: groepeer op elke combinatie: zes groepen.
+- `group = voorkennis`: verbind de punten met dezelfde voorkennis met een lijn. Zonder `group` weet `geom_line()` niet welke punten bij elkaar horen.
+:::
+
+Als het effect van de conditie voor beide groepen hetzelfde was, zouden de lijnen in @fig-interactieplot **evenwijdig** lopen. Dat is duidelijk niet zo. Zonder ondertitels verschillen beide groepen weinig. Met Engelse ondertitels gaan vooral studenten met hoge voorkennis sterk vooruit (18.3 punten, tegenover 7.9). Met Spaanse ondertitels is het omgekeerd: daar gaan studenten met lage voorkennis het meest vooruit (8.6, tegenover 5.1). Het effect van de conditie hangt dus af van de voorkennis: een **interactie-effect**.
+
+In `lm()` voeg je een interactie toe met `*`:
+
+```{r}
+model_interactie <- lm(
+  winst ~ conditie * voorkennis,
+  data = Ondertitels
+)
+
+summary(model_interactie)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `conditie * voorkennis`: neem de conditie op, de voorkennis, **en** hun interactie. Het is een afkorting van `conditie + voorkennis + conditie:voorkennis`. Een `:` staat voor enkel de interactie. Met `*` zijn de hoofdeffecten er altijd bij (zie @sec-uitdieping-hoofdeffecten).
+- In de output zie je, naast het intercept, twee dummy's voor de conditie, één dummy voor de voorkennis (`voorkennishoog`; referentie: laag), en twee interactietermen: het product van de dummy's.
+:::
+
+Hoe lees je die coëfficiënten? De sleutel: **elke coëfficiënt geldt voor de situatie waarin de andere dummy's 0 zijn**.
+
+| Coëfficiënt | Waarde | Betekenis |
+|---|---|---|
+| (Intercept) | 2.39 | gemiddelde vooruitgang in de referentiegroep: Geen, lage voorkennis |
+| conditieEngels | 5.46 | effect van Engels t.o.v. Geen, **bij lage voorkennis** |
+| conditieSpaans | 6.25 | effect van Spaans t.o.v. Geen, **bij lage voorkennis** |
+| voorkennishoog | 2.27 | effect van hoge t.o.v. lage voorkennis, **zonder ondertitels** |
+| conditieEngels:voorkennishoog | 8.14 | hoeveel het effect van Engels **groter** is bij hoge voorkennis |
+| conditieSpaans:voorkennishoog | −5.78 | hoeveel het effect van Spaans **kleiner** is bij hoge voorkennis |
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+$$
+\widehat{winst} = 2.39 + 5.46 E + 6.25 S + 2.27 H + 8.14 (E \times H) - 5.78 (S \times H)
+$$
+
+met *E* = dummy Engels, *S* = dummy Spaans, *H* = dummy hoge voorkennis.
+
+**In woorden:** de interactieterm $E \times H$ is enkel 1 als een student in de Engelse conditie zit **én** hoge voorkennis heeft. Voor die studenten komt er een extra bedrag bij (of af) bovenop de "gewone" effecten.
+
+**Stap voor stap, voor een student in de Engelse conditie met hoge voorkennis** (*E* = 1, *S* = 0, *H* = 1):
+
+1. Intercept: 2.39.
+2. Engels: + 5.46.
+3. Spaans: + 6.25 × 0 = 0.
+4. Hoge voorkennis: + 2.27.
+5. Engels × hoog: + 8.14 × 1 × 1 = 8.14.
+6. Spaans × hoog: − 5.78 × 0 × 1 = 0.
+7. Samen: 2.39 + 5.46 + 2.27 + 8.14 = 18.25.
+
+Dat is het celgemiddelde uit de tabel hierboven.
+
+**Het effect van Engels bij hoge voorkennis** is dan 5.46 + 8.14 = 13.60 punten (18.25 − 4.65). Het effect van Spaans bij hoge voorkennis is 6.25 − 5.78 = 0.46 punten: bijna niets.
+:::
+
+Is de interactie als geheel significant? Daarvoor vergelijk je het model met een model zonder interactie:
+
+```{r}
+model_additief <- lm(
+  winst ~ conditie + voorkennis,
+  data = Ondertitels
+)
+
+anova(
+  model_additief,
+  model_interactie
+)
+```
+
+De interactietermen verklaren samen significant extra variantie, *F*(2, 234) = 28.06, *p* < 0.001. *R*² stijgt van `r round(glance(lm(winst ~ conditie + voorkennis, data = Ondertitels))$r.squared, 2)` naar 0.43.
+
+::: {.callout-warning icon=false}
+## Let op: hoofdeffecten bij een interactie
+
+In een model met interactie is de coëfficiënt `conditieEngels` (5.46) **niet** "het effect van Engelse ondertitels". Het is het effect bij lage voorkennis, de referentiecategorie van de andere variabele. Kies je hoge voorkennis als referentie, dan wordt die coëfficiënt 13.60. Interpreteer de hoofdeffecten in een interactiemodel daarom altijd *voorwaardelijk*: "bij ...".
+:::
+
+::: {.callout-tip icon=false}
+## Zo rapporteer je
+
+Het effect van de conditie op de vooruitgang hing af van de voorkennis, *F*(2, 234) = 28.06, *p* < 0.001 voor de interactie, *R*² = 0.43. Bij studenten met lage voorkennis leidden zowel Engelse (*b* = 5.46, *p* < 0.001) als Spaanse ondertitels (*b* = 6.25, *p* < 0.001) tot meer vooruitgang dan geen ondertitels. Bij studenten met hoge voorkennis was het effect van Engelse ondertitels veel groter (13.6 punten; interactie *b* = 8.14, *p* < 0.001), terwijl Spaanse ondertitels nauwelijks verschil maakten (0.5 punten; interactie *b* = −5.78, *p* = 0.002). Engelse ondertitels lijken dus vooral te werken voor studenten die de taal al goed beheersen, Spaanse vooral voor beginners.
+:::
+
+### Een kwalitatieve en een kwantitatieve predictor
+
+Ook tussen een kwalitatieve en een kwantitatieve predictor kan je een interactie opnemen. Dan vraag je: *is de helling van de kwantitatieve predictor in elke groep dezelfde?* In het ANCOVA-model veronderstelden we evenwijdige lijnen. Laten we die veronderstelling los:
+
+```{r}
+model_hellingen <- lm(
+  fluency_einde ~ conditie * begin_c,
+  data = Ondertitels
+)
+
+tidy(model_hellingen)
+```
+
+- `begin_c` (1.14): de helling van de beginscore **in de referentiegroep** (Geen).
+- `conditieEngels:begin_c` (0.22, *p* = 0.078): in de Engelse conditie is de helling 0.22 groter (1.14 + 0.22 = 1.37), maar dat verschil is niet significant.
+- `conditieSpaans:begin_c` (−0.29, *p* = 0.020): in de Spaanse conditie is de helling significant kleiner (1.14 − 0.29 = 0.85). Met Spaanse ondertitels hangt de eindscore dus minder af van de beginscore: zwakkere starters halen een deel van hun achterstand in.
+- `conditieEngels` (9.68) en `conditieSpaans` (3.40): het effect van de conditie **voor een student met een gemiddelde beginscore** (`begin_c` = 0).
+
+Dat laatste is de reden waarom we centreren. Zonder centreren zou `conditieSpaans` het effect zijn voor een student met een beginscore van 0, ver buiten de data. Je krijgt dan een coëfficiënt van 34.2 die nergens op slaat (zie @sec-uitdieping-centreren-interactie).
+
+```{r}
+#| fig-width: 6
+#| fig-height: 4
+#| label: fig-hellingen
+#| fig-cap: "Een eigen regressielijn per conditie"
+ggplot(
+  Ondertitels,
+  aes(
+    x = begin_c,
+    y = fluency_einde,
+    colour = conditie
+  )
+) +
+  geom_point(
+    alpha = 0.4
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = FALSE
+  ) +
+  labs(
+    x = "Fluency bij het begin (gecentreerd)",
+    y = "Fluency op het einde",
+    colour = "Conditie"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+Met `colour = conditie` in `aes()` tekent `geom_smooth(method = "lm")` een aparte regressielijn per conditie. Dat is precies het interactiemodel: elke conditie krijgt haar eigen intercept én haar eigen helling.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 9.3
+
+Gebruik `model_interactie` (winst ~ conditie * voorkennis).
+
+a) Wat is de voorspelde vooruitgang voor een student in de Spaanse conditie met lage voorkennis? En met hoge voorkennis? Reken het uit met de coëfficiënten.
+
+b) Schat het model opnieuw met hoge voorkennis als referentie (`fct_relevel(voorkennis, "hoog")`). Welke coëfficiënten veranderen? Wat is nu de betekenis van `conditieEngels`?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 9.3
+
+a) Lage voorkennis (*S* = 1, *H* = 0): 2.39 + 6.25 = 8.63. Hoge voorkennis (*S* = 1, *H* = 1): 2.39 + 6.25 + 2.27 − 5.78 = 5.12 (5.11 met meer decimalen). Dat zijn de celgemiddelden.
+
+b)
+
+```{r}
+Ondertitels |>
+  mutate(
+    voorkennis = fct_relevel(voorkennis, "hoog")
+  ) |>
+  lm(
+    formula = winst ~ conditie * voorkennis
+  ) |>
+  tidy()
+```
+
+Het intercept is nu het gemiddelde van Geen met hoge voorkennis (4.65). `conditieEngels` (13.60) is het effect van Engels **bij hoge voorkennis**, en `conditieSpaans` (0.46, *p* = 0.73) het effect van Spaans bij hoge voorkennis: niet significant. De interactietermen veranderen van teken: ze zeggen nu hoeveel het effect *kleiner* (of groter) is bij lage voorkennis. Het model zelf, met zijn voorspellingen en *R*², is hetzelfde. Zo kan je de voorwaardelijke effecten in elke groep toetsen.
+:::
+
+## Stappenplan
+
+1. **Teken** het model: welke predictoren zijn kwalitatief, welke kwantitatief? Verwacht je een interactie?
+2. **Bereid de predictoren voor**:
+    - Kwalitatief: zorg dat het een factor is, en kies de referentiecategorie met `fct_relevel()`.
+    - Kwantitatief: centreer (`x - mean(x)`) als 0 geen zinvolle waarde is, en zeker als de variabele in een interactie zit.
+3. **Beschrijf**: gemiddelden per groep of per combinatie, en een figuur (`geom_point()` + `geom_line()` voor groepen, `geom_smooth(method = "lm")` met `colour` voor een kwantitatieve predictor).
+4. **Schat het model**: `lm(y ~ a + b)` zonder, `lm(y ~ a * b)` met interactie.
+5. **Toets de interactie** met `anova(model_zonder, model_met)`.
+6. **Interpreteer** de coëfficiënten. Met interactie: elke coëfficiënt geldt als de andere variabelen 0 (of de referentie) zijn. Reken voorwaardelijke effecten uit, of kies een andere referentie.
+7. **Ga de assumpties na** (@sec-assumpties); gebruik bij heteroscedasticiteit `S(model, vcov. = hccm)`.
+8. **Rapporteer** de toets van de interactie, de voorwaardelijke effecten in woorden, en *R*².
+
+## In een andere context
+
+::: {.callout-note icon=false}
+## Oefening 9.4: PISA
+
+a) Verschillen jongens en meisjes in wiskunde (`Wiskunde ~ Sex`)? Voer de analyse uit als regressie. Vergelijk met de t-test uit oefening 3.7. Wat is de referentiecategorie?
+
+b) Hangt het verband tussen memoriseren (`Memoriserenz`) en de wiskundescore af van het geslacht? `Memoriserenz` is al gestandaardiseerd: moet je nog centreren?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 9.4
+
+a)
+
+```{r}
+levels(Pisa$Sex)
+
+lm(
+  Wiskunde ~ Sex,
+  data = Pisa
+) |>
+  tidy()
+```
+
+De referentie is `Female`, de eerste categorie. Meisjes scoren gemiddeld 535.8, jongens 21.7 punten hoger. De t-waarde is 7.66: dezelfde als bij de t-test met `var.equal = TRUE`, maar met omgekeerd teken. De t-test trok jongens af van meisjes, de regressie meisjes van jongens.
+
+b)
+
+```{r}
+Pisa |>
+  summarise(
+    gemiddelde = mean(Memoriserenz, na.rm = TRUE),
+    sd = sd(Memoriserenz, na.rm = TRUE)
+  )
+
+Pisa_compleet <- Pisa |>
+  drop_na(
+    Wiskunde,
+    Sex,
+    Memoriserenz
+  )
+
+model_zonder <- lm(
+  Wiskunde ~ Sex + Memoriserenz,
+  data = Pisa_compleet
+)
+
+model_met <- lm(
+  Wiskunde ~ Sex * Memoriserenz,
+  data = Pisa_compleet
+)
+
+tidy(model_met)
+
+anova(
+  model_zonder,
+  model_met
+)
+```
+
+`Memoriserenz` heeft (ongeveer) gemiddelde 0 en standaardafwijking 1: centreren is niet meer nodig. In het interactiemodel is de helling van memoriseren bij meisjes −21.6: per standaardafwijking meer memoriseren, 21.6 punten lager in wiskunde. Bij jongens is ze 4.7 punten minder steil (−21.6 + 4.7 = −16.9), maar dat verschil is niet significant, *F*(1, 4389) = 2.88, *p* = 0.090. Het verband tussen memoriseren en wiskunde is dus voor jongens en meisjes vergelijkbaar. Bij gelijk memoriseren scoren jongens 19.4 punten hoger.
+:::
+
+## Code lezen
+
+::: {.callout-note icon=false}
+## Oefening 9.5: voorspel
+
+Hoeveel coëfficiënten (inclusief het intercept) zal elk van deze modellen hebben? Voorspel zonder de code uit te voeren.
+
+```r
+lm(winst ~ conditie, data = Ondertitels)
+lm(winst ~ conditie + voorkennis + geslacht, data = Ondertitels)
+lm(winst ~ conditie * voorkennis, data = Ondertitels)
+lm(winst ~ conditie * begin_c + geslacht, data = Ondertitels)
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 9.5
+
+- `conditie`: intercept + 2 dummy's = **3**.
+- `conditie + voorkennis + geslacht`: intercept + 2 + 1 + 1 = **5**.
+- `conditie * voorkennis`: intercept + 2 + 1 + (2 × 1 interactietermen) = **6**.
+- `conditie * begin_c + geslacht`: intercept + 2 + 1 + 2 interactietermen + 1 = **7**.
+
+Een interactie tussen een variabele met *a* coëfficiënten en een met *b* coëfficiënten levert *a* × *b* interactietermen op.
+
+```{r}
+lm(winst ~ conditie * begin_c + geslacht, data = Ondertitels) |>
+  coef() |>
+  length()
+```
+:::
+
+::: {.callout-note icon=false}
+## Oefening 9.6: zoek de fout
+
+Een student wil het effect van de conditie op de vooruitgang schatten. Haar code werkt, maar de output toont maar één coëfficiënt voor de conditie, en die is niet te interpreteren. Wat is er misgelopen?
+
+```r
+Ondertitels |>
+  mutate(
+    conditie_nr = as.numeric(conditie)
+  ) |>
+  lm(
+    formula = winst ~ conditie_nr
+  ) |>
+  tidy()
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 9.6
+
+`as.numeric(conditie)` zet de factor om in getallen: 1 voor Geen, 2 voor Engels, 3 voor Spaans (de volgorde van de categorieën). R behandelt die getallen als een kwantitatieve variabele en schat één helling: hoeveel de vooruitgang stijgt "per conditie meer". Dat slaat nergens op: Spaans is niet "meer conditie" dan Engels. Bovendien zou de helling veranderen als je de volgorde van de categorieën wijzigt.
+
+Laat de conditie een factor, dan maakt R zelf de juiste dummy's. Die fout komt vaak voor als een kwalitatieve variabele in de data met getallen gecodeerd is (bijvoorbeeld 1, 2, 3). Zet ze dan eerst om met `factor()`.
+:::
+
+## Werken met AI
+
+::: {.callout-note icon=false}
+## Oefening 9.7: laat AI een interactie interpreteren, en controleer de uitleg
+
+1. Kopieer de output van `summary(model_interactie)` naar een AI-assistent naar keuze, met deze prompt:
+
+```text
+Hieronder staat de output van een regressie in R. De uitkomst is de
+vooruitgang in fluency in het Engels na 26 weken series kijken. De
+predictoren zijn de conditie (referentie: geen ondertitels; verder
+Engelse of Spaanse ondertitels) en de voorkennis Engels (referentie:
+laag; verder hoog), met hun interactie.
+1. Leg de betekenis van elke coëfficiënt uit.
+2. Bereken de voorspelde vooruitgang in elk van de zes groepen.
+3. Vat het resultaat samen in drie zinnen voor een leraar Engels.
+
+[plak hier de output]
+```
+
+2. Controleer het antwoord met deze vragen:
+    - Interpreteert de AI `conditieEngels` als "het effect van Engelse ondertitels", of als "het effect bij lage voorkennis"?
+    - Kloppen de zes voorspelde waarden met de celgemiddelden in dit hoofdstuk? Reken minstens twee na.
+    - Gebruikt de samenvatting voor de leraar het woord "interactie", of legt ze het uit in gewone taal?
+    - Mag de AI hier causale taal gebruiken? Voor welke predictor wel, en voor welke niet?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 9.7
+
+De meest voorkomende fout is de hoofdeffecten te lezen alsof er geen interactie is: "Engelse ondertitels verhogen de vooruitgang met 5.5 punten". Dat geldt enkel bij lage voorkennis. Ook rekenfouten komen voor bij de zes voorspellingen, vooral als een AI de interactietermen vergeet of bij de verkeerde groep optelt. Rekenwerk van een AI controleer je altijd.
+
+Over causaliteit: de conditie werd willekeurig toegewezen, dus voor het effect van de conditie mag causale taal. De voorkennis werd niet toegewezen: dat studenten met hoge voorkennis meer winnen met Engelse ondertitels, kan ook komen door iets wat met voorkennis samenhangt (zoals motivatie of media-uren). De interactie is dus een causaal effect van de conditie *bij* een groep, niet een effect van de voorkennis zelf.
+:::
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Verder oefenen
+
+- [Dummyvariabelen](https://statb-2026-2027.netlify.app/Scrollytelling_pages/Dummyvariabelen.html): het idee achter dummyvariabelen, stap voor stap.
+- [ZSO8: Dummy-variabelen en interacties](https://statb-2026-2027.netlify.app/ZSO/ZSO8.html).
+:::
+:::
+
+## Uitdiepingen {#sec-uitdiepingen-lingua-franca}
+
+### De dummyvalkuil {#sec-uitdieping-dummyval}
+
+Waarom gebruiken we bij drie condities maar twee dummy's? Stel dat we er drie zouden maken: `geen`, `engels` en `spaans`. Voor elke student is precies één ervan 1, dus geldt altijd:
+
+$$
+geen + engels + spaans = 1
+$$
+
+Maar het intercept is in feite ook een "variabele" die voor iedereen 1 is. De drie dummy's samen bevatten dus precies dezelfde informatie als het intercept. Het model kan dan niet uitmaken wat bij het intercept hoort en wat bij de dummy's: er zijn oneindig veel combinaties van coëfficiënten die precies dezelfde voorspellingen geven. Dat is perfecte multicollineariteit (@sec-multicollineariteit), en heet de **dummyvalkuil**. R lost het zelf op: neem je toch alle drie de dummy's op, dan krijgt de laatste de coëfficiënt `NA`.
+
+Met *k* − 1 dummy's is er geen probleem: de weggelaten categorie wordt de referentie, en het intercept is haar gemiddelde.
+
+### Waarom centreren bij interacties? {#sec-uitdieping-centreren-interactie}
+
+In een model met een interactie is elke "hoofdeffect"-coëfficiënt het effect van die variabele **als de andere variabele 0 is**. Bij een dummy is 0 de referentiecategorie: dat is zinvol. Bij een kwantitatieve variabele is 0 vaak zinloos.
+
+Vergelijk het interactiemodel met en zonder centreren:
+
+```{r}
+lm(
+  fluency_einde ~ conditie * fluency_begin,
+  data = Ondertitels
+) |>
+  tidy()
+```
+
+Zonder centreren is `conditieSpaans` 34.2, en `conditieEngels` zelfs −13.9 (niet significant). Betekent dat dat Spaanse ondertitels de fluency met 34 punten verhogen, en Engelse ze verlagen? Nee: het zijn de effecten voor een student met een **beginscore van 0**. Omdat de lijnen in @fig-hellingen niet evenwijdig lopen, liggen ze bij X = 0 ver uit elkaar, en in een andere volgorde dan binnen de data.
+
+De interactietermen en de voorspellingen zijn in beide modellen precies dezelfde; enkel de betekenis van de hoofdeffecten verandert. Centreren kost niets, en maakt de coëfficiënten interpreteerbaar als "het effect voor een gemiddelde student". Dat is de reden waarom we bij een interactie met een kwantitatieve variabele altijd centreren.
+
+Dit hangt samen met @sec-uitdieping-hoofdeffecten: neem bij een interactie altijd de hoofdeffecten mee in het model, en interpreteer ze als voorwaardelijke effecten.
+
+## Functies in dit hoofdstuk
+
+| Functie | Package | Doel |
+|---|---|---|
+| `x - mean(x)` | basis-R | een variabele centreren |
+| `scale()` | basis-R | een variabele standaardiseren (z-scores) |
+| `if_else(voorwaarde, dan, anders)` | tidyverse (dplyr) | zelf een dummyvariabele maken |
+| `fct_relevel(factor, "categorie")` | tidyverse (forcats) | de referentiecategorie kiezen |
+| `levels()` | basis-R | de categorieën van een factor en hun volgorde |
+| `factor()` | basis-R | een variabele omzetten naar een factor |
+| `lm(y ~ a + b)` | basis-R | regressie met (kwalitatieve en kwantitatieve) predictoren |
+| `lm(y ~ a * b)` | basis-R | regressie met hoofdeffecten en interactie |
+| `anova(zonder, met)` | basis-R | toets van een interactie |
+| `S(model, vcov. = hccm)` | car | samenvatting met robuuste standaardfouten |
+| `coef()` | basis-R | de coëfficiënten van een model |
+| `geom_smooth(method = "lm")` + `colour` | tidyverse (ggplot2) | een regressielijn per groep |

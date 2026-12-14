@@ -1,0 +1,597 @@
+# Bivariate regressie {#sec-regressie}
+
+```{r}
+#| include: false
+library(tidyverse)
+library(broom)
+
+load("data/Ondertitels.RData")
+load("data/Pisa.RData")
+
+source("R/opmaak.R")
+source("R/teken_model.R")
+```
+
+::: callout-note
+## Doelstellingen
+
+Na dit hoofdstuk
+
+- begrijp je wat een regressielijn is en hoe ze gevonden wordt (de kleinste-kwadratenmethode);
+- kan je een bivariate regressieanalyse uitvoeren in R;
+- kan je het intercept en de regressiecoëfficiënt interpreteren;
+- kan je de verklaarde variantie (*R*²) interpreteren;
+- kan je de significantietoetsen in de output lezen;
+- kan je met een regressiemodel een voorspelling maken;
+- kan je de R-code van een regressieanalyse regel per regel lezen en uitleggen;
+- kan je een AI-assistent een regressie-output laten uitleggen en die uitleg kritisch nakijken.
+:::
+
+::: callout-note
+## Nodige bestanden en packages
+
+- `Ondertitels.RData`: het vervolgonderzoek van de ondertitelstudie (zie @sec-ondertitelstudie).
+- `Pisa.RData`: gegevens van Vlaamse 15-jarigen uit PISA 2009, voor een oefening in een andere context.
+- Packages: `tidyverse` en `broom`.
+
+```{r}
+#| eval: false
+library(tidyverse)
+library(broom)
+
+load("data/Ondertitels.RData")
+load("data/Pisa.RData")
+```
+:::
+
+## Van samenhang naar voorspelling
+
+In @sec-correlatie zagen we dat de fluency bij het begin en op het einde sterk samenhangen (*r* = 0.76). Nu gaan we een stap verder. We stellen de vraag: *in welke mate voorspelt de fluency bij het begin de fluency op het einde?*
+
+```{r}
+#| echo: false
+#| fig-height: 1.4
+#| fig-width: 6
+teken_model(
+  data.frame(naam = c("fluency begin", "fluency einde"), type = "kwant", x = c(0, 4), y = 0),
+  pijlen = data.frame(van = "fluency begin", naar = "fluency einde", soort = "causaal")
+)
+```
+
+Nu is er een richting: de beginmeting komt eerst, en we willen de eindmeting voorspellen. Beide variabelen zijn kwantitatief: dan is **regressieanalyse** de gepaste techniek (zie @tbl-bivariaat). Met één onafhankelijke variabele spreken we van **bivariate** regressie. In de taal van regressie heet X de **predictor** en Y de **uitkomst**.
+
+Een correlatie zegt *hoe sterk* twee variabelen samenhangen. Een regressie zegt meer: *hoeveel* verandert Y als X met één eenheid toeneemt? En welke waarde van Y verwachten we bij een gegeven X?
+
+## De regressielijn
+
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+#| label: fig-regressielijn
+#| fig-cap: "Fluency bij het begin en op het einde, met de regressielijn"
+ggplot(
+  Ondertitels,
+  aes(
+    x = fluency_begin,
+    y = fluency_einde
+  )
+) +
+  geom_point(
+    alpha = 0.4
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = FALSE
+  ) +
+  labs(
+    x = "Fluency bij het begin",
+    y = "Fluency op het einde"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `geom_smooth(method = "lm")`: teken een lijn door de punten, berekend met een lineair model (`lm`, *linear model*).
+- `se = FALSE`: teken geen grijze band rond de lijn. Met `se = TRUE` (de standaard) zie je het betrouwbaarheidsinterval van de lijn.
+:::
+
+De lijn in @fig-regressielijn vat de puntenwolk samen. Elke rechte lijn kan je beschrijven met twee getallen:
+
+$$
+\hat{y} = b_0 + b_1 x
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** de voorspelde waarde van Y is een startwaarde, plus een vast bedrag voor elke eenheid van X.
+
+| Deel van de formule | Spreek uit | Betekenis |
+|---|---|---|
+| $\hat{y}$ | "y-dakje" | de **voorspelde** waarde van Y. Het dakje betekent: geschat, niet geobserveerd |
+| $b_0$ | "b nul" | het **intercept**: de voorspelde waarde van Y als X = 0. Daar snijdt de lijn de y-as |
+| $b_1$ | "b één" | de **regressiecoëfficiënt** of **helling**: hoeveel Y stijgt (of daalt) als X met 1 toeneemt |
+| $b_1 x$ | "b één maal x" | twee symbolen naast elkaar betekent: vermenigvuldig ze |
+
+**Een voorbeeld uit het dagelijkse leven.** Een taxirit kost 3 euro instapprijs plus 2 euro per kilometer: prijs = 3 + 2 × kilometers. Het intercept is 3 (de prijs bij 0 km), de helling is 2 (wat elke extra kilometer kost). Een rit van 10 km kost 3 + 2 × 10 = 23 euro.
+:::
+
+## De kleinste-kwadratenmethode
+
+Er zijn oneindig veel lijnen die je door een puntenwolk kan trekken. Welke is de beste? Voor elke student kunnen we kijken hoe ver de lijn ernaast zit: het verschil tussen de werkelijke en de voorspelde waarde. Dat verschil heet het **residu**.
+
+$$
+e_i = y_i - \hat{y}_i
+$$
+
+Een goede lijn maakt die residuen zo klein mogelijk. Omdat er positieve residuen (de student scoort boven de lijn) en negatieve residuen (onder de lijn) zijn, kwadrateren we ze eerst. De beste lijn is de lijn waarvoor de **som van de gekwadrateerde residuen** zo klein mogelijk is. Dat heet de **kleinste-kwadratenmethode** (*ordinary least squares*, OLS).
+
+```{r}
+#| echo: false
+#| fig-width: 6
+#| fig-height: 3.5
+#| label: fig-residuen
+#| fig-cap: "Residuen: de verticale afstand tussen elk punt en de regressielijn (20 willekeurige studenten)"
+set.seed(3)
+m_tmp <- lm(fluency_einde ~ fluency_begin, data = Ondertitels)
+augment(m_tmp) |>
+  slice_sample(n = 20) |>
+  ggplot(aes(x = fluency_begin, y = fluency_einde)) +
+  geom_abline(intercept = coef(m_tmp)[1], slope = coef(m_tmp)[2], colour = "steelblue") +
+  geom_segment(aes(xend = fluency_begin, yend = .fitted), colour = "red", alpha = 0.7) +
+  geom_point() +
+  labs(x = "Fluency bij het begin", y = "Fluency op het einde")
+```
+
+Voor een bivariate regressie kan je de beste lijn rechtstreeks berekenen:
+
+$$
+b_1 = r \times \frac{s_y}{s_x} \qquad\qquad b_0 = \bar{y} - b_1 \bar{x}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:**
+
+- De helling is de correlatie, omgerekend naar de eenheden van Y en X. De correlatie zegt hoeveel standaardafwijkingen Y stijgt per standaardafwijking X; vermenigvuldigen met $s_y / s_x$ vertaalt dat naar "punten Y per punt X".
+- Het intercept zorgt ervoor dat de lijn door het punt ($\bar{x}$, $\bar{y}$) gaat: wie gemiddeld start, wordt gemiddeld voorspeld.
+
+**Stap voor stap.**
+
+1. *r* = 0.7593, $s_y$ = 11.868 en $s_x$ = 8.199.
+2. $b_1$ = 0.7593 × 11.868 / 8.199 = 0.7593 × 1.4475 = 1.099.
+3. $\bar{y}$ = 112.894 en $\bar{x}$ = 105.079.
+4. $b_0$ = 112.894 − 1.099 × 105.079 = 112.894 − 115.493 = −2.60.
+
+De regressielijn is dus: $\hat{y}$ = −2.60 + 1.099 × *fluency begin*.
+
+**Van formule naar code.**
+
+| In de formule | In de code |
+|---|---|
+| $r$ | `cor(fluency_begin, fluency_einde)` |
+| $s_y / s_x$ | `sd(fluency_einde) / sd(fluency_begin)` |
+| $\bar{y} - b_1 \bar{x}$ | `mean(fluency_einde) - b1 * mean(fluency_begin)` |
+:::
+
+```{r}
+Ondertitels |>
+  summarise(
+    b1 = cor(fluency_begin, fluency_einde) *
+      sd(fluency_einde) / sd(fluency_begin),
+    b0 = mean(fluency_einde) - b1 * mean(fluency_begin)
+  )
+```
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Interactief
+
+In [OLS uitgelegd](https://statb-2026-2027.netlify.app/Scrollytelling_pages/OLS.html) zie je stap voor stap hoe de kleinste-kwadratenmethode de beste lijn vindt.
+:::
+:::
+
+## Regressie in R
+
+In de praktijk gebruik je `lm()`.
+
+```{r}
+model_begin <- lm(
+  fluency_einde ~ fluency_begin,
+  data = Ondertitels
+)
+
+summary(model_begin)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `lm(fluency_einde ~ fluency_begin, data = Ondertitels)`: een lineair model met `fluency_einde` als uitkomst en `fluency_begin` als predictor. Links van de tilde staat Y, rechts X, zoals bij `t.test()` en `aov()`.
+- `model_begin <-`: bewaar het model. Je hebt het nodig voor de output, voor voorspellingen en (in @sec-assumpties) voor de controle van de assumpties.
+- `summary(model_begin)`: toon de samenvatting.
+
+De output lees je van boven naar onder:
+
+1. `Call`: het model dat je schatte.
+2. `Residuals`: een samenvatting van de residuen (minimum, kwartielen, maximum). De mediaan ligt idealiter dicht bij 0.
+3. `Coefficients`: de belangrijkste tabel. Per rij een coëfficiënt: `(Intercept)` is $b_0$, `fluency_begin` is $b_1$. De kolommen zijn de schatting (`Estimate`), haar standaardfout (`Std. Error`), de t-waarde en de p-waarde.
+4. `Residual standard error`: de standaardafwijking van de residuen, met de vrijheidsgraden (*n* − 2).
+5. `Multiple R-squared`: de verklaarde variantie (*R*²). `Adjusted R-squared` bespreken we in @sec-meervoudige-regressie.
+6. `F-statistic`: de toets van het model als geheel.
+:::
+
+We vinden dezelfde coëfficiënten als met de formule.
+
+### De coëfficiënten interpreteren
+
+- **De regressiecoëfficiënt** ($b_1$ = 1.10): per punt hoger bij de start, verwachten we een fluency op het einde die 1.10 punten hoger ligt. Twee studenten die bij de start 10 punten verschillen, verschillen op het einde naar verwachting 11 punten.
+- **Het intercept** ($b_0$ = −2.60): de voorspelde fluency op het einde voor een student met een fluency van 0 bij de start. Dat is geen zinvolle waarde: niemand start met 0, de laagste score is ongeveer 81. Het intercept is hier enkel een rekengrootheid om de lijn op de juiste hoogte te leggen. In @sec-lingua-franca zie je hoe je het intercept betekenisvol maakt door te **centreren**.
+
+::: {.callout-warning icon=false}
+## Let op: voorspellen buiten je data
+
+Een regressielijn geldt enkel voor het bereik van de data waarmee ze geschat is. Voorspellen voor waarden van X ver buiten dat bereik (zoals X = 0 hier) heet **extrapoleren**, en is riskant: niets garandeert dat het verband daar nog rechtlijnig is.
+:::
+
+### Verklaarde variantie: R²
+
+Hoe goed voorspelt het model? Zonder predictor zou onze beste gok voor elke student het gemiddelde zijn (112.9). Met de predictor zitten we dichter bij de werkelijke scores. *R*² zegt welk deel van de variatie in Y we dankzij X kunnen verklaren.
+
+$$
+R^2 = \frac{SS_{model}}{SS_{totaal}} = 1 - \frac{SS_{residu}}{SS_{totaal}}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** $SS_{totaal}$ is de variatie rond het gemiddelde: hoe slecht je voorspelt zonder model. $SS_{residu}$ is de variatie rond de lijn: hoe slecht je voorspelt mét model. Het verschil is wat het model verbetert ($SS_{model}$). *R*² is die verbetering als deel van het geheel.
+
+Je herkent de logica van ANOVA (@sec-anova): $SS_{totaal} = SS_{model} + SS_{residu}$, en *R*² is hetzelfde idee als $\eta^2$.
+
+| Deel van de formule | Betekenis |
+|---|---|
+| $SS_{totaal} = \sum (y_i - \bar{y})^2$ | gekwadrateerde afwijkingen van het gemiddelde |
+| $SS_{residu} = \sum (y_i - \hat{y}_i)^2$ | gekwadrateerde afwijkingen van de lijn (de residuen) |
+| $SS_{model} = \sum (\hat{y}_i - \bar{y})^2$ | hoeveel de voorspellingen afwijken van het gemiddelde |
+
+Bij bivariate regressie is *R*² gewoon de correlatie in het kwadraat: 0.7593² = 0.577.
+
+**Van formule naar code.** Met `augment()` uit `broom` krijg je bij elke student de voorspelde waarde (`.fitted`) en het residu (`.resid`).
+
+| In de formule | In de code |
+|---|---|
+| $\hat{y}_i$ | `.fitted` |
+| $y_i - \hat{y}_i$ | `.resid` |
+| $SS_{residu}$ | `sum(.resid^2)` |
+| $SS_{totaal}$ | `sum((fluency_einde - mean(fluency_einde))^2)` |
+:::
+
+```{r}
+augment(model_begin) |>
+  summarise(
+    ss_totaal = sum((fluency_einde - mean(fluency_einde))^2),
+    ss_residu = sum(.resid^2),
+    r_kwadraat = 1 - ss_residu / ss_totaal
+  )
+```
+
+*R*² = 0.58: de fluency bij het begin verklaart 58% van de variantie in de fluency op het einde. De overige 42% hangt samen met andere factoren, zoals de conditie, de motivatie en toeval.
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Interactief
+
+[R-kwadraat uitgelegd](https://statb-2026-2027.netlify.app/Scrollytelling_pages/R_kwadraat.html) toont hoe de kwadratensommen in elkaar passen.
+:::
+:::
+
+### Significantietoetsen
+
+De output bevat twee soorten toetsen.
+
+- **De toets van het model** (`F-statistic` onderaan): verklaart het model als geheel meer dan nul variantie in de populatie? H0: *R*² = 0. Hier *F*(1, 238) = 324.1, *p* < 0.001.
+- **De toets per coëfficiënt** (kolommen `t value` en `Pr(>|t|)`): is de coëfficiënt in de populatie verschillend van 0? H0: $\beta_1$ = 0 (spreek uit: "bèta één", de populatiewaarde van $b_1$). Hier *t*(238) = 18.00, *p* < 0.001.
+
+Bij een bivariate regressie toetsen beide hetzelfde: *F* = *t*² (18.00² = 324.1), en de p-waarden zijn gelijk. Bovendien is de t-waarde dezelfde als die van `cor.test()` (@sec-correlatie). Bij meerdere predictoren (@sec-meervoudige-regressie) verschillen ze wel.
+
+De toets van het intercept (H0: $\beta_0$ = 0) is hier zinloos: we hebben geen enkele reden om te denken dat studenten met een beginscore van 0 een eindscore van 0 hebben. Die toets negeren we.
+
+Voor een betrouwbaarheidsinterval van de coëfficiënten gebruik je `confint()`. `tidy()` uit `broom` geeft de coëfficiëntentabel met de intervallen als tibble.
+
+```{r}
+tidy(
+  model_begin,
+  conf.int = TRUE
+)
+```
+
+In de populatie ligt de regressiecoëfficiënt met 95% betrouwbaarheid tussen 0.98 en 1.22.
+
+::: {.callout-tip icon=false}
+## Zo rapporteer je
+
+De fluency bij het begin voorspelt de fluency op het einde significant, *F*(1, 238) = 324.1, *p* < 0.001, *R*² = 0.58. Per punt hoger bij de start ligt de verwachte fluency op het einde 1.10 punten hoger, *b* = 1.10, 95%-BI [0.98, 1.22], *t*(238) = 18.00, *p* < 0.001.
+:::
+
+### Voorspellen
+
+Met `predict()` bereken je de voorspelde waarde voor nieuwe studenten. Je geeft hen mee in een nieuwe dataset met dezelfde kolomnaam als de predictor.
+
+```{r}
+nieuwe_studenten <- tibble(
+  fluency_begin = c(95, 105, 115)
+)
+
+predict(
+  model_begin,
+  newdata = nieuwe_studenten
+)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `tibble(fluency_begin = c(95, 105, 115))`: drie fictieve studenten met een beginscore van 95, 105 en 115. De kolomnaam moet precies dezelfde zijn als in het model.
+- `predict(model_begin, newdata = ...)`: vul de regressievergelijking in voor elke rij.
+
+Voor de eerste student: −2.60 + 1.099 × 95 = 101.8.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 6.1
+
+Een onderzoeker vindt in een studie bij leerlingen van het vierde leerjaar dit model: *leesscore* = 20 + 1.5 × *boeken per maand*.
+
+a) Wat betekent het intercept? Is het zinvol?
+
+b) Wat betekent de regressiecoëfficiënt?
+
+c) Welke leesscore voorspelt het model voor een leerling die 4 boeken per maand leest? En voor een leerling die er 40 leest? Vertrouw je die laatste voorspelling?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 6.1
+
+a) Een leerling die geen boeken leest, heeft een voorspelde leesscore van 20. Dat is zinvol als er leerlingen zijn die geen boeken lezen, wat in het vierde leerjaar realistisch is.
+
+b) Per extra boek per maand ligt de verwachte leesscore 1.5 punten hoger.
+
+c) 20 + 1.5 × 4 = 26. Voor 40 boeken: 20 + 1.5 × 40 = 80. Die laatste voorspelling is extrapolatie: waarschijnlijk las geen enkele leerling in de studie 40 boeken per maand. We weten niet of het verband zo ver nog rechtlijnig is. Bovendien zegt de regressie niet dat lezen de leesscore *verhoogt*: het kan ook zijn dat goede lezers meer lezen.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 6.2
+
+Gebruik `Ondertitels`. In welke mate voorspelt de motivatie (`motivatie`) de fluency op het einde? Interpreteer de coëfficiënten en *R*². Waarom zijn er 232 vrijheidsgraden?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 6.2
+
+```{r}
+model_motivatie <- lm(
+  fluency_einde ~ motivatie,
+  data = Ondertitels
+)
+
+summary(model_motivatie)
+
+tidy(
+  model_motivatie,
+  conf.int = TRUE
+)
+```
+
+Per punt hoger op de motivatieschaal ligt de verwachte fluency op het einde 3.71 punten hoger, *b* = 3.71, 95%-BI [1.43, 5.99], *t*(232) = 3.21, *p* = 0.002. Het intercept (100.6) is de voorspelde fluency bij een motivatie van 0; de schaal loopt van 1 tot 5, dus ook hier is het intercept niet zinvol. Het model verklaart 4% van de variantie, *R*² = 0.04, *F*(1, 232) = 10.29, *p* = 0.002: significant, maar motivatie alleen voorspelt de fluency op het einde zwak.
+
+`lm()` laat de 6 studenten zonder motivatiescore weg (de output meldt `6 observations deleted due to missingness`). Er blijven 234 studenten, en 234 − 2 = 232 vrijheidsgraden.
+:::
+
+## Stappenplan
+
+1. **Teken** een spreidingsdiagram met regressielijn (`geom_point()` + `geom_smooth(method = "lm")`). Is het verband ongeveer lineair?
+2. **Schat het model**: `model <- lm(y ~ x, data = ...)`, en bekijk `summary(model)`.
+3. **Interpreteer** de regressiecoëfficiënt (en het intercept, als dat zinvol is).
+4. **Beoordeel het model**: *R*², en de F-toets.
+5. **Toets de coëfficiënt** en bekijk het BI: `tidy(model, conf.int = TRUE)`.
+6. **Controleer de assumpties** (@sec-assumpties).
+7. **Rapporteer** *F*, *p* en *R*² voor het model; *b*, het BI, *t* en *p* voor de coëfficiënt.
+
+## In een andere context
+
+::: {.callout-note icon=false}
+## Oefening 6.3: PISA
+
+In welke mate voorspelt de wiskundescore (`Wiskunde`) de leesscore (`Lezen`) van Vlaamse 15-jarigen? Volg het stappenplan (zonder stap 6). Welke leesscore voorspelt het model voor een leerling met een wiskundescore van 500? En van 600?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 6.3
+
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+ggplot(
+  Pisa,
+  aes(
+    x = Wiskunde,
+    y = Lezen
+  )
+) +
+  geom_point(
+    alpha = 0.1
+  ) +
+  geom_smooth(
+    method = "lm",
+    se = FALSE
+  )
+
+model_pisa <- lm(
+  Lezen ~ Wiskunde,
+  data = Pisa
+)
+
+summary(model_pisa)
+
+tidy(
+  model_pisa,
+  conf.int = TRUE
+)
+
+predict(
+  model_pisa,
+  newdata = tibble(Wiskunde = c(500, 600))
+)
+```
+
+Bij meer dan 4000 leerlingen gebruiken we een kleine `alpha`, anders zie je enkel een zwarte vlek. Het verband is duidelijk lineair.
+
+Per punt hoger in wiskunde ligt de verwachte leesscore 0.79 punten hoger, *b* = 0.79, 95%-BI [0.78, 0.81], *t*(4413) = 103.72, *p* < 0.001. Het model verklaart 71% van de variantie, *R*² = 0.71, *F*(1, 4413) = 10 758, *p* < 0.001. Voor een wiskundescore van 500 voorspelt het model een leesscore van 491.1, voor 600 een leesscore van 570.4.
+
+Het intercept (95.1) is de voorspelde leesscore bij een wiskundescore van 0: zinloos, want PISA-scores liggen rond 500.
+:::
+
+## Code lezen
+
+::: {.callout-note icon=false}
+## Oefening 6.4: voorspel
+
+Voorspel, zonder de code uit te voeren: welke twee getallen geeft deze code? Hoe zijn ze verwant aan de coëfficiënten van `model_begin`?
+
+```r
+augment(model_begin) |>
+  summarise(
+    gemiddeld_residu = mean(.resid),
+    r_voorspeld = cor(.fitted, fluency_einde)
+  )
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 6.4
+
+- `gemiddeld_residu`: (praktisch) 0. Met de kleinste-kwadratenmethode liggen de punten gemiddeld precies op de lijn: de positieve en negatieve residuen heffen elkaar op. R geeft een getal als `1.2e-15`, wat 0.0000000000000012 betekent: 0, op afrondingsfouten na.
+- `r_voorspeld`: 0.76, de correlatie tussen de voorspelde en de werkelijke waarden. Bij bivariate regressie is dat de correlatie tussen X en Y, want de voorspellingen zijn gewoon een herschaling van X. In het kwadraat is dat *R*².
+
+```{r}
+augment(model_begin) |>
+  summarise(
+    gemiddeld_residu = mean(.resid),
+    r_voorspeld = cor(.fitted, fluency_einde)
+  )
+```
+:::
+
+::: {.callout-note icon=false}
+## Oefening 6.5: zoek de fout
+
+Een student wil voorspellen welke fluency op het einde een student met een beginscore van 100 haalt. De code geeft een foutmelding. Waarom?
+
+```r
+predict(
+  model_begin,
+  newdata = tibble(begin = 100)
+)
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 6.5
+
+De kolom in `newdata` heet `begin`, maar de predictor in het model heet `fluency_begin`. R zoekt in de nieuwe data een kolom `fluency_begin` en vindt die niet. De foutmelding (`object 'fluency_begin' not found`) zegt precies dat, als je ze leest. Met `tibble(fluency_begin = 100)` werkt het: 107.3.
+:::
+
+## Werken met AI
+
+::: {.callout-note icon=false}
+## Oefening 6.6: laat AI de output uitleggen, en controleer de uitleg
+
+1. Kopieer de output van `summary(model_motivatie)` (oefening 6.2) naar een AI-assistent naar keuze, met deze prompt:
+
+```text
+Hieronder staat de output van een regressieanalyse in R. De uitkomst is
+de fluency in het Engels na 26 weken (score van ongeveer 85 tot 160),
+de predictor is de motivatie om Engels te leren (schaalscore van 1 tot
+5). Leg de output uit voor iemand zonder statistische achtergrond:
+1. wat betekent elk getal in de tabel Coefficients?
+2. wat betekenen R-squared en de F-toets?
+3. schrijf een besluit van maximaal drie zinnen.
+
+[plak hier de output]
+```
+
+2. Controleer de uitleg met deze vragen:
+    - Merkt de AI op dat het intercept niet zinvol is, omdat de motivatie nooit 0 is? (Je gaf haar het bereik van de schaal.)
+    - Wordt *R*² = 0.04 als "zwak" of als "4% verklaarde variantie" omschreven? Of noemt de AI het model "significant en dus goed"?
+    - Gebruikt de AI causale taal ("motivatie verhoogt de fluency")?
+    - Legt de AI uit waarom er 6 waarnemingen weggelaten zijn?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 6.6
+
+Een veelvoorkomende fout: de AI noemt het model "goed" omdat het significant is. Significant betekent enkel dat *R*² in de populatie waarschijnlijk groter is dan 0; met 4% verklaarde variantie is motivatie geen sterke voorspeller. Let ook op causale taal: dit is geen experiment, motivatie werd niet gemanipuleerd. Een goed besluit luidt bijvoorbeeld: *studenten met een hogere motivatie hebben op het einde gemiddeld een hogere fluency (3.7 punten per punt motivatie), maar de motivatie verklaart slechts 4% van de verschillen in fluency.*
+
+Een AI legt ook uit wat je haar vertelt. Geef je het bereik van de motivatieschaal niet mee, dan kan ze niet weten dat het intercept zinloos is.
+:::
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Verder oefenen
+
+- [Online oefeningen bivariate regressie](https://statb-2026-2027.netlify.app/Zelftest_bivariate_regressie.html): interactieve oefeningen in je browser.
+- [OLS uitgelegd](https://statb-2026-2027.netlify.app/Scrollytelling_pages/OLS.html) en [R-kwadraat uitgelegd](https://statb-2026-2027.netlify.app/Scrollytelling_pages/R_kwadraat.html).
+:::
+:::
+
+## Uitdiepingen {#sec-uitdiepingen-regressie}
+
+### Waarom kwadrateren? {#sec-uitdieping-kwadraten}
+
+Waarom minimaliseren we de som van de *gekwadrateerde* residuen, en niet gewoon de som van de residuen?
+
+- De som van de residuen is voor élke lijn door het punt ($\bar{x}$, $\bar{y}$) gelijk aan 0. Een horizontale lijn door het gemiddelde voldoet dus evengoed. Die som kan geen onderscheid maken.
+- De som van de *absolute* residuen (zonder teken) kan wel, maar is wiskundig lastiger: er is geen eenvoudige formule voor de beste lijn, en soms zijn er meerdere "beste" lijnen.
+- Kwadrateren geeft altijd één beste lijn, met een eenvoudige formule. Een gevolg is wel dat grote residuen zwaar doorwegen (een residu van 10 telt 100 keer zo zwaar als een residu van 1). Daardoor zijn uitschieters invloedrijk, zoals je in @sec-assumpties ziet.
+
+### De standaardfout van een regressiecoëfficiënt {#sec-uitdieping-se-b}
+
+De t-waarde van $b_1$ is de schatting gedeeld door haar standaardfout: 1.0991 / 0.0610 = 18.0. Waar komt die standaardfout vandaan?
+
+$$
+SE_{b_1} = \frac{s_e}{s_x \sqrt{n - 1}}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** de helling is preciezer geschat (kleinere standaardfout) als:
+
+- de punten dicht bij de lijn liggen (kleine $s_e$, de *residual standard error* in de output);
+- de predictor veel spreiding heeft (grote $s_x$): met studenten van zeer verschillende beginniveaus zie je de helling beter;
+- er veel respondenten zijn (grote *n*).
+
+**Stap voor stap.**
+
+1. $s_e$ = 7.739 (uit de output: `Residual standard error`).
+2. $s_x$ = 8.199 en *n* − 1 = 239, √239 = 15.46.
+3. Noemer: 8.199 × 15.46 = 126.75.
+4. $SE_{b_1}$ = 7.739 / 126.75 = 0.0611.
+:::
+
+Dat verklaart ook een praktisch inzicht voor wie onderzoek opzet: wil je een verband nauwkeurig schatten, zorg dan voor voldoende spreiding in je predictor.
+
+## Functies in dit hoofdstuk
+
+| Functie | Package | Doel |
+|---|---|---|
+| `geom_smooth(method = "lm")` | tidyverse (ggplot2) | regressielijn tekenen |
+| `lm(y ~ x, data = )` | basis-R | regressiemodel schatten |
+| `summary()` | basis-R | samenvatting van het model |
+| `confint()` | basis-R | betrouwbaarheidsintervallen van de coëfficiënten |
+| `tidy(model, conf.int = TRUE)` | broom | coëfficiëntentabel met BI als tibble |
+| `augment()` | broom | per respondent de voorspelde waarde en het residu |
+| `predict(model, newdata = )` | basis-R | voorspellingen voor nieuwe waarden |

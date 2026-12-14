@@ -1,0 +1,1179 @@
+# De t-test {#sec-ttest}
+
+```{r}
+#| include: false
+library(tidyverse)
+library(car)
+
+load("data/Ondertitels_kern_breed.RData")
+load("data/Ondertitels_kern.RData")
+load("data/Ondertitels.RData")
+load("data/Pisa.RData")
+
+# lange outputregels afbreken, zodat ze in de pdf binnen de marge blijven
+local({
+  hook_output <- knitr::knit_hooks$get("output")
+  knitr::knit_hooks$set(output = function(x, options) {
+    regels <- unlist(strsplit(x, "\n"))
+    regels <- unlist(lapply(regels, function(r) if (nchar(r) > 78) strwrap(r, 78, exdent = 2) else r))
+    hook_output(paste0(paste(regels, collapse = "\n"), "\n"), options)
+  })
+})
+```
+
+::: callout-note
+## Doelstellingen
+
+Na dit hoofdstuk
+
+- ken je het verschil tussen een *independent samples design* en een *repeated measures design*;
+- kan je kengetallen per groep berekenen in R;
+- kan je betrouwbaarheidsintervallen per groep berekenen en visueel weergeven;
+- kan je een independent samples t-test uitvoeren in R en interpreteren;
+- kan je nagaan of de assumptie van gelijke varianties opgaat;
+- kan je de effectgrootte (Cohen's *d*) berekenen en interpreteren;
+- kan je een paired samples t-test uitvoeren in R en interpreteren;
+- kan je de R-code van een t-test regel per regel lezen en uitleggen;
+- kan je een AI-assistent code laten schrijven voor een t-test en die code kritisch nakijken.
+:::
+
+::: callout-note
+## Nodige bestanden en packages
+
+- `Ondertitels_kern_breed.RData`, `Ondertitels_kern.RData` en `Ondertitels.RData`: de ondertitelstudie, het leidende voorbeeld van dit boek (zie @sec-ondertitelstudie). De kernstudie bestaat in een breed en een lang formaat (zie @sec-formaten).
+- `Pisa.RData`: gegevens van Vlaamse leerlingen uit PISA 2009, voor een oefening in een andere context.
+- Packages: `tidyverse` en `car`.
+
+```{r}
+#| eval: false
+library(tidyverse)
+library(car)
+
+load("data/Ondertitels_kern_breed.RData")
+load("data/Ondertitels_kern.RData")
+load("data/Ondertitels.RData")
+load("data/Pisa.RData")
+```
+:::
+
+## Twee onderzoeksdesigns
+
+In de ondertitelstudie kunnen we op twee manieren gemiddelden vergelijken.
+
+- **Tussen groepen.** *Hebben studenten die met Engelse ondertitels keken op het einde een hogere fluency dan studenten zonder ondertitels?* We vergelijken twee **verschillende** groepen studenten: een *independent samples design*.
+- **Binnen dezelfde groep.** *Is de fluency van studenten met Engelse ondertitels op het einde hoger dan bij het begin?* We vergelijken twee metingen bij **dezelfde** studenten: een *repeated measures design*.
+
+In beide gevallen is de afhankelijke variabele kwantitatief (fluency) en vergelijken we twee condities of momenten. Dan gebruiken we een **t-test** (zie @tbl-bivariaat). Zijn er meer dan twee groepen, dan gebruik je ANOVA (hoofdstuk 4).
+
+Het onderscheid tussen beide designs is niet vrijblijvend: de t-test wordt voor beide anders berekend. We starten met het independent samples design (@sec-independent) en bespreken daarna het repeated measures design (@sec-paired).
+
+::: {.callout-note icon=false}
+## Oefening 3.1
+
+Gaat het om een independent samples design of een repeated measures design?
+
+a) Een onderzoeker vergelijkt de leesscore van kleuters in scholen die dagelijks voorlezen met die in scholen die dat niet doen.
+
+b) Startende leraren vullen een vragenlijst over welbevinden in bij de start van het schooljaar en opnieuw in juni.
+
+c) Een politiezone vergelijkt het gevoel van onveiligheid van inwoners vóór en na het plaatsen van extra straatverlichting, telkens bij dezelfde inwoners.
+
+d) In het vervolgonderzoek van de ondertitelstudie wordt de motivatie van vrouwen en mannen vergeleken.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 3.1
+
+a) Independent samples: twee verschillende groepen kleuters.
+
+b) Repeated measures: dezelfde leraren, twee keer gemeten.
+
+c) Repeated measures: dezelfde inwoners vóór en na.
+
+d) Independent samples: vrouwen en mannen zijn verschillende studenten.
+:::
+
+## Independent samples design {#sec-independent}
+
+### Gemiddelden per groep
+
+We starten met de kernstudie, in breed formaat: `Ondertitels_kern_breed` bevat één rij per student, met de fluency bij het begin, halfweg en op het einde in drie kolommen.
+
+```{r}
+Ondertitels_kern_breed
+```
+
+We vergelijken de fluency **op het einde** (`fluency_einde`) tussen studenten met Engelse ondertitels en studenten zonder ondertitels. Daarvoor houden we enkel die twee condities over, en berekenen we per conditie het gemiddelde, de standaardafwijking en het aantal studenten.
+
+```{r}
+einde <- Ondertitels_kern_breed |>
+  filter(conditie %in% c("Engels", "Geen")) |>
+  droplevels()
+
+einde |>
+  group_by(conditie) |>
+  summarise(
+    gemiddelde = mean(fluency_einde),
+    sd = sd(fluency_einde),
+    n = n()
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `einde <-`: bewaar het resultaat als een nieuwe dataset `einde`.
+- `filter(conditie %in% c("Engels", "Geen"))`: houd enkel de studenten over in de conditie Engels of Geen. `%in%` betekent "is één van".
+- `droplevels()`: de factor `conditie` kent nog drie categorieën, ook al zitten er geen Spaanse studenten meer in. `droplevels()` ruimt die lege categorie op.
+- `group_by(conditie)` en `summarise(...)`: vat elke conditie samen in één rij.
+:::
+
+Studenten met Engelse ondertitels halen op het einde gemiddeld 119.8, studenten zonder ondertitels 105.1: een verschil van 14.7 punten. Maar is dat verschil meer dan toeval? Zouden we het ook vinden als we alle studenten in de populatie hadden kunnen onderzoeken?
+
+### Van steekproef naar populatie
+
+Om die vraag te beantwoorden, formuleren we twee hypothesen:
+
+- **H0** (nulhypothese): er is in de populatie geen verschil tussen beide condities;
+- **H1** (alternatieve hypothese): er is in de populatie wel een verschil tussen beide condities.
+
+Op basis van de steekproef beslissen we of we H0 verwerpen. Die beslissing kan op twee manieren fout lopen.
+
+|  | Wij besluiten: H0 niet verwerpen | Wij besluiten: H0 verwerpen |
+|---|---|---|
+| **In de populatie is H0 juist** | juiste beslissing | **Type 1-fout** (kans $\alpha$) |
+| **In de populatie is H0 fout** | **Type 2-fout** (kans $\beta$) | juiste beslissing |
+
+: De mogelijke fouten bij het veralgemenen van steekproef naar populatie {#tbl-fouten}
+
+Een rechtszaak maakt dit concreet. H0 is: de verdachte is onschuldig. Iemand onterecht veroordelen is een Type 1-fout; een schuldige vrijspreken is een Type 2-fout. Een rechter wil de kans op een onterechte veroordeling klein houden. Maar hoe meer bewijs hij eist, hoe vaker hij ook een schuldige vrijspreekt. Beide kansen tegelijk verkleinen gaat alleen met meer bewijs, of in de statistiek: met een grotere steekproef.
+
+### Betrouwbaarheidsintervallen per groep
+
+Een steekproefgemiddelde is een schatting van het populatiegemiddelde. Met andere studenten had je een ander gemiddelde gevonden. Een **95%-betrouwbaarheidsinterval** geeft aan hoe precies die schatting is: als we de studie heel vaak zouden herhalen, zou 95% van de zo berekende intervallen het populatiegemiddelde bevatten.
+
+Om het interval te berekenen gebruiken we deze formule:
+
+$$
+\text{BI} = \bar{y} \pm t \times \frac{s}{\sqrt{n}}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+Schrik niet van de symbolen: deze formule zegt iets heel eenvoudigs. **Neem het gemiddelde, en tel er een stukje bij en trek er een stukje af.** Dat stukje is een getal uit de t-verdeling, maal de standaardfout.
+
+| Symbool | Spreek uit | Betekenis | In R |
+|---|---|---|---|
+| $\bar{y}$ | "y-streep" | het gemiddelde | `mean(fluency_einde)` |
+| $\pm$ | "plus of min" | één keer erbij (bovengrens), één keer eraf (ondergrens) | twee regels: `ondergrens` en `bovengrens` |
+| $t$ | "t" | een getal uit de t-verdeling, voor een 95%-interval ongeveer 2 | `qt(0.975, df = n - 1)` |
+| $s$ | "s" | de standaardafwijking | `sd(fluency_einde)` |
+| $\sqrt{n}$ | "wortel n" | de vierkantswortel van het aantal studenten | `sqrt(n())` |
+| $\frac{s}{\sqrt{n}}$ | "s gedeeld door wortel n" | de standaardfout | `se = sd(fluency_einde) / sqrt(n())` |
+
+**Stap voor stap, met de cijfers van de Engelse conditie:**
+
+1. Gemiddelde: $\bar{y}$ = 119.81. Standaardafwijking: $s$ = 5.48. Aantal: $n$ = 12.
+2. Standaardfout: 5.48 gedeeld door √12 (= 3.46) geeft 1.58.
+3. De t-waarde bij 11 vrijheidsgraden is 2.20. (Waarom 11? Dat lees je in @sec-uitdieping-df.)
+4. Het stukje erbij en eraf: 2.20 × 1.58 = 3.48.
+5. Ondergrens: 119.81 − 3.48 = 116.33. Bovengrens: 119.81 + 3.48 = 123.29.
+
+**Wat leer je uit de formule?** $n$ staat onderaan de breuk. Hoe meer studenten, hoe groter het getal waardoor je deelt, en hoe kleiner de standaardfout. Grote groepen geven dus smalle intervallen: een preciezere schatting.
+:::
+
+In R berekenen we zo de intervallen voor beide condities:
+
+```{r}
+bi_einde <- einde |>
+  group_by(conditie) |>
+  summarise(
+    gemiddelde = mean(fluency_einde),
+    se = sd(fluency_einde) / sqrt(n()),
+    n = n()
+  ) |>
+  mutate(
+    ondergrens = gemiddelde - qt(0.975, df = n - 1) * se,
+    bovengrens = gemiddelde + qt(0.975, df = n - 1) * se
+  )
+
+bi_einde
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `se = sd(fluency_einde) / sqrt(n())`: de standaardfout, letterlijk de formule.
+- `mutate()` voegt kolommen toe zonder rijen samen te vatten.
+- `qt(0.975, df = n - 1)`: de t-waarde waaronder 97.5% van de t-verdeling ligt. Tussen −*t* en +*t* ligt dan 95%.
+:::
+
+Een grafiek maakt de vergelijking duidelijker.
+
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+#| label: fig-bi-einde
+#| fig-cap: "Gemiddelde fluency op het einde met 95%-betrouwbaarheidsinterval per conditie"
+ggplot(
+  bi_einde,
+  aes(
+    x = conditie,
+    y = gemiddelde,
+    ymin = ondergrens,
+    ymax = bovengrens
+  )
+) +
+  geom_pointrange() +
+  labs(
+    x = "Conditie",
+    y = "Fluency op het einde (95%-BI)"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `ggplot(bi_einde, aes(...))`: maak een grafiek met de data uit `bi_einde`. In `aes()` zeg je welke kolom waar komt.
+- `+`: in een grafiek voeg je lagen *toe*. Lees `+` als "en voeg toe".
+- `geom_pointrange()`: teken een punt met een lijn van `ymin` tot `ymax`.
+- `labs()`: de titels van de assen.
+:::
+
+In @fig-bi-einde overlappen de intervallen niet. Dat wijst op een verschil in de populatie: wanneer twee 95%-intervallen niet overlappen, is het verschil tussen beide gemiddelden ook significant bij $\alpha$ = 0.05.
+
+::: {.callout-warning icon=false}
+## Let op: overlap is geen bewijs van "geen verschil"
+
+Het omgekeerde geldt niet. Twee intervallen kunnen een beetje overlappen terwijl het verschil toch significant is. Overlap is dus een ruwe eerste indicatie. Om een uitspraak te doen over het verschil zelf, gebruik je de t-test.
+:::
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Interactief
+
+Op de cursuswebsite bouwt de pagina [Betrouwbaarheidsintervallen](https://statb-2026-2027.netlify.app/Scrollytelling_pages/CI.html) het idee van herhaalde steekproeftrekking stap voor stap op.
+:::
+:::
+
+::: {.callout-note icon=false}
+## Oefening 3.2
+
+Gebruik het vervolgonderzoek (`Ondertitels`, 240 studenten). Bereken en teken de 95%-betrouwbaarheidsintervallen naar voorkennis (`voorkennis`) voor `fluency_begin`, `motivatie` en `media_uren`. Wat besluit je?
+
+*Tip:* je kan de code van hierboven drie keer kopiëren, maar het kan ook in één keer. Zet daarvoor de drie variabelen eerst onder elkaar met `pivot_longer()`.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 3.2
+
+```{r}
+#| fig-width: 7
+#| fig-height: 3
+Ondertitels |>
+  pivot_longer(
+    cols = c(fluency_begin, motivatie, media_uren),
+    names_to = "variabele",
+    values_to = "score"
+  ) |>
+  drop_na(score) |>
+  group_by(variabele, voorkennis) |>
+  summarise(
+    gemiddelde = mean(score),
+    se = sd(score) / sqrt(n()),
+    n = n()
+  ) |>
+  mutate(
+    ondergrens = gemiddelde - qt(0.975, df = n - 1) * se,
+    bovengrens = gemiddelde + qt(0.975, df = n - 1) * se
+  ) |>
+  ggplot(
+    aes(
+      x = voorkennis,
+      y = gemiddelde,
+      ymin = ondergrens,
+      ymax = bovengrens
+    )
+  ) +
+  geom_pointrange() +
+  facet_wrap(
+    ~ variabele,
+    scales = "free_y"
+  ) +
+  labs(
+    x = "Voorkennis",
+    y = "Gemiddelde (95%-BI)"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `pivot_longer()`: de drie kolommen komen onder elkaar. De naam van de oude kolom staat nu in `variabele`, de waarde in `score`.
+- `drop_na(score)`: verwijder ontbrekende waarden (er ontbreken een paar motivatiescores).
+- `group_by(variabele, voorkennis)`: groepeer per combinatie van variabele en voorkennis (3 × 2 = 6 groepen).
+- `facet_wrap(~ variabele, scales = "free_y")`: maak één deelgrafiek per variabele, elk met een eigen y-as.
+:::
+
+- **Fluency bij het begin**: de intervallen liggen ver uit elkaar. Studenten met hoge voorkennis starten duidelijk hoger; dat verschil zal ook in de populatie bestaan.
+- **Media-uren**: de intervallen overlappen niet. Studenten met hoge voorkennis kijken thuis meer Engelstalige media.
+- **Motivatie**: de intervallen overlappen een klein beetje. Op basis van de grafiek alleen kunnen we geen besluit nemen. Daarvoor hebben we de t-test nodig.
+:::
+
+### De t-test
+
+De t-test beantwoordt de vraag: hoe waarschijnlijk is een verschil zoals het onze (of een groter), als er in de populatie **geen** verschil is? De naam komt van William Gosset, die de techniek in 1908 ontwikkelde voor brouwerij Guinness en ze onder het pseudoniem *Student* publiceerde.
+
+De t-waarde zet twee dingen tegenover elkaar:
+
+- het **verschil tussen de groepen**: het verschil tussen beide gemiddelden;
+- de **onzekerheid binnen de groepen**: de standaardfout van dat verschil, die afhangt van de spreiding binnen elke groep en van de groepsgrootte.
+
+$$
+t = \frac{\bar{y}_1 - \bar{y}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}
+$$
+
+Hoe groter het verschil ten opzichte van de onzekerheid, hoe groter |*t*|.
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** *t* is het verschil tussen de twee gemiddelden, gedeeld door hoe onzeker dat verschil is. Je kan het zien als **signaal gedeeld door ruis**. Een groot verschil (veel signaal) bij weinig spreiding (weinig ruis) geeft een grote t-waarde.
+
+Een formule met een breuk lees je in twee delen: eerst wat **boven** de streep staat, dan wat **onder** de streep staat. De breukstreep zelf betekent gewoon "gedeeld door".
+
+| Deel van de formule | Spreek uit | Betekenis |
+|---|---|---|
+| $\bar{y}_1 - \bar{y}_2$ | "y-streep één min y-streep twee" | het gemiddelde van groep 1 min het gemiddelde van groep 2 (het kleine cijfer onderaan zegt welke groep) |
+| $s_1^2$ | "s één kwadraat" | de variantie van groep 1 (de standaardafwijking in het kwadraat) |
+| $\frac{s_1^2}{n_1}$ | "s één kwadraat gedeeld door n één" | de variantie van groep 1 gedeeld door het aantal studenten in groep 1 |
+| $\sqrt{\ldots}$ | "de wortel van ..." | neem de vierkantswortel van alles wat onder het wortelteken staat |
+
+**Stap voor stap, met de cijfers van de kernstudie.** Begin binnenin de wortel en werk naar buiten:
+
+1. Engelse conditie: variantie 30.04 gedeeld door 12 studenten = 2.503.
+2. Geen ondertitels: variantie 28.40 gedeeld door 12 studenten = 2.367.
+3. Optellen: 2.503 + 2.367 = 4.870.
+4. Wortel nemen: √4.870 = 2.207. Dat is de noemer (onder de streep).
+5. Teller (boven de streep): 119.81 − 105.08 = 14.73.
+6. Delen: 14.73 / 2.207 = 6.67.
+
+**Van formule naar code.** De code hieronder doet precies dezelfde stappen. Leg ze naast elkaar:
+
+| In de formule | In de code |
+|---|---|
+| $\bar{y}_1 - \bar{y}_2$ | `verschil = gemiddelde[1] - gemiddelde[2]` |
+| $s^2$ | `variantie = var(fluency_einde)` |
+| $\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}$ | `sum(variantie / n)`: deel per groep, tel dan op |
+| $\sqrt{\ldots}$ | `sqrt(...)` |
+| de breukstreep | `/` in `t = verschil / se_verschil` |
+:::
+
+We kunnen de berekening dus stap voor stap in R volgen.
+
+```{r}
+einde |>
+  group_by(conditie) |>
+  summarise(
+    gemiddelde = mean(fluency_einde),
+    variantie = var(fluency_einde),
+    n = n()
+  ) |>
+  summarise(
+    verschil = gemiddelde[1] - gemiddelde[2],
+    se_verschil = sqrt(sum(variantie / n)),
+    t = verschil / se_verschil
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+De eerste `summarise()` geeft één rij per conditie. De tweede `summarise()` vat die twee rijen samen:
+
+- `gemiddelde[1] - gemiddelde[2]`: het gemiddelde van de eerste rij (Engels) min dat van de tweede rij (Geen).
+- `sum(variantie / n)`: deel elke variantie door de groepsgrootte en tel beide op. De wortel daarvan is de noemer van de formule.
+- `t = verschil / se_verschil`: je mag een kolom die je net in dezelfde `summarise()` maakte, meteen gebruiken.
+:::
+
+We vinden *t* = 6.67. Is dat groot? Om dat te beoordelen vergelijken we met de **t-verdeling**: de verdeling van t-waarden die je zou krijgen als H0 juist is. Die verdeling hangt af van het aantal **vrijheidsgraden**: de totale steekproefgrootte min het aantal groepen, hier 24 − 2 = 22. Wat vrijheidsgraden precies zijn en waarom we ze nodig hebben, lees je in @sec-uitdieping-df; waarom we de t-verdeling gebruiken en niet de normaalverdeling, in @sec-uitdieping-t.
+
+De **p-waarde** is de kans om in de t-verdeling een t-waarde te vinden die minstens zo ver van 0 ligt als de onze, op voorwaarde dat H0 juist is. We kijken naar beide kanten van de verdeling, want het verschil kon ook in de andere richting uitvallen.
+
+```{r}
+2 * pt(
+  -6.673,
+  df = 22
+)
+```
+
+De p-waarde is 0.000001. Als er in de populatie geen verschil was, zouden we een verschil zoals het onze dus bijna nooit vinden. We verwerpen H0.
+
+Wanneer is de p-waarde klein genoeg? In de sociale wetenschappen gebruiken we meestal $\alpha$ = 0.05: we verwerpen H0 als *p* < 0.05. Wie die regel volgt, verwerpt H0 ten onrechte in hoogstens 5% van de onderzoeken waarin H0 in werkelijkheid juist is. Soms zie je strengere grenzen, aangeduid met sterretjes: * voor *p* < 0.05, ** voor *p* < 0.01 en *** voor *p* < 0.001.
+
+::: {.callout-warning icon=false}
+## Let op: wat de p-waarde níet zegt
+
+De p-waarde is **niet** de kans dat H0 juist is, en ook niet de kans dat je je vergist. Ze zegt hoe verrassend je data zijn *als* H0 juist zou zijn. Let erop wanneer je resultaten verwoordt, en ook wanneer je een AI-assistent een output laat uitleggen: die vergissing komt daar vaak voor.
+:::
+
+In de praktijk laat je R het rekenwerk doen met `t.test()`.
+
+```{r}
+t.test(
+  fluency_einde ~ conditie,
+  data = einde,
+  var.equal = TRUE
+)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `fluency_einde ~ conditie`: fluency, verklaard door conditie.
+- `data = einde`: de variabelen komen uit de dataset `einde`.
+- `var.equal = TRUE`: we gaan uit van gelijke varianties in beide groepen (zie @sec-levene).
+
+In de output vind je achtereenvolgens: de t-waarde (`t`), de vrijheidsgraden (`df`), de p-waarde (`p-value`), het 95%-betrouwbaarheidsinterval voor het *verschil* in gemiddelden, en de twee groepsgemiddelden. De t-waarde is dezelfde als in onze eigen berekening. Met `var.equal = TRUE` voegt R de varianties van beide groepen samen; bij even grote groepen geeft dat dezelfde t-waarde, bij ongelijke groepen kan ze licht verschillen.
+:::
+
+Het betrouwbaarheidsinterval voor het verschil loopt van 10.15 tot 19.30. Het bevat de waarde 0 niet; dat klopt met de significante t-test.
+
+::: {.callout-tip icon=false}
+## Zo rapporteer je
+
+Studenten die met Engelse ondertitels keken, hadden na 26 weken een hogere fluency (*M* = 119.8, *SD* = 5.5) dan studenten die zonder ondertitels keken (*M* = 105.1, *SD* = 5.3). Dit verschil van 14.7 punten is statistisch significant, *t*(22) = 6.67, *p* < 0.001, 95%-BI [10.2, 19.3].
+:::
+
+::: {.callout-note icon=false}
+## Oefening 3.3
+
+Gebruik het vervolgonderzoek (`Ondertitels`) en voer een t-test uit met `var.equal = TRUE`:
+
+a) Verschilt de fluency bij het begin tussen studenten met lage en hoge voorkennis?
+
+b) Verschilt de motivatie tussen vrouwen en mannen?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 3.3
+
+```{r}
+t.test(
+  fluency_begin ~ voorkennis,
+  data = Ondertitels,
+  var.equal = TRUE
+)
+```
+
+Studenten met hoge voorkennis starten gemiddeld hoger (110.4) dan studenten met lage voorkennis (99.8). Het verschil is significant, *t*(238) = −13.17, *p* < 0.001. In de populatie schatten we dat studenten met lage voorkennis tussen 9.0 en 12.2 punten lager starten.
+
+```{r}
+t.test(
+  motivatie ~ geslacht,
+  data = Ondertitels,
+  var.equal = TRUE
+)
+```
+
+Vrouwen (3.27) en mannen (3.25) verschillen nauwelijks in motivatie. Het verschil is niet significant, *t*(232) = 0.22, *p* = 0.829. Het 95%-BI voor het verschil, [−0.15, 0.19], bevat 0. We hebben geen evidentie voor een verschil in de populatie. Merk op dat R zelf de 6 studenten zonder motivatiescore weglaat: daarom 232 vrijheidsgraden in plaats van 238.
+:::
+
+### De assumptie van gelijke varianties {#sec-levene}
+
+Waarom staat `var.equal = TRUE` in de code? De klassieke t-test steunt op twee assumpties:
+
+1. de afhankelijke variabele is in beide groepen (ongeveer) normaal verdeeld;
+2. de variantie van de afhankelijke variabele is in beide groepen ongeveer even groot.
+
+R controleert die assumpties niet uit zichzelf. De eerste kwam aan bod in *Univariate statistiek voor de menswetenschappen*. De tweede gaan we na met de **Levene-test** uit het package `car`.
+
+```{r}
+leveneTest(
+  fluency_einde ~ conditie,
+  data = einde
+)
+```
+
+De Levene-test toetst de nulhypothese dat de varianties in de populatie gelijk zijn. De p-waarde staat onder `Pr(>F)`: 0.73. Die is groter dan 0.05, dus we verwerpen de hypothese van gelijke varianties niet en gebruiken `var.equal = TRUE`.
+
+Is de p-waarde kleiner dan 0.05, dan verschillen de varianties en gebruik je `var.equal = FALSE`. R past dan de Welch-correctie toe; je herkent ze aan de vrijheidsgraden met cijfers na de komma (zie @sec-uitdieping-welch). Voer de Levene-test dus telkens uit vóór de t-test.
+
+| Levene-test | t-test |
+|---|---|
+| *p* > 0.05: varianties gelijk | `t.test(y ~ x, data = ..., var.equal = TRUE)` |
+| *p* < 0.05: varianties verschillen | `t.test(y ~ x, data = ..., var.equal = FALSE)` |
+
+: Keuze van de t-test op basis van de Levene-test {#tbl-levene}
+
+::: {.callout-note icon=false}
+## Oefening 3.4
+
+In het vervolgonderzoek willen we weten hoeveel studenten **vooruitgaan** tussen begin en einde, en of die vooruitgang verschilt tussen condities.
+
+a) Maak een nieuwe variabele `winst`: de fluency op het einde min de fluency bij het begin.
+
+b) Verschilt de winst tussen de Engelse conditie en de conditie zonder ondertitels? Ga eerst de assumptie van gelijke varianties na.
+
+c) Doe hetzelfde voor de Spaanse conditie tegenover de conditie zonder ondertitels.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 3.4
+
+a) Met `mutate()` maak je de nieuwe variabele. We bewaren het resultaat opnieuw als `Ondertitels`.
+
+```{r}
+Ondertitels <- Ondertitels |>
+  mutate(
+    winst = fluency_einde - fluency_begin
+  )
+```
+
+b) We houden enkel de twee condities over die we vergelijken.
+
+```{r}
+engels_geen <- Ondertitels |>
+  filter(conditie %in% c("Engels", "Geen")) |>
+  droplevels()
+
+leveneTest(
+  winst ~ conditie,
+  data = engels_geen
+)
+
+t.test(
+  winst ~ conditie,
+  data = engels_geen,
+  var.equal = FALSE
+)
+```
+
+De Levene-test is significant (*p* < 0.001): in de Engelse conditie verschilt de vooruitgang veel meer van student tot student. We gebruiken daarom `var.equal = FALSE`. Studenten met Engelse ondertitels gaan gemiddeld 13.1 punten vooruit, studenten zonder ondertitels 3.5 punten. Het verschil is significant, *t*(118.2) = 8.14, *p* < 0.001, 95%-BI [7.2, 11.9].
+
+c)
+
+```{r}
+spaans_geen <- Ondertitels |>
+  filter(conditie %in% c("Spaans", "Geen")) |>
+  droplevels()
+
+leveneTest(
+  winst ~ conditie,
+  data = spaans_geen
+)
+
+t.test(
+  winst ~ conditie,
+  data = spaans_geen,
+  var.equal = TRUE
+)
+```
+
+Hier is de Levene-test niet significant (*p* = 0.259), dus `var.equal = TRUE`. Ook Spaanse ondertitels leveren meer vooruitgang op dan geen ondertitels (6.9 tegenover 3.5 punten), *t*(158) = 4.31, *p* < 0.001, 95%-BI [1.8, 4.9].
+:::
+
+### De effectgrootte: Cohen's *d*
+
+Een significante t-test zegt dat er waarschijnlijk een verschil is in de populatie, maar niet hoe groot dat verschil is. Daarvoor gebruiken we de **effectgrootte** Cohen's *d*: het verschil tussen de gemiddelden, uitgedrukt in standaardafwijkingen.
+
+$$
+d = \frac{\bar{y}_1 - \bar{y}_2}{s_p}
+\qquad
+s_p = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}}
+$$
+
+Hierin is $s_p$ de **gepoolde standaardafwijking**: een gewogen gemiddelde van de spreiding in beide groepen.
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**Het idee, zonder formule.** Studenten met Engelse ondertitels scoren op het einde 14.7 punten hoger. Is dat veel? Dat hangt ervan af hoe sterk scores sowieso van student tot student verschillen. Verschillen studenten onderling typisch zo'n 5.4 punten, dan is een verschil van 14.7 punten ongeveer 2.7 keer die typische afstand. Precies dat getal is Cohen's *d*: **hoeveel keer past de typische spreiding in het verschil tussen de groepen?**
+
+**De formule voor *d*** is dus een breuk: boven het verschil in gemiddelden, onder de typische spreiding ($s_p$).
+
+**De formule voor $s_p$** ziet er ingewikkelder uit, maar doet iets vertrouwds: ze neemt een gemiddelde van de spreiding in beide groepen, waarbij een grotere groep zwaarder doorweegt. Lees ze van binnen naar buiten:
+
+| Deel van de formule | Betekenis |
+|---|---|
+| $s_1^2$ en $s_2^2$ | de variantie in groep 1 en in groep 2 |
+| $(n_1 - 1)s_1^2$ | de variantie van groep 1, "gewogen" met (bijna) het aantal studenten in die groep |
+| de teller, met $+$ | tel de gewogen varianties van beide groepen op |
+| $n_1 + n_2 - 2$ | deel door het totaal aantal studenten min 2: zo krijg je een gemiddelde |
+| $\sqrt{\ldots}$ | neem de wortel: van variantie terug naar standaardafwijking |
+
+Waarom "min 1" en "min 2"? Dat is een kleine technische correctie (je kent ze als vrijheidsgraden). Om de formule te begrijpen volstaat: *elke groep weegt mee naar haar grootte.* Wie wil weten waar die correctie vandaan komt, vindt het in @sec-uitdieping-df.
+
+**Stap voor stap, met de cijfers van de kernstudie:**
+
+1. Engelse conditie: (12 − 1) × 30.04 = 330.39.
+2. Geen ondertitels: (12 − 1) × 28.40 = 312.38.
+3. Optellen: 330.39 + 312.38 = 642.77.
+4. Delen door 12 + 12 − 2 = 22: 642.77 / 22 = 29.22. Dat is de gepoolde variantie.
+5. Wortel: √29.22 = 5.41. Dat is $s_p$, de typische spreiding.
+6. *d* = 14.73 / 5.41 = 2.72.
+
+**Van formule naar code:**
+
+| In de formule | In de code |
+|---|---|
+| $\bar{y}_1 - \bar{y}_2$ | `verschil = gemiddelde[1] - gemiddelde[2]` |
+| $(n - 1)s^2$, voor elke groep | `(n - 1) * sd^2` (`^2` is "in het kwadraat") |
+| de $+$ tussen beide groepen | `sum(...)` |
+| $n_1 + n_2 - 2$ | `sum(n) - 2` |
+| $\sqrt{\ldots}$ | `sqrt(...)` |
+| $d = \frac{\ldots}{s_p}$ | `cohens_d = verschil / sd_gepoold` |
+
+Je merkt: de code is eigenlijk de formule, uitgeschreven in woorden die R begrijpt. Lukt de formule niet, lees dan de code; lukt de code niet, lees dan de formule.
+:::
+
+```{r}
+einde |>
+  group_by(conditie) |>
+  summarise(
+    gemiddelde = mean(fluency_einde),
+    sd = sd(fluency_einde),
+    n = n()
+  ) |>
+  summarise(
+    verschil = gemiddelde[1] - gemiddelde[2],
+    sd_gepoold = sqrt(sum((n - 1) * sd^2) / (sum(n) - 2)),
+    cohens_d = verschil / sd_gepoold
+  )
+```
+
+*d* = 2.72: het gemiddelde in de Engelse conditie ligt 2.7 standaardafwijkingen hoger dan zonder ondertitels. Een effect van die grootte kom je in echt onderzoek zelden tegen; de gesimuleerde kernstudie maakt het effect bewust duidelijk zichtbaar.
+
+| \|*d*\| | Interpretatie (Cohen, 1988) |
+|---|---|
+| < 0.2 | verwaarloosbaar |
+| 0.2 – 0.5 | klein |
+| 0.5 – 0.8 | middelgroot |
+| $\geq$ 0.8 | groot |
+
+: Vuistregels voor Cohen's *d* {#tbl-cohen}
+
+Omdat *d* in standaardafwijkingen uitgedrukt is, kan je effecten vergelijken, ook als variabelen op een andere schaal gemeten zijn of als de steekproeven verschillen in grootte. Het minteken geeft enkel de richting aan; voor de grootte kijk je naar de absolute waarde.
+
+::: {.callout-note icon=false}
+## Oefening 3.5
+
+Bereken Cohen's *d* in het vervolgonderzoek voor:
+
+a) het verschil in fluency bij het begin tussen lage en hoge voorkennis;
+
+b) het verschil in motivatie tussen vrouwen en mannen;
+
+c) het verschil in winst tussen de Engelse conditie en de conditie zonder ondertitels.
+
+Interpreteer en vergelijk.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 3.5
+
+De code is telkens dezelfde; enkel de dataset, de afhankelijke variabele en de groepsvariabele veranderen.
+
+```{r}
+Ondertitels |>
+  group_by(voorkennis) |>
+  summarise(
+    gemiddelde = mean(fluency_begin),
+    sd = sd(fluency_begin),
+    n = n()
+  ) |>
+  summarise(
+    verschil = gemiddelde[1] - gemiddelde[2],
+    sd_gepoold = sqrt(sum((n - 1) * sd^2) / (sum(n) - 2)),
+    cohens_d = verschil / sd_gepoold
+  )
+
+Ondertitels |>
+  drop_na(motivatie) |>
+  group_by(geslacht) |>
+  summarise(
+    gemiddelde = mean(motivatie),
+    sd = sd(motivatie),
+    n = n()
+  ) |>
+  summarise(
+    verschil = gemiddelde[1] - gemiddelde[2],
+    sd_gepoold = sqrt(sum((n - 1) * sd^2) / (sum(n) - 2)),
+    cohens_d = verschil / sd_gepoold
+  )
+
+engels_geen |>
+  group_by(conditie) |>
+  summarise(
+    gemiddelde = mean(winst),
+    sd = sd(winst),
+    n = n()
+  ) |>
+  summarise(
+    verschil = gemiddelde[1] - gemiddelde[2],
+    sd_gepoold = sqrt(sum((n - 1) * sd^2) / (sum(n) - 2)),
+    cohens_d = verschil / sd_gepoold
+  )
+```
+
+a) *d* = −1.70: een groot effect (de eerste groep, lage voorkennis, start lager).
+
+b) *d* = 0.03: een verwaarloosbaar effect.
+
+c) *d* = 1.29: een groot effect van Engelse ondertitels op de vooruitgang. Omdat de varianties hier verschillen (oefening 3.4), is de gepoolde standaardafwijking een benadering; de grootte-orde blijft duidelijk.
+
+Bij b) is `drop_na(motivatie)` nodig: zonder die regel geven `mean()` en `sd()` `NA` voor een groep met ontbrekende waarden.
+:::
+
+### Significantie en effectgrootte samen
+
+Een t-test kan significant zijn terwijl het effect verwaarloosbaar klein is: dat gebeurt bij zeer grote steekproeven. Het omgekeerde kan ook: bij een kleine steekproef kan een klein of middelgroot effect toch niet significant zijn (zie oefening 3.6). Kijk daarom altijd naar **beide**: de t-test (is er een verschil in de populatie?) en de effectgrootte (hoe groot is het?).
+
+## Repeated measures design: de paired samples t-test {#sec-paired}
+
+Nu vergelijken we twee metingen bij **dezelfde** studenten: is de fluency van de studenten met Engelse ondertitels op het einde hoger dan bij het begin?
+
+In het brede formaat staan de metingen van één student al **naast elkaar**, in aparte kolommen. Dat is precies wat we nodig hebben. Bij een repeated measures design draait alles om het **verschil per student**; die verschilscore maken we zelf aan.
+
+```{r}
+engels <- Ondertitels_kern_breed |>
+  filter(conditie == "Engels") |>
+  mutate(
+    verschil = fluency_einde - fluency_begin
+  )
+
+engels |>
+  summarise(
+    gemiddelde_begin = mean(fluency_begin),
+    gemiddelde_einde = mean(fluency_einde),
+    gemiddeld_verschil = mean(verschil),
+    sd_verschil = sd(verschil),
+    n = n()
+  )
+```
+
+Gemiddeld gaan de studenten 19.6 punten vooruit. Is dat verschil ook in de populatie te verwachten?
+
+```{r}
+t.test(
+  engels$fluency_einde,
+  engels$fluency_begin,
+  paired = TRUE
+)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- Een paired samples t-test vergelijkt twee **kolommen**, geen twee groepen. De formule `y ~ x` werkt hier niet; daarom geven we de twee kolommen apart, met `$`. `engels$fluency_einde` lees je als "de kolom `fluency_einde` uit `engels`".
+- `paired = TRUE`: de waarden in beide kolommen horen per rij bij elkaar.
+- De volgorde bepaalt het teken: het verschil in de output is `fluency_einde` min `fluency_begin`, net als onze kolom `verschil`. Draai je de volgorde om, dan keren *t* en het interval van teken; de p-waarde en je besluit blijven gelijk.
+:::
+
+De vooruitgang van 19.6 punten is significant, *t*(11) = 9.37, *p* < 0.001, 95%-BI [15.0, 24.2].
+
+Bij gepaarde metingen is Cohen's *d* het gemiddelde verschil gedeeld door de standaardafwijking van de verschillen.
+
+$$
+d = \frac{\bar{y}_{\text{verschil}}}{s_{\text{verschil}}}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+Dezelfde gedachte als bij twee groepen: het verschil, gedeeld door de typische spreiding. Alleen kijken we nu naar de **verschilscores per student**. $\bar{y}_{\text{verschil}}$ is het gemiddelde van die verschilscores (19.61), $s_{\text{verschil}}$ hun standaardafwijking (7.25). Dus *d* = 19.61 / 7.25 = 2.71.
+
+In de code: `cohens_d = gemiddeld_verschil / sd_verschil`.
+:::
+
+```{r}
+engels |>
+  summarise(
+    gemiddeld_verschil = mean(verschil),
+    sd_verschil = sd(verschil),
+    cohens_d = gemiddeld_verschil / sd_verschil
+  )
+```
+
+Om de drie metingen naast elkaar te tekenen, is het **lange formaat** handiger: daar staan alle metingen in één kolom `fluency`, met hun meetmoment in de kolom `meting`. Zo kan `ggplot()` de metingen op de x-as zetten. Het verschil tussen beide formaten lees je in @sec-formaten.
+
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+Ondertitels_kern |>
+  filter(conditie == "Engels") |>
+  group_by(meting) |>
+  summarise(
+    gemiddelde = mean(fluency),
+    se = sd(fluency) / sqrt(n()),
+    n = n()
+  ) |>
+  mutate(
+    ondergrens = gemiddelde - qt(0.975, df = n - 1) * se,
+    bovengrens = gemiddelde + qt(0.975, df = n - 1) * se
+  ) |>
+  ggplot(
+    aes(
+      x = meting,
+      y = gemiddelde,
+      ymin = ondergrens,
+      ymax = bovengrens
+    )
+  ) +
+  geom_pointrange() +
+  labs(
+    x = "Meting",
+    y = "Fluency, Engelse conditie (95%-BI)"
+  )
+```
+
+::: {.callout-warning icon=false}
+## Let op
+
+Bij gepaarde metingen tonen de intervallen in deze grafiek de onzekerheid over elk gemiddelde afzonderlijk, niet over het verschil. Of het verschil significant is, lees je af uit de paired samples t-test.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 3.6
+
+Gaan ook de studenten **zonder** ondertitels vooruit tussen begin en einde? Voer de paired samples t-test uit en bereken Cohen's *d*. Wat besluit je?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 3.6
+
+```{r}
+geen <- Ondertitels_kern_breed |>
+  filter(conditie == "Geen") |>
+  mutate(
+    verschil = fluency_einde - fluency_begin
+  )
+
+t.test(
+  geen$fluency_einde,
+  geen$fluency_begin,
+  paired = TRUE
+)
+
+geen |>
+  summarise(
+    gemiddeld_verschil = mean(verschil),
+    sd_verschil = sd(verschil),
+    cohens_d = gemiddeld_verschil / sd_verschil
+  )
+```
+
+Zonder ondertitels gaan studenten gemiddeld 2.5 punten vooruit. Dat verschil is niet significant, *t*(11) = 1.51, *p* = 0.160; het 95%-BI [−1.2, 6.2] bevat 0. Toch is de effectgrootte niet verwaarloosbaar: *d* = 0.44, een klein effect.
+
+Dat lijkt tegenstrijdig, maar het is een typisch gevolg van een kleine steekproef: met 12 studenten is een klein effect moeilijk aan te tonen. In een grotere steekproef zou een effect van deze grootte wellicht wel significant zijn.
+:::
+
+## Stappenplan
+
+1. **Welk design?** Worden dezelfde respondenten twee keer gemeten?
+    - Nee: independent samples (stap 2).
+    - Ja: paired samples (stap 5).
+2. **Beschrijf** per groep: gemiddelde, standaardafwijking, n en 95%-BI (`group_by()` + `summarise()`), en teken ze (`geom_pointrange()`).
+3. **Levene-test**: `leveneTest(y ~ x, data = ...)`.
+    - *p* > 0.05: `t.test(y ~ x, data = ..., var.equal = TRUE)`.
+    - *p* < 0.05: `t.test(y ~ x, data = ..., var.equal = FALSE)`.
+4. **Effectgrootte**: verschil gedeeld door de gepoolde standaardafwijking.
+5. **Paired samples**: werk met de data in breed formaat (zet ze zo nodig om met `pivot_wider()`), maak een verschilscore (`mutate()`), voer `t.test(kolom2, kolom1, paired = TRUE)` uit, en bereken *d* als gemiddeld verschil gedeeld door de standaardafwijking van de verschillen.
+6. **Rapporteer** gemiddelden, *t*, vrijheidsgraden, *p*, het BI van het verschil en *d*.
+
+## In een andere context
+
+::: {.callout-note icon=false}
+## Oefening 3.7: PISA
+
+`Pisa.RData` bevat echte gegevens van Vlaamse 15-jarigen uit PISA 2009. Verschillen jongens en meisjes (`Sex`) in wiskunde (`Wiskunde`) en in wetenschappen (`Wetenschappen`)? Volg het stappenplan: Levene-test, t-test en Cohen's *d*. Wat valt je op als je de twee vergelijkt?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 3.7
+
+```{r}
+leveneTest(
+  Wiskunde ~ Sex,
+  data = Pisa
+)
+
+t.test(
+  Wiskunde ~ Sex,
+  data = Pisa,
+  var.equal = TRUE
+)
+
+leveneTest(
+  Wetenschappen ~ Sex,
+  data = Pisa
+)
+
+t.test(
+  Wetenschappen ~ Sex,
+  data = Pisa,
+  var.equal = TRUE
+)
+
+Pisa |>
+  pivot_longer(
+    cols = c(Wiskunde, Wetenschappen),
+    names_to = "variabele",
+    values_to = "score"
+  ) |>
+  drop_na(score, Sex) |>
+  group_by(variabele, Sex) |>
+  summarise(
+    gemiddelde = mean(score),
+    sd = sd(score),
+    n = n()
+  ) |>
+  summarise(
+    verschil = gemiddelde[1] - gemiddelde[2],
+    sd_gepoold = sqrt(sum((n - 1) * sd^2) / (sum(n) - 2)),
+    cohens_d = verschil / sd_gepoold
+  )
+```
+
+In beide gevallen zijn de varianties gelijk (Levene: *p* = 0.73 en *p* = 0.11). Jongens scoren significant hoger in wiskunde, *t*(4413) = −7.66, *p* < 0.001, met een klein effect (*d* = −0.23). Ook in wetenschappen scoren jongens significant hoger, *t*(4413) = −2.73, *p* = 0.006, maar het effect is verwaarloosbaar (*d* = −0.08).
+
+Dat is het spiegelbeeld van oefening 3.6: met meer dan 4000 leerlingen wordt zelfs een verwaarloosbaar klein verschil significant.
+:::
+
+## Code lezen
+
+::: {.callout-note icon=false}
+## Oefening 3.8: voorspel
+
+Voorspel, zonder de code uit te voeren: hoeveel rijen en kolommen heeft het resultaat, en wat staat erin?
+
+```r
+Ondertitels |>
+  filter(niveau_B2 == "ja") |>
+  count(conditie)
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 3.8
+
+Neem `Ondertitels`, *en dan* houd enkel de studenten over die niveau B2 haalden, *en dan* tel per conditie. Het resultaat heeft drie rijen (Engels, Spaans, Geen) en twee kolommen: `conditie` en `n`, het aantal studenten dat B2 haalde.
+
+```{r}
+Ondertitels |>
+  filter(niveau_B2 == "ja") |>
+  count(conditie)
+```
+
+Of die verschillen significant zijn, onderzoek je met een kruistabel (hoofdstuk 2).
+:::
+
+::: {.callout-note icon=false}
+## Oefening 3.9: zoek de fout
+
+Deze code moet Cohen's *d* geven voor het verschil in fluency op het einde tussen lage en hoge voorkennis. Ze geeft een resultaat zonder foutmelding, maar het resultaat klopt niet. Waar zit de fout?
+
+```r
+Ondertitels |>
+  group_by(voorkennis) |>
+  summarise(
+    gemiddelde = mean(fluency_einde),
+    sd = sd(fluency_begin),
+    n = n()
+  ) |>
+  summarise(
+    verschil = gemiddelde[1] - gemiddelde[2],
+    sd_gepoold = sqrt(sum((n - 1) * sd^2) / (sum(n) - 2)),
+    cohens_d = verschil / sd_gepoold
+  )
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 3.9
+
+`sd = sd(fluency_begin)` moet `sd = sd(fluency_einde)` zijn. De code werkt, want `fluency_begin` bestaat in de dataset, maar de noemer gebruikt nu de spreiding van een andere variabele. Zulke fouten ontstaan vaak bij kopiëren en aanpassen, en ook in code van een AI-assistent. R geeft geen foutmelding: enkel lezen helpt.
+:::
+
+## Werken met AI
+
+::: {.callout-note icon=false}
+## Oefening 3.10: laat AI de output uitleggen, en controleer de uitleg
+
+1. Voer de t-test uit voor de winst in de Engelse conditie tegenover geen ondertitels (oefening 3.4b).
+2. Kopieer de output naar een AI-assistent naar keuze, met deze prompt:
+
+```text
+Hieronder staat de output van een Welch t-test in R. De afhankelijke
+variabele is de vooruitgang in fluency in het Engels na 26 weken
+series kijken; de groepsvariabele is de conditie (Engelse ondertitels
+of geen ondertitels).
+Leg in eenvoudige taal uit wat elke regel van de output betekent.
+Formuleer daarna een besluit van maximaal drie zinnen.
+
+[plak hier de output]
+```
+
+3. Controleer de uitleg met deze vragen:
+    - Wordt de p-waarde correct omschreven, als de kans op zo'n resultaat *als* H0 juist is? Of staat er (fout) dat het de kans is dat H0 juist is?
+    - Wordt het betrouwbaarheidsinterval correct gelezen: als een interval voor het *verschil* in gemiddelden?
+    - Legt de AI uit waarom de vrijheidsgraden geen geheel getal zijn?
+    - Zegt het besluit iets over de *grootte* van het verschil? Kan dat op basis van deze output alleen?
+4. Verbeter het besluit waar nodig, en vul het aan met de effectgrootte uit oefening 3.5.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 3.10
+
+Een correct besluit luidt bijvoorbeeld: *Studenten die met Engelse ondertitels keken, gingen gemiddeld 13.1 punten vooruit in fluency, tegenover 3.5 punten zonder ondertitels. Het verschil is statistisch significant, t(118.2) = 8.14, p < 0.001, 95%-BI [7.2, 11.9], en groot (d = 1.29).*
+
+Typische fouten in AI-uitleg: de p-waarde voorstellen als "de kans dat er geen verschil is", het interval lezen als "95% van de studenten ligt tussen ...", of een significant verschil automatisch "belangrijk" noemen. Over de grootte zegt de t-test op zich niets; daarvoor heb je de effectgrootte nodig.
+:::
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Verder oefenen
+
+- [Online oefeningen t-test](https://statb-2026-2027.netlify.app/Zelftest_t_test.html): interactieve oefeningen in je browser.
+- [De t-toets in beeld](https://statb-2026-2027.netlify.app/Scrollytelling_pages/T_toets_test.html): het idee achter de t-toets, stap voor stap.
+- [Prompten met AI](https://statb-2026-2027.netlify.app/Extra/Prompten_met_AI.html): meer over goede prompts.
+:::
+:::
+
+## Uitdiepingen {#sec-uitdiepingen-ttest}
+
+Deze uitdiepingen heb je niet nodig om de rest van het hoofdstuk te volgen. Ze zijn er voor wie wil begrijpen *waarom* iets zo berekend wordt. In de tekst verwijzen we ernaar op de plaats waar het idee voor het eerst opduikt.
+
+### Vrijheidsgraden {#sec-uitdieping-df}
+
+Vrijheidsgraden duiken overal op: in de output van `t.test()` (`df`), in de formule van de gepoolde standaardafwijking ("min 1", "min 2"), en bij het opzoeken van een t-waarde met `qt()`. Wat betekenen ze?
+
+**Het idee: hoeveel getallen mogen vrij variëren?** Stel: je weet dat drie scores samen een gemiddelde van 6 hebben. De eerste twee scores mag je vrij kiezen, bijvoorbeeld 4 en 8. Maar dan ligt de derde vast: die moet 6 zijn, anders klopt het gemiddelde niet. Van de drie scores zijn er dus maar **twee vrij**. Dat aantal noemen we de vrijheidsgraden: $n - 1$ = 3 − 1 = 2.
+
+**Waarom doet dat ertoe?** Bij een standaardafwijking meten we hoe ver scores van het gemiddelde liggen. Maar dat gemiddelde berekenen we uit *dezelfde* scores. De scores liggen daardoor altijd net iets dichter bij hun eigen steekproefgemiddelde dan bij het echte populatiegemiddelde. Zouden we gewoon door $n$ delen, dan zouden we de spreiding systematisch wat onderschatten. Delen door $n - 1$ corrigeert dat.
+
+$$
+s^2 = \frac{\sum (y - \bar{y})^2}{n - 1}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** neem van elke score de afstand tot het gemiddelde ($y - \bar{y}$), maak die afstand in het kwadraat (zodat negatieve en positieve afstanden elkaar niet opheffen), tel alles op ($\sum$), en deel door het aantal vrijheidsgraden ($n - 1$).
+
+**Met de scores 4, 6 en 8** (gemiddelde 6): de afstanden zijn −2, 0 en 2; in het kwadraat 4, 0 en 4; samen 8. Delen door 3 − 1 = 2 geeft een variantie van 4, en een standaardafwijking van √4 = 2. R's `var()` en `sd()` delen altijd door $n - 1$.
+:::
+
+**Zien is geloven.** Met een simulatie kan je dat nagaan. We trekken 10 000 steekproeven van 5 personen uit een populatie met een variantie van precies 1, en berekenen telkens de variantie op twee manieren: door $n$ te delen en door $n - 1$ te delen.
+
+```{r}
+set.seed(2027)
+
+simulatie <- tibble(
+  steekproef = rep(1:10000, each = 5),
+  score = rnorm(50000, mean = 0, sd = 1)
+)
+
+simulatie |>
+  group_by(steekproef) |>
+  summarise(
+    delen_door_n = sum((score - mean(score))^2) / n(),
+    delen_door_n_min_1 = sum((score - mean(score))^2) / (n() - 1)
+  ) |>
+  summarise(
+    gemiddeld_door_n = mean(delen_door_n),
+    gemiddeld_door_n_min_1 = mean(delen_door_n_min_1)
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `rnorm(50000, mean = 0, sd = 1)`: trek 50 000 willekeurige scores uit een normaalverdeling met gemiddelde 0 en standaardafwijking 1 (en dus variantie 1).
+- `rep(1:10000, each = 5)`: de nummers 1 tot 10 000, elk vijf keer. Zo hoort elke score bij één van de 10 000 steekproeven van 5 personen.
+- `set.seed(2027)`: zorgt ervoor dat je bij elke uitvoering dezelfde "willekeurige" getallen krijgt.
+- De eerste `summarise()` berekent per steekproef de variantie op beide manieren; de tweede neemt van elk het gemiddelde over alle steekproeven.
+
+Ook de data van de ondertitelstudie zijn zo gemaakt: met een simulatie (zie @sec-ondertitelstudie).
+:::
+
+Delen door $n$ geeft gemiddeld ongeveer 0.8: een onderschatting van de echte variantie (1). Delen door $n - 1$ komt gemiddeld uit op 1. De correctie werkt.
+
+**Bij twee groepen** gebeurt dat in elke groep: elke groep heeft zijn eigen gemiddelde en verliest dus één vrijheidsgraad. Vandaar $n_1 + n_2 - 2$ in de gepoolde standaardafwijking en in de t-test: 12 + 12 − 2 = 22 vrijheidsgraden in de kernstudie.
+
+**En bij de t-verdeling?** Het aantal vrijheidsgraden bepaalt de vorm van de t-verdeling (zie @sec-uitdieping-t). Hoe minder vrijheidsgraden, hoe groter de t-waarde moet zijn voor een significant resultaat:
+
+```{r}
+qt(
+  0.975,
+  df = c(2, 5, 11, 22, 100, 1000)
+)
+```
+
+Met 2 vrijheidsgraden heb je een t-waarde van 4.30 nodig, met 22 vrijheidsgraden 2.07, en vanaf een paar honderd vrijheidsgraden ligt de grens vlak bij 1.96.
+
+### Waarom de t-verdeling en niet de normaalverdeling? {#sec-uitdieping-t}
+
+Als we de standaardafwijking in de populatie ($\sigma$, "sigma") zouden kennen, konden we de normaalverdeling gebruiken. Maar die kennen we bijna nooit: we schatten ze met $s$, uit onze steekproef. Die schatting is zelf onzeker, zeker bij kleine groepen. De t-verdeling houdt rekening met die extra onzekerheid: ze lijkt op de normaalverdeling, maar heeft "dikkere staarten". Extreme t-waarden komen er iets vaker in voor.
+
+```{r}
+#| fig-width: 6
+#| fig-height: 3.5
+#| label: fig-tverdeling
+#| fig-cap: "De t-verdeling bij 2 en bij 22 vrijheidsgraden, vergeleken met de normaalverdeling"
+ggplot() +
+  stat_function(
+    fun = dnorm,
+    aes(linetype = "normaalverdeling"),
+    xlim = c(-4, 4)
+  ) +
+  stat_function(
+    fun = dt,
+    args = list(df = 22),
+    aes(linetype = "t-verdeling, df = 22"),
+    xlim = c(-4, 4)
+  ) +
+  stat_function(
+    fun = dt,
+    args = list(df = 2),
+    aes(linetype = "t-verdeling, df = 2"),
+    xlim = c(-4, 4)
+  ) +
+  labs(
+    x = "t",
+    y = "dichtheid",
+    linetype = NULL
+  )
+```
+
+In @fig-tverdeling zie je: bij 2 vrijheidsgraden ligt er duidelijk meer gewicht in de staarten; bij 22 vrijheidsgraden is het verschil met de normaalverdeling al klein. Hoe groter de steekproef, hoe preciezer $s$ de echte $\sigma$ benadert, en hoe meer de t-verdeling op de normaalverdeling gaat lijken.
+
+Daarom berekenen we ook betrouwbaarheidsintervallen met de t-verdeling (`qt()`) en niet met de vaste waarde 1.96 uit de normaalverdeling. Bij kleine groepen is dat verschil merkbaar (zie @sec-functies).
+
+### De Welch-correctie {#sec-uitdieping-welch}
+
+Met `var.equal = TRUE` voegt de t-test de varianties van beide groepen samen tot één gepoolde variantie. Dat mag alleen als die varianties ongeveer gelijk zijn. Verschillen ze, dan berekent `var.equal = FALSE` de standaardfout met de variantie van elke groep apart, zoals in onze formule voor *t*. De vraag is dan: hoeveel vrijheidsgraden horen daarbij?
+
+Bernard Welch (1947) bedacht daarvoor een formule die de vrijheidsgraden aanpast aan hoe sterk de varianties en groepsgroottes verschillen. Je hoeft die formule niet te kennen. Onthoud wel twee dingen:
+
+- het resultaat is meestal geen geheel getal, zoals de 118.2 vrijheidsgraden in oefening 3.4b;
+- het aantal vrijheidsgraden ligt altijd tussen de kleinste groep min 1 (hier 79) en $n_1 + n_2 - 2$ (hier 158). Hoe sterker de groepen verschillen in variantie (en grootte), hoe minder vrijheidsgraden, en hoe strenger de toets.
+
+Veel statistici raden aan om altijd de Welch-versie te gebruiken, ook als de varianties gelijk lijken: bij gelijke varianties geeft ze bijna hetzelfde resultaat, bij ongelijke varianties beschermt ze tegen een te optimistische p-waarde. In dit boek volgen we de klassieke werkwijze met de Levene-test, zodat je beide versies leert herkennen.
+
+## Functies in dit hoofdstuk
+
+| Functie | Package | Doel |
+|---|---|---|
+| `filter()` | tidyverse (dplyr) | rijen selecteren, bv. één meting of twee condities |
+| `droplevels()` | basis-R | lege categorieën van een factor opruimen |
+| `group_by()` + `summarise()` | tidyverse (dplyr) | kengetallen per groep berekenen |
+| `mutate()` | tidyverse (dplyr) | een kolom toevoegen, bv. een verschilscore of de grenzen van een BI |
+| `drop_na()` | tidyverse (tidyr) | rijen met ontbrekende waarden verwijderen |
+| `pivot_longer()`, `pivot_wider()` | tidyverse (tidyr) | kolommen onder elkaar zetten, of metingen naast elkaar |
+| `qt()`, `pt()` | basis-R | kritieke t-waarde; kans in de t-verdeling |
+| `ggplot()` + `geom_pointrange()` | tidyverse (ggplot2) | gemiddelden met BI tekenen |
+| `leveneTest(y ~ x, data = )` | car | assumptie van gelijke varianties nagaan |
+| `t.test(y ~ x, data = , var.equal = )` | basis-R | independent samples t-test |
+| `t.test(kolom2, kolom1, paired = TRUE)` | basis-R | paired samples t-test |

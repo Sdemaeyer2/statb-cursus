@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="nl" xml:lang="nl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; Kruistabellen – Bivariate en multivariate statistiek</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./03-t-test.html" rel="next">
+<link href="./01-analysetechniek.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-143c0eed703e8b865dd62e6df5846b82.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Geen resultaten",
+    "search-matching-documents-text": "Gevonden documenten",
+    "search-copy-link-title": "Kopieer link om te zoeken",
+    "search-hide-matches-text": "Extra overeenkomsten verbergen",
+    "search-more-match-text": "meer overeenkomst in dit document",
+    "search-more-matches-text": "meer overeenkomsten in dit document",
+    "search-clear-button-title": "Wissen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuleren",
+    "search-submit-button-title": "Verzenden",
+    "search-label": "Zoeken"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./02-kruistabellen.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Kruistabellen</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Zoeken" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Bivariate en multivariate statistiek</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Zoeken"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ten geleide</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-aan-de-slag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aan de slag met R</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-analysetechniek.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">De keuze van de meest gepaste analysetechniek</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-kruistabellen.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Kruistabellen</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-t-test.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">De t-test</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">ANOVA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Correlatie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-bivariate-regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Bivariate regressie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-assumpties.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Assumpties bij regressieanalyse</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-meervoudige-regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Meervoudige regressie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-lingua-franca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressie als lingua franca</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Bijlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Schakel sectie">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./98-ondertitelstudie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">De ondertitelstudie</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./99-functies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Van de oude naar de nieuwe code</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Inhoudsopgave</h2>
+   
+  <ul>
+  <li><a href="#twee-kwalitatieve-variabelen" id="toc-twee-kwalitatieve-variabelen" class="nav-link active" data-scroll-target="#twee-kwalitatieve-variabelen"><span class="header-section-number">2.1</span> Twee kwalitatieve variabelen</a></li>
+  <li><a href="#een-kruistabel-maken" id="toc-een-kruistabel-maken" class="nav-link" data-scroll-target="#een-kruistabel-maken"><span class="header-section-number">2.2</span> Een kruistabel maken</a>
+  <ul class="collapse">
+  <li><a href="#frequenties" id="toc-frequenties" class="nav-link" data-scroll-target="#frequenties"><span class="header-section-number">2.2.1</span> Frequenties</a></li>
+  <li><a href="#percentages-in-welke-richting" id="toc-percentages-in-welke-richting" class="nav-link" data-scroll-target="#percentages-in-welke-richting"><span class="header-section-number">2.2.2</span> Percentages: in welke richting?</a></li>
+  <li><a href="#een-kruistabel-in-beeld" id="toc-een-kruistabel-in-beeld" class="nav-link" data-scroll-target="#een-kruistabel-in-beeld"><span class="header-section-number">2.2.3</span> Een kruistabel in beeld</a></li>
+  </ul></li>
+  <li><a href="#van-steekproef-naar-populatie" id="toc-van-steekproef-naar-populatie" class="nav-link" data-scroll-target="#van-steekproef-naar-populatie"><span class="header-section-number">2.3</span> Van steekproef naar populatie</a>
+  <ul class="collapse">
+  <li><a href="#verwachte-frequenties" id="toc-verwachte-frequenties" class="nav-link" data-scroll-target="#verwachte-frequenties"><span class="header-section-number">2.3.1</span> Verwachte frequenties</a></li>
+  <li><a href="#de-chi2-toets" id="toc-de-chi2-toets" class="nav-link" data-scroll-target="#de-chi2-toets"><span class="header-section-number">2.3.2</span> De <span class="math inline">\(\chi^2\)</span>-toets</a></li>
+  <li><a href="#een-voorwaarde-genoeg-verwachte-frequenties" id="toc-een-voorwaarde-genoeg-verwachte-frequenties" class="nav-link" data-scroll-target="#een-voorwaarde-genoeg-verwachte-frequenties"><span class="header-section-number">2.3.3</span> Een voorwaarde: genoeg verwachte frequenties</a></li>
+  <li><a href="#de-effectgrootte-cramérs-v" id="toc-de-effectgrootte-cramérs-v" class="nav-link" data-scroll-target="#de-effectgrootte-cramérs-v"><span class="header-section-number">2.3.4</span> De effectgrootte: Cramér’s <em>V</em></a></li>
+  </ul></li>
+  <li><a href="#stappenplan" id="toc-stappenplan" class="nav-link" data-scroll-target="#stappenplan"><span class="header-section-number">2.4</span> Stappenplan</a></li>
+  <li><a href="#in-een-andere-context" id="toc-in-een-andere-context" class="nav-link" data-scroll-target="#in-een-andere-context"><span class="header-section-number">2.5</span> In een andere context</a></li>
+  <li><a href="#code-lezen" id="toc-code-lezen" class="nav-link" data-scroll-target="#code-lezen"><span class="header-section-number">2.6</span> Code lezen</a></li>
+  <li><a href="#werken-met-ai" id="toc-werken-met-ai" class="nav-link" data-scroll-target="#werken-met-ai"><span class="header-section-number">2.7</span> Werken met AI</a></li>
+  <li><a href="#sec-uitdiepingen-kruistabellen" id="toc-sec-uitdiepingen-kruistabellen" class="nav-link" data-scroll-target="#sec-uitdiepingen-kruistabellen"><span class="header-section-number">2.8</span> Uitdiepingen</a>
+  <ul class="collapse">
+  <li><a href="#sec-uitdieping-df-chi" id="toc-sec-uitdieping-df-chi" class="nav-link" data-scroll-target="#sec-uitdieping-df-chi"><span class="header-section-number">2.8.1</span> Vrijheidsgraden in een kruistabel</a></li>
+  <li><a href="#sec-uitdieping-verwacht" id="toc-sec-uitdieping-verwacht" class="nav-link" data-scroll-target="#sec-uitdieping-verwacht"><span class="header-section-number">2.8.2</span> Te kleine verwachte frequenties</a></li>
+  <li><a href="#sec-uitdieping-yates" id="toc-sec-uitdieping-yates" class="nav-link" data-scroll-target="#sec-uitdieping-yates"><span class="header-section-number">2.8.3</span> De continuïteitscorrectie van Yates</a></li>
+  </ul></li>
+  <li><a href="#functies-in-dit-hoofdstuk" id="toc-functies-in-dit-hoofdstuk" class="nav-link" data-scroll-target="#functies-in-dit-hoofdstuk"><span class="header-section-number">2.9</span> Functies in dit hoofdstuk</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-kruistabellen" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Kruistabellen</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Doelstellingen
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Na dit hoofdstuk</p>
+<ul>
+<li>kan je een kruistabel maken in R, met frequenties en met percentages;</li>
+<li>weet je in welke richting je percenteert en waarom;</li>
+<li>kan je een kruistabel weergeven in een grafiek;</li>
+<li>begrijp je wat verwachte frequenties zijn en hoe je ze berekent;</li>
+<li>kan je een <span class="math inline">\(\chi^2\)</span>-toets uitvoeren en interpreteren;</li>
+<li>kan je de effectgrootte (Cramér’s <em>V</em>) berekenen en interpreteren;</li>
+<li>kan je de R-code voor een kruistabel regel per regel lezen en uitleggen;</li>
+<li>kan je een AI-assistent code laten schrijven voor een kruistabel en die code kritisch nakijken.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Nodige bestanden en packages
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>Ondertitels.RData</code>: het vervolgonderzoek van de ondertitelstudie (zie <a href="98-ondertitelstudie.html" class="quarto-xref"><span>Bijlage A</span></a>).</li>
+<li>Package: <code>tidyverse</code>.</li>
+</ul>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Ondertitels.RData"</span>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+<section id="twee-kwalitatieve-variabelen" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="twee-kwalitatieve-variabelen"><span class="header-section-number">2.1</span> Twee kwalitatieve variabelen</h2>
+<p>In het vervolgonderzoek van de ondertitelstudie weten we van elke student of die op het einde het niveau B2 haalde (<code>niveau_B2</code>: ja of nee). We stellen de vraag: <em>halen studenten in de ene conditie vaker niveau B2 dan in de andere?</em></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="02-kruistabellen_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Beide variabelen zijn kwalitatief. Een gemiddelde berekenen heeft dan geen zin: je kan niet zeggen dat de “gemiddelde conditie” 1.7 is. Wat je wel kan doen, is <strong>tellen</strong>: hoeveel studenten vallen in elke combinatie van conditie en niveau? Die tellingen zet je in een <strong>kruistabel</strong> (zie <a href="01-analysetechniek.html#tbl-bivariaat" class="quarto-xref">Tabel&nbsp;<span>1.3</span></a>).</p>
+</section>
+<section id="een-kruistabel-maken" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="een-kruistabel-maken"><span class="header-section-number">2.2</span> Een kruistabel maken</h2>
+<section id="frequenties" class="level3" data-number="2.2.1">
+<h3 data-number="2.2.1" class="anchored" data-anchor-id="frequenties"><span class="header-section-number">2.2.1</span> Frequenties</h3>
+<p><code>count()</code> telt hoeveel rijen er zijn voor elke combinatie van de variabelen die je opgeeft.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    conditie,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 x 3
+  conditie niveau_B2     n
+  &lt;fct&gt;    &lt;fct&gt;     &lt;int&gt;
+1 Engels   nee          38
+2 Engels   ja           42
+3 Spaans   nee          63
+4 Spaans   ja           17
+5 Geen     nee          67
+6 Geen     ja           13</code></pre>
+</div>
+</div>
+<p>Dat is een <em>lange</em> tabel: één rij per combinatie. Een kruistabel is <em>breed</em>: de categorieën van de ene variabele in de rijen, die van de andere in de kolommen. Met <code>pivot_wider()</code> zet je de lange tabel om (zie ook <a href="98-ondertitelstudie.html#sec-formaten" class="quarto-xref"><span>Paragraaf A.4</span></a>).</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    conditie,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_from =</span> niveau_B2,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_from =</span> n</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 x 3
+  conditie   nee    ja
+  &lt;fct&gt;    &lt;int&gt; &lt;int&gt;
+1 Engels      38    42
+2 Spaans      63    17
+3 Geen        67    13</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>count(conditie, niveau_B2)</code>: tel het aantal studenten per combinatie van conditie en niveau. Het resultaat heeft een kolom <code>n</code> met de tellingen.</li>
+<li><code>pivot_wider(...)</code>: zet de tabel in breed formaat.</li>
+<li><code>names_from = niveau_B2</code>: de categorieën van <code>niveau_B2</code> (nee, ja) worden kolomnamen.</li>
+<li><code>values_from = n</code>: de cellen worden gevuld met de tellingen uit de kolom <code>n</code>.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>Elk getal in de tabel heet een <strong>celfrequentie</strong>: 42 studenten in de Engelse conditie haalden B2, 38 niet. Tel je een rij op, dan krijg je een <strong>rijtotaal</strong> (80 studenten per conditie); tel je een kolom op, dan krijg je een <strong>kolomtotaal</strong> (168 studenten haalden B2 niet, 72 wel). Samen heten die totalen de <strong>marginalen</strong>.</p>
+</section>
+<section id="percentages-in-welke-richting" class="level3" data-number="2.2.2">
+<h3 data-number="2.2.2" class="anchored" data-anchor-id="percentages-in-welke-richting"><span class="header-section-number">2.2.2</span> Percentages: in welke richting?</h3>
+<p>In de Engelse conditie haalden 42 studenten B2, in de Spaanse 17. Die getallen kan je hier rechtstreeks vergelijken, omdat elke conditie 80 studenten telt. Meestal zijn groepen niet even groot, en dan zeggen frequenties weinig. Daarom werk je met <strong>percentages</strong>.</p>
+<p>Maar welke percentages? Je kan op drie manieren percenteren: binnen elke rij, binnen elke kolom, of over de hele tabel. De regel is:</p>
+<blockquote class="blockquote">
+<p><strong>Percenteer binnen de categorieën van de onafhankelijke variabele.</strong></p>
+</blockquote>
+<p>Onze vraag is of de conditie (X) een effect heeft op het niveau (Y). Dan wil je weten: <em>welk percentage van de studenten in elke conditie haalde B2?</em> Je percenteert dus binnen elke conditie, en vergelijkt die percentages daarna tussen de condities.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    conditie,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">percentage =</span> <span class="dv">100</span> <span class="sc">*</span> n <span class="sc">/</span> <span class="fu">sum</span>(n)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 x 4
+  conditie niveau_B2     n percentage
+  &lt;fct&gt;    &lt;fct&gt;     &lt;int&gt;      &lt;dbl&gt;
+1 Engels   nee          38       47.5
+2 Engels   ja           42       52.5
+3 Spaans   nee          63       78.8
+4 Spaans   ja           17       21.2
+5 Geen     nee          67       83.8
+6 Geen     ja           13       16.2</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>group_by(conditie)</code>: de volgende stap gebeurt apart voor elke conditie.</li>
+<li><code>mutate(percentage = 100 * n / sum(n))</code>: deel elke telling door het totaal <strong>van die conditie</strong> (<code>sum(n)</code> binnen de groep), en vermenigvuldig met 100.</li>
+<li><code>ungroup()</code>: hef de groepering weer op, zodat ze latere stappen niet beïnvloedt.</li>
+</ul>
+<p>Het <code>group_by()</code> bepaalt dus de richting waarin je percenteert. Laat je het weg, dan deelt <code>sum(n)</code> door alle 240 studenten: dan percenteer je over de hele tabel.</p>
+</div>
+</div>
+</div>
+<p>Wil je dat resultaat als kruistabel, dan voeg je weer <code>pivot_wider()</code> toe. Met <code>round()</code> rond je de percentages af op één decimaal.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    conditie,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">percentage =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> n <span class="sc">/</span> <span class="fu">sum</span>(n), <span class="dv">1</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>n) <span class="sc">|&gt;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_from =</span> niveau_B2,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_from =</span> percentage</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 x 3
+  conditie   nee    ja
+  &lt;fct&gt;    &lt;dbl&gt; &lt;dbl&gt;
+1 Engels    47.5  52.5
+2 Spaans    78.8  21.2
+3 Geen      83.8  16.2</code></pre>
+</div>
+</div>
+<p>In de Engelse conditie haalde meer dan de helft (52.5%) niveau B2, in de Spaanse 21.2% en zonder ondertitels 16.2%. De percentages per rij tellen op tot 100. (17 / 80 is precies 21.25%; R rondt zo’n 5 op het einde af naar het even cijfer, vandaar 21.2.)</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 2.1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p>Een onderzoeker wil weten of het geslacht een effect heeft op het halen van niveau B2. Ze zet <code>geslacht</code> in de rijen en <code>niveau_B2</code> in de kolommen. Percenteert ze per rij of per kolom?</p></li>
+<li><p>Een collega zet dezelfde variabelen net andersom: <code>niveau_B2</code> in de rijen en <code>geslacht</code> in de kolommen. Percenteert hij nu per rij of per kolom?</p></li>
+<li><p>Iemand percenteert per kolom in de tabel van conditie × niveau B2 (conditie in de rijen) en schrijft: “Van de studenten die B2 haalden, zat 58% in de Engelse conditie.” Is die zin juist? Beantwoordt ze de onderzoeksvraag?</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 2.1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p>Geslacht is de onafhankelijke variabele en staat in de rijen: ze percenteert <strong>per rij</strong>.</p></li>
+<li><p>Nu staat geslacht in de kolommen: hij percenteert <strong>per kolom</strong>. De richting hangt dus niet af van rij of kolom, maar van waar de onafhankelijke variabele staat.</p></li>
+<li><p>De zin klopt: 42 van de 72 studenten met B2 zaten in de Engelse conditie, of 58%. Maar ze beantwoordt een andere vraag: <em>waar komen de studenten met B2 vandaan?</em> Dat percentage hangt ook af van hoe groot elke conditie is. De onderzoeksvraag (<em>heeft de conditie een effect?</em>) beantwoord je door per conditie te percenteren.</p></li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="een-kruistabel-in-beeld" class="level3" data-number="2.2.3">
+<h3 data-number="2.2.3" class="anchored" data-anchor-id="een-kruistabel-in-beeld"><span class="header-section-number">2.2.3</span> Een kruistabel in beeld</h3>
+<p>Een gestapeld staafdiagram toont voor elke conditie de verdeling van het niveau. Met <code>position = "fill"</code> loopt elke staaf tot 100%: je vergelijkt dan percentages, net als in de tabel.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  Ondertitels,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> conditie,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> niveau_B2</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="st">"fill"</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels =</span> scales<span class="sc">::</span>percent</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Conditie"</span>,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Percentage studenten"</span>,</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"Niveau B2"</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div id="fig-kruistabel" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-kruistabel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02-kruistabellen_files/figure-html/fig-kruistabel-1.png" class="img-fluid figure-img" width="480">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kruistabel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figuur&nbsp;2.1: Percentage studenten dat niveau B2 haalde, per conditie
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>aes(x = conditie, fill = niveau_B2)</code>: per conditie één staaf; de kleur (<code>fill</code>) volgt het niveau.</li>
+<li><code>geom_bar()</code>: telt zelf het aantal rijen per staaf en per kleur. Je hoeft vooraf niets te tellen.</li>
+<li><code>position = "fill"</code>: stapel de kleuren en rek elke staaf uit tot 1 (100%). Zonder dit argument zie je frequenties.</li>
+<li><code>scale_y_continuous(labels = scales::percent)</code>: toon de y-as als percentages (0.25 wordt 25%).</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="van-steekproef-naar-populatie" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="van-steekproef-naar-populatie"><span class="header-section-number">2.3</span> Van steekproef naar populatie</h2>
+<p>In onze steekproef verschillen de percentages duidelijk. Maar is dat verschil groot genoeg om te besluiten dat er ook in de populatie een verband is? Net als bij de t-test (<a href="03-t-test.html" class="quarto-xref"><span>Hoofdstuk 3</span></a>) formuleren we twee hypothesen:</p>
+<ul>
+<li><strong>H0</strong>: er is in de populatie geen verband tussen conditie en niveau. In elke conditie haalt hetzelfde percentage studenten B2.</li>
+<li><strong>H1</strong>: er is in de populatie wel een verband. Het percentage verschilt tussen minstens twee condities.</li>
+</ul>
+<section id="verwachte-frequenties" class="level3" data-number="2.3.1">
+<h3 data-number="2.3.1" class="anchored" data-anchor-id="verwachte-frequenties"><span class="header-section-number">2.3.1</span> Verwachte frequenties</h3>
+<p>Stel dat H0 juist is. Welke kruistabel zouden we dan verwachten? Over alle studenten samen haalden 72 van de 240 studenten B2, of 30%. Als de conditie geen verschil maakt, verwachten we in elke conditie ook 30%: 0.30 × 80 = 24 studenten met B2. Dat noemen we de <strong>verwachte frequentie</strong>.</p>
+<p><span class="math display">\[
+E = \frac{\text{rijtotaal} \times \text{kolomtotaal}}{N}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> de verwachte frequentie in een cel is het aantal dat je zou verwachten <em>als er geen verband is</em>. Je vindt het door het rijtotaal te vermenigvuldigen met het kolomtotaal, en te delen door het totaal aantal respondenten.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Deel van de formule</th>
+<th>Spreek uit</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(E\)</span></td>
+<td>“E” (van <em>expected</em>)</td>
+<td>de verwachte frequentie in één cel</td>
+</tr>
+<tr class="even">
+<td>rijtotaal</td>
+<td></td>
+<td>het totaal van de rij waarin de cel staat</td>
+</tr>
+<tr class="odd">
+<td>kolomtotaal</td>
+<td></td>
+<td>het totaal van de kolom waarin de cel staat</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(N\)</span></td>
+<td>“grote N”</td>
+<td>het totaal aantal respondenten in de tabel</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stap voor stap, voor de cel Engels / ja.</strong></p>
+<ol type="1">
+<li>Rijtotaal (alle studenten in de Engelse conditie): 80.</li>
+<li>Kolomtotaal (alle studenten die B2 haalden): 72.</li>
+<li>Vermenigvuldigen: 80 × 72 = 5760.</li>
+<li>Delen door het totaal: 5760 / 240 = 24.</li>
+</ol>
+<p>Merk op dat dit hetzelfde is als wat we hierboven deden: 72 / 240 = 30% van de 80 studenten.</p>
+<p><strong>Van formule naar code.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>In de formule</th>
+<th>In de code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>rijtotaal</td>
+<td><code>rijtotaal = sum(geobserveerd)</code> na <code>group_by(conditie)</code></td>
+</tr>
+<tr class="even">
+<td>kolomtotaal</td>
+<td><code>kolomtotaal = sum(geobserveerd)</code> na <code>group_by(niveau_B2)</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(N\)</span></td>
+<td><code>sum(geobserveerd)</code> zonder groepering</td>
+</tr>
+<tr class="even">
+<td>de breukstreep</td>
+<td><code>/</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>verwacht <span class="ot">&lt;-</span> Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    conditie,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">name =</span> <span class="st">"geobserveerd"</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(conditie) <span class="sc">|&gt;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">rijtotaal =</span> <span class="fu">sum</span>(geobserveerd)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(niveau_B2) <span class="sc">|&gt;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">kolomtotaal =</span> <span class="fu">sum</span>(geobserveerd)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">verwacht =</span> rijtotaal <span class="sc">*</span> kolomtotaal <span class="sc">/</span> <span class="fu">sum</span>(geobserveerd)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>verwacht</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 x 6
+  conditie niveau_B2 geobserveerd rijtotaal kolomtotaal verwacht
+  &lt;fct&gt;    &lt;fct&gt;            &lt;int&gt;     &lt;int&gt;       &lt;int&gt;    &lt;dbl&gt;
+1 Engels   nee                 38        80         168       56
+2 Engels   ja                  42        80          72       24
+3 Spaans   nee                 63        80         168       56
+4 Spaans   ja                  17        80          72       24
+5 Geen     nee                 67        80         168       56
+6 Geen     ja                  13        80          72       24</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>count(..., name = "geobserveerd")</code>: tel zoals voorheen, maar noem de kolom met tellingen <code>geobserveerd</code> in plaats van <code>n</code>.</li>
+<li><code>group_by(conditie)</code> + <code>mutate(rijtotaal = ...)</code>: tel per conditie alle studenten op, en zet dat totaal in elke rij van die conditie.</li>
+<li><code>group_by(niveau_B2)</code> + <code>mutate(kolomtotaal = ...)</code>: hetzelfde, nu per niveau. Een nieuwe <code>group_by()</code> vervangt de vorige groepering.</li>
+<li><code>ungroup()</code> + <code>mutate(verwacht = ...)</code>: zonder groepering is <code>sum(geobserveerd)</code> het totaal van de hele tabel (240). Dan pas je de formule toe.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>We verwachten 24 studenten met B2 in elke conditie, maar we observeerden er 42, 17 en 13. Hoe groter de verschillen tussen geobserveerde en verwachte frequenties, hoe minder aannemelijk H0.</p>
+</section>
+<section id="de-chi2-toets" class="level3" data-number="2.3.2">
+<h3 data-number="2.3.2" class="anchored" data-anchor-id="de-chi2-toets"><span class="header-section-number">2.3.2</span> De <span class="math inline">\(\chi^2\)</span>-toets</h3>
+<p>De <strong><span class="math inline">\(\chi^2\)</span>-toets</strong> (spreek uit: “chi-kwadraat”, met een <em>ch</em> zoals in <em>chaos</em>) vat al die verschillen samen in één getal.</p>
+<p><span class="math display">\[
+\chi^2 = \sum \frac{(O - E)^2}{E}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> neem in elke cel het verschil tussen wat je zag en wat je verwachtte. Kwadrateer dat verschil, zodat negatieve en positieve verschillen elkaar niet opheffen. Deel door de verwachte frequentie, zodat een verschil van 10 zwaarder weegt in een cel waar je 20 verwachtte dan in een cel waar je 200 verwachtte. Tel dat op over alle cellen.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Deel van de formule</th>
+<th>Spreek uit</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi^2\)</span></td>
+<td>“chi-kwadraat”</td>
+<td>de toetsingsgrootheid</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sum\)</span></td>
+<td>“de som van”</td>
+<td>tel op over alle cellen van de tabel</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(O\)</span></td>
+<td>“O” (van <em>observed</em>)</td>
+<td>de geobserveerde frequentie in een cel</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(E\)</span></td>
+<td>“E” (van <em>expected</em>)</td>
+<td>de verwachte frequentie in die cel</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\((O - E)^2\)</span></td>
+<td>“O min E, in het kwadraat”</td>
+<td>het verschil, vermenigvuldigd met zichzelf</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stap voor stap.</strong> Per cel:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Cel</th>
+<th><span class="math inline">\(O\)</span></th>
+<th><span class="math inline">\(E\)</span></th>
+<th><span class="math inline">\(O - E\)</span></th>
+<th><span class="math inline">\((O - E)^2\)</span></th>
+<th><span class="math inline">\((O - E)^2 / E\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Engels / nee</td>
+<td>38</td>
+<td>56</td>
+<td>−18</td>
+<td>324</td>
+<td>5.786</td>
+</tr>
+<tr class="even">
+<td>Engels / ja</td>
+<td>42</td>
+<td>24</td>
+<td>18</td>
+<td>324</td>
+<td>13.500</td>
+</tr>
+<tr class="odd">
+<td>Spaans / nee</td>
+<td>63</td>
+<td>56</td>
+<td>7</td>
+<td>49</td>
+<td>0.875</td>
+</tr>
+<tr class="even">
+<td>Spaans / ja</td>
+<td>17</td>
+<td>24</td>
+<td>−7</td>
+<td>49</td>
+<td>2.042</td>
+</tr>
+<tr class="odd">
+<td>Geen / nee</td>
+<td>67</td>
+<td>56</td>
+<td>11</td>
+<td>121</td>
+<td>2.161</td>
+</tr>
+<tr class="even">
+<td>Geen / ja</td>
+<td>13</td>
+<td>24</td>
+<td>−11</td>
+<td>121</td>
+<td>5.042</td>
+</tr>
+</tbody>
+</table>
+<p>Tel de laatste kolom op: 5.786 + 13.500 + 0.875 + 2.042 + 2.161 + 5.042 = 29.41.</p>
+<p>De cel Engels / ja draagt het meest bij: daar wijkt de werkelijkheid het sterkst af van wat je onder H0 zou verwachten.</p>
+<p><strong>Van formule naar code.</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>In de formule</th>
+<th>In de code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\((O - E)^2 / E\)</span></td>
+<td><code>(geobserveerd - verwacht)^2 / verwacht</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sum\)</span></td>
+<td><code>sum(...)</code> in <code>summarise()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>verwacht <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">chi_kwadraat =</span> <span class="fu">sum</span>((geobserveerd <span class="sc">-</span> verwacht)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> verwacht)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 1
+  chi_kwadraat
+         &lt;dbl&gt;
+1         29.4</code></pre>
+</div>
+</div>
+<p>Is 29.41 veel? Dat beoordelen we met de <strong><span class="math inline">\(\chi^2\)</span>-verdeling</strong>: de verdeling van <span class="math inline">\(\chi^2\)</span>-waarden die je zou vinden als H0 juist is. Net als de t-verdeling hangt die af van het aantal vrijheidsgraden. Bij een kruistabel is dat (aantal rijen − 1) × (aantal kolommen − 1), hier (3 − 1) × (2 − 1) = 2. Waarom dat zo is, lees je in <a href="#sec-uitdieping-df-chi" class="quarto-xref"><span>Paragraaf 2.8.1</span></a>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pchisq</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fl">29.41</span>,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">df =</span> <span class="dv">2</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">lower.tail =</span> <span class="cn">FALSE</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4.108655e-07</code></pre>
+</div>
+</div>
+<p><code>lower.tail = FALSE</code> vraagt de kans op een waarde <em>groter dan</em> 29.41. Die kans is kleiner dan 0.001. In tegenstelling tot de t-test kijken we maar naar één kant: <span class="math inline">\(\chi^2\)</span> kan niet negatief zijn, en enkel grote waarden spreken H0 tegen.</p>
+<p>In de praktijk laat je R het rekenwerk doen met <code>chisq.test()</code>. Die functie verwacht een kruistabel zoals <code>table()</code> die maakt. Geef je <code>table()</code> een dataset met twee kolommen, dan maakt die er een kruistabel van.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>kruistabel <span class="ot">&lt;-</span> Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    conditie,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">table</span>()</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>kruistabel</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        niveau_B2
+conditie nee ja
+  Engels  38 42
+  Spaans  63 17
+  Geen    67 13</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(kruistabel)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's Chi-squared test
+
+data:  kruistabel
+X-squared = 29.405, df = 2, p-value = 4.119e-07</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code en de output
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>select(conditie, niveau_B2)</code>: houd enkel de twee variabelen van de kruistabel over. De eerste komt in de rijen, de tweede in de kolommen.</li>
+<li><code>table()</code>: maak er een kruistabel met frequenties van.</li>
+<li><code>chisq.test(kruistabel)</code>: voer de <span class="math inline">\(\chi^2\)</span>-toets uit op die tabel.</li>
+</ul>
+<p>In de output vind je de <span class="math inline">\(\chi^2\)</span>-waarde (<code>X-squared</code>), de vrijheidsgraden (<code>df</code>) en de p-waarde. R schrijft <span class="math inline">\(\chi^2\)</span> als <code>X-squared</code>, omdat de Griekse letter <span class="math inline">\(\chi\)</span> op een gewone X lijkt.</p>
+</div>
+</div>
+</div>
+<p>R vindt dezelfde <span class="math inline">\(\chi^2\)</span>-waarde als wij: <span class="math inline">\(\chi^2\)</span>(2) = 29.41, <em>p</em> &lt; 0.001. We verwerpen H0: er is een verband tussen de conditie en het halen van niveau B2.</p>
+</section>
+<section id="een-voorwaarde-genoeg-verwachte-frequenties" class="level3" data-number="2.3.3">
+<h3 data-number="2.3.3" class="anchored" data-anchor-id="een-voorwaarde-genoeg-verwachte-frequenties"><span class="header-section-number">2.3.3</span> Een voorwaarde: genoeg verwachte frequenties</h3>
+<p>De p-waarde van de <span class="math inline">\(\chi^2\)</span>-toets is enkel betrouwbaar als de verwachte frequenties niet te klein zijn. De vuistregel: <strong>elke verwachte frequentie is minstens 5</strong>. Je vindt ze in het resultaat van <code>chisq.test()</code>, achter <code>$expected</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(kruistabel)<span class="sc">$</span>expected</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        niveau_B2
+conditie nee ja
+  Engels  56 24
+  Spaans  56 24
+  Geen    56 24</code></pre>
+</div>
+</div>
+<p>De kleinste verwachte frequentie is 24: geen probleem. Wat je doet als de voorwaarde niet opgaat, lees je in <a href="#sec-uitdieping-verwacht" class="quarto-xref"><span>Paragraaf 2.8.2</span></a>.</p>
+</section>
+<section id="de-effectgrootte-cramérs-v" class="level3" data-number="2.3.4">
+<h3 data-number="2.3.4" class="anchored" data-anchor-id="de-effectgrootte-cramérs-v"><span class="header-section-number">2.3.4</span> De effectgrootte: Cramér’s <em>V</em></h3>
+<p>Een significante <span class="math inline">\(\chi^2\)</span>-toets zegt dat er <em>een</em> verband is, niet hoe <em>sterk</em> het is. Net als de t-waarde wordt <span class="math inline">\(\chi^2\)</span> groter naarmate je meer respondenten hebt: verdubbel je alle celfrequenties, dan verdubbelt ook <span class="math inline">\(\chi^2\)</span>, terwijl de percentages gelijk blijven. Daarom berekenen we een effectgrootte die niet van de steekproefgrootte afhangt: <strong>Cramér’s <em>V</em></strong>.</p>
+<p><span class="math display">\[
+V = \sqrt{\frac{\chi^2}{N \times (k - 1)}}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> deel <span class="math inline">\(\chi^2\)</span> door het aantal respondenten, zodat de steekproefgrootte er niet meer in zit. Deel ook door het kleinste aantal categorieën min 1, zodat grote en kleine tabellen vergelijkbaar worden. Neem daar de wortel van.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Deel van de formule</th>
+<th>Spreek uit</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi^2\)</span></td>
+<td>“chi-kwadraat”</td>
+<td>de uitkomst van de <span class="math inline">\(\chi^2\)</span>-toets</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(N\)</span></td>
+<td>“grote N”</td>
+<td>het aantal respondenten</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(k\)</span></td>
+<td>“k”</td>
+<td>het aantal rijen of het aantal kolommen, <strong>het kleinste van de twee</strong></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sqrt{\ldots}\)</span></td>
+<td>“de wortel van”</td>
+<td>neem de vierkantswortel</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stap voor stap.</strong></p>
+<ol type="1">
+<li>De tabel heeft 3 rijen en 2 kolommen. Het kleinste is 2, dus <span class="math inline">\(k - 1 = 1\)</span>.</li>
+<li>Noemer: 240 × 1 = 240.</li>
+<li>Delen: 29.41 / 240 = 0.1225.</li>
+<li>Wortel: √0.1225 = 0.35.</li>
+</ol>
+<p><em>V</em> ligt altijd tussen 0 (geen verband) en 1 (perfect verband). Als vuistregel geldt 0.10 als een klein, 0.30 als een middelmatig en 0.50 als een sterk verband. Bij tabellen met meer dan twee rijen én kolommen liggen die grenzen lager.</p>
+<p><strong>Van formule naar code.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>In de formule</th>
+<th>In de code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\chi^2\)</span></td>
+<td><code>toets$statistic</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(N\)</span></td>
+<td><code>n_totaal &lt;- sum(kruistabel)</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(k\)</span></td>
+<td><code>k &lt;- min(dim(kruistabel))</code>: het kleinste van het aantal rijen en kolommen</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\sqrt{\ldots}\)</span></td>
+<td><code>sqrt(...)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>toets <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(kruistabel)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>n_totaal <span class="ot">&lt;-</span> <span class="fu">sum</span>(kruistabel)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">min</span>(<span class="fu">dim</span>(kruistabel))</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  toets<span class="sc">$</span>statistic <span class="sc">/</span> (n_totaal <span class="sc">*</span> (k <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>X-squared 
+0.3500283 </code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>toets &lt;- chisq.test(kruistabel)</code>: bewaar het resultaat van de toets, zodat je er onderdelen uit kan halen.</li>
+<li><code>toets$statistic</code>: haal de <span class="math inline">\(\chi^2\)</span>-waarde uit dat resultaat. Met <code>$</code> haal je een onderdeel uit een object.</li>
+<li><code>n_totaal &lt;- sum(kruistabel)</code>: tel alle celfrequenties op; dat is <em>N</em>.</li>
+<li><code>k &lt;- min(dim(kruistabel))</code>: <code>dim()</code> geeft het aantal rijen en kolommen (hier 3 en 2), <code>min()</code> neemt het kleinste.</li>
+<li>Door <em>N</em> en <em>k</em> eerst een naam te geven, blijft de laatste regel kort en lijkt hij op de formule.</li>
+</ul>
+<p>R toont boven het resultaat het woord <code>X-squared</code>: dat is gewoon de naam die het getal uit <code>toets$statistic</code> meekreeg. Het getal zelf is Cramér’s <em>V</em>.</p>
+</div>
+</div>
+</div>
+<p>Cramér’s <em>V</em> is 0.35: een middelmatig sterk verband.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Zo rapporteer je
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In de Engelse conditie haalde 52.5% van de studenten niveau B2, tegenover 21.2% in de Spaanse conditie en 16.2% zonder ondertitels. Er is een significant verband tussen de conditie en het halen van niveau B2, <span class="math inline">\(\chi^2\)</span>(2, <em>N</em> = 240) = 29.41, <em>p</em> &lt; 0.001, Cramér’s <em>V</em> = 0.35.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 2.2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Gebruik <code>Ondertitels</code>.</p>
+<ol type="a">
+<li><p>Is er een verband tussen de voorkennis (<code>voorkennis</code>) en het halen van niveau B2? Maak een kruistabel met percentages, voer een <span class="math inline">\(\chi^2\)</span>-toets uit, en bereken Cramér’s <em>V</em>.</p></li>
+<li><p>Is er een verband tussen het geslacht (<code>geslacht</code>) en het halen van niveau B2?</p></li>
+</ol>
+<p>Voeg bij beide toetsen het argument <code>correct = FALSE</code> toe aan <code>chisq.test()</code>. Waarom, lees je in <a href="#sec-uitdieping-yates" class="quarto-xref"><span>Paragraaf 2.8.3</span></a>.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 2.2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a) Voorkennis</strong></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    voorkennis,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(voorkennis) <span class="sc">|&gt;</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">percentage =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> n <span class="sc">/</span> <span class="fu">sum</span>(n), <span class="dv">1</span>)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>n) <span class="sc">|&gt;</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_from =</span> niveau_B2,</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_from =</span> percentage</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 x 3
+  voorkennis   nee    ja
+  &lt;fct&gt;      &lt;dbl&gt; &lt;dbl&gt;
+1 laag        90.8   9.2
+2 hoog        49.2  50.8</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>kruistabel_vk <span class="ot">&lt;-</span> Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    voorkennis,</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">table</span>()</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>toets_vk <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  kruistabel_vk,</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">correct =</span> <span class="cn">FALSE</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>toets_vk</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's Chi-squared test
+
+data:  kruistabel_vk
+X-squared = 49.603, df = 1, p-value = 1.882e-12</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>toets_vk<span class="sc">$</span>expected</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          niveau_B2
+voorkennis nee ja
+      laag  84 36
+      hoog  84 36</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>n_totaal <span class="ot">&lt;-</span> <span class="fu">sum</span>(kruistabel_vk)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">min</span>(<span class="fu">dim</span>(kruistabel_vk))</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  toets_vk<span class="sc">$</span>statistic <span class="sc">/</span> (n_totaal <span class="sc">*</span> (k <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>X-squared 
+0.4546206 </code></pre>
+</div>
+</div>
+<p>Van de studenten met hoge voorkennis haalde 50.8% niveau B2, van de studenten met lage voorkennis 9.2%. Alle verwachte frequenties zijn groter dan 5. Het verband is significant en sterk, <span class="math inline">\(\chi^2\)</span>(1, <em>N</em> = 240) = 49.60, <em>p</em> &lt; 0.001, Cramér’s <em>V</em> = 0.45.</p>
+<p><strong>b) Geslacht</strong></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>kruistabel_gs <span class="ot">&lt;-</span> Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    geslacht,</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">table</span>()</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>kruistabel_gs</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        niveau_B2
+geslacht nee  ja
+   vrouw 110  41
+   man    58  31</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>toets_gs <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  kruistabel_gs,</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">correct =</span> <span class="cn">FALSE</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>toets_gs</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's Chi-squared test
+
+data:  kruistabel_gs
+X-squared = 1.5724, df = 1, p-value = 0.2099</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>n_totaal <span class="ot">&lt;-</span> <span class="fu">sum</span>(kruistabel_gs)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">min</span>(<span class="fu">dim</span>(kruistabel_gs))</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  toets_gs<span class="sc">$</span>statistic <span class="sc">/</span> (n_totaal <span class="sc">*</span> (k <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> X-squared 
+0.08094226 </code></pre>
+</div>
+</div>
+<p>Van de vrouwen haalde 27.2% (41 van 151) niveau B2, van de mannen 34.8% (31 van 89). Dat verschil is niet significant, <span class="math inline">\(\chi^2\)</span>(1, <em>N</em> = 240) = 1.57, <em>p</em> = 0.210, Cramér’s <em>V</em> = 0.08. We hebben geen evidentie voor een verband tussen geslacht en het halen van B2.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="stappenplan" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="stappenplan"><span class="header-section-number">2.4</span> Stappenplan</h2>
+<ol type="1">
+<li><strong>Teken</strong> de onderzoeksvraag: welke variabele is onafhankelijk, welke afhankelijk?</li>
+<li><strong>Maak de kruistabel</strong> met frequenties (<code>count()</code> + <code>pivot_wider()</code>).</li>
+<li><strong>Percenteer binnen de categorieën van de onafhankelijke variabele</strong> (<code>group_by(X)</code> + <code>mutate(percentage = 100 * n / sum(n))</code>), en vergelijk die percentages. Toon ze eventueel in een grafiek (<code>geom_bar(position = "fill")</code>).</li>
+<li><strong>Voer de <span class="math inline">\(\chi^2\)</span>-toets uit</strong>: <code>table()</code> + <code>chisq.test()</code>. Gebruik bij een 2 × 2-tabel <code>correct = FALSE</code>.</li>
+<li><strong>Controleer de verwachte frequenties</strong> (<code>$expected</code>): zijn ze allemaal minstens 5?</li>
+<li><strong>Bereken Cramér’s <em>V</em></strong>.</li>
+<li><strong>Rapporteer</strong> de percentages, <span class="math inline">\(\chi^2\)</span> met vrijheidsgraden en <em>N</em>, <em>p</em> en <em>V</em>.</li>
+</ol>
+</section>
+<section id="in-een-andere-context" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="in-een-andere-context"><span class="header-section-number">2.5</span> In een andere context</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 2.3: veiligheid
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Een politiezone bevroeg 500 inwoners. Ze wil weten of de woonbuurt samenhangt met de kans om in het voorbije jaar slachtoffer te zijn geweest van fietsdiefstal. De onderzoekers geven enkel de tellingen door (fictieve gegevens):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Woonbuurt</th>
+<th>Slachtoffer</th>
+<th>Geen slachtoffer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>centrum</td>
+<td>48</td>
+<td>152</td>
+</tr>
+<tr class="even">
+<td>rand</td>
+<td>30</td>
+<td>170</td>
+</tr>
+<tr class="odd">
+<td>landelijk</td>
+<td>12</td>
+<td>88</td>
+</tr>
+</tbody>
+</table>
+<p>Je hebt dus geen dataset met één rij per inwoner, maar enkel de tabel. Typ de tellingen in met <code>tribble()</code> en maak er een kruistabel van met <code>xtabs()</code>:</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>diefstal <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>woonbuurt, <span class="sc">~</span>slachtoffer, <span class="sc">~</span>n,</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"centrum"</span>,   <span class="st">"ja"</span>,         <span class="dv">48</span>,</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"centrum"</span>,   <span class="st">"nee"</span>,       <span class="dv">152</span>,</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"rand"</span>,      <span class="st">"ja"</span>,         <span class="dv">30</span>,</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"rand"</span>,      <span class="st">"nee"</span>,       <span class="dv">170</span>,</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"landelijk"</span>, <span class="st">"ja"</span>,         <span class="dv">12</span>,</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"landelijk"</span>, <span class="st">"nee"</span>,        <span class="dv">88</span></span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">woonbuurt =</span> <span class="fu">factor</span>(woonbuurt, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"centrum"</span>, <span class="st">"rand"</span>, <span class="st">"landelijk"</span>))</span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>kruistabel_diefstal <span class="ot">&lt;-</span> <span class="fu">xtabs</span>(</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>  n <span class="sc">~</span> woonbuurt <span class="sc">+</span> slachtoffer,</span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> diefstal</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Volg vanaf daar het stappenplan. Wat besluit je?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 2.3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>diefstal <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>woonbuurt, <span class="sc">~</span>slachtoffer, <span class="sc">~</span>n,</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"centrum"</span>,   <span class="st">"ja"</span>,         <span class="dv">48</span>,</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"centrum"</span>,   <span class="st">"nee"</span>,       <span class="dv">152</span>,</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"rand"</span>,      <span class="st">"ja"</span>,         <span class="dv">30</span>,</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"rand"</span>,      <span class="st">"nee"</span>,       <span class="dv">170</span>,</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"landelijk"</span>, <span class="st">"ja"</span>,         <span class="dv">12</span>,</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"landelijk"</span>, <span class="st">"nee"</span>,        <span class="dv">88</span></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">woonbuurt =</span> <span class="fu">factor</span>(woonbuurt, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"centrum"</span>, <span class="st">"rand"</span>, <span class="st">"landelijk"</span>))</span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>diefstal <span class="sc">|&gt;</span></span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(woonbuurt) <span class="sc">|&gt;</span></span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">percentage =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> n <span class="sc">/</span> <span class="fu">sum</span>(n), <span class="dv">1</span>)</span>
+<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb40-19"><a href="#cb40-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 x 4
+  woonbuurt slachtoffer     n percentage
+  &lt;fct&gt;     &lt;chr&gt;       &lt;dbl&gt;      &lt;dbl&gt;
+1 centrum   ja             48         24
+2 centrum   nee           152         76
+3 rand      ja             30         15
+4 rand      nee           170         85
+5 landelijk ja             12         12
+6 landelijk nee            88         88</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>kruistabel_diefstal <span class="ot">&lt;-</span> <span class="fu">xtabs</span>(</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  n <span class="sc">~</span> woonbuurt <span class="sc">+</span> slachtoffer,</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> diefstal</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>toets_diefstal <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(kruistabel_diefstal)</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>toets_diefstal</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's Chi-squared test
+
+data:  kruistabel_diefstal
+X-squared = 8.5366, df = 2, p-value = 0.01401</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>toets_diefstal<span class="sc">$</span>expected</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           slachtoffer
+woonbuurt   ja nee
+  centrum   36 164
+  rand      36 164
+  landelijk 18  82</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>n_totaal <span class="ot">&lt;-</span> <span class="fu">sum</span>(kruistabel_diefstal)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">min</span>(<span class="fu">dim</span>(kruistabel_diefstal))</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>  toets_diefstal<span class="sc">$</span>statistic <span class="sc">/</span> (n_totaal <span class="sc">*</span> (k <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>X-squared 
+0.1306643 </code></pre>
+</div>
+</div>
+<p>Omdat de dataset al tellingen bevat, gebruiken we <code>group_by()</code> + <code>mutate()</code> meteen, zonder <code>count()</code>. <code>xtabs(n ~ woonbuurt + slachtoffer)</code> maakt een kruistabel waarin de cellen de waarden uit <code>n</code> krijgen.</p>
+<p>In het centrum werd 24.0% van de inwoners slachtoffer van fietsdiefstal, in de rand 15.0% en op het platteland 12.0%. Alle verwachte frequenties zijn groter dan 5 (de kleinste is 18). Het verband is significant maar zwak, <span class="math inline">\(\chi^2\)</span>(2, <em>N</em> = 500) = 8.54, <em>p</em> = 0.014, Cramér’s <em>V</em> = 0.13.</p>
+<p>Let op met causale taal: de woonbuurt werd niet willekeurig toegewezen. Er kunnen andere verschillen tussen de buurten meespelen, zoals hoeveel mensen er een fiets hebben.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="code-lezen" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="code-lezen"><span class="header-section-number">2.6</span> Code lezen</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 2.4: voorspel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Voorspel, zonder de code uit te voeren: hoeveel rijen heeft het resultaat, en waarom zijn de percentages anders dan in de tabel in dit hoofdstuk?</p>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    conditie,</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(niveau_B2) <span class="sc">|&gt;</span></span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">percentage =</span> <span class="dv">100</span> <span class="sc">*</span> n <span class="sc">/</span> <span class="fu">sum</span>(n)</span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 2.4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Het resultaat heeft zes rijen: één per combinatie van conditie en niveau. Maar er wordt gegroepeerd per <strong>niveau</strong>, niet per conditie. De percentages tellen dus op tot 100 binnen “ja” en binnen “nee”. Je leest: <em>van de studenten die B2 haalden, zat 58.3% in de Engelse conditie</em>. Dat is percenteren in de verkeerde richting voor onze onderzoeksvraag (zie oefening 2.1c).</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>    conditie,</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(niveau_B2) <span class="sc">|&gt;</span></span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">percentage =</span> <span class="dv">100</span> <span class="sc">*</span> n <span class="sc">/</span> <span class="fu">sum</span>(n)</span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 x 4
+# Groups:   niveau_B2 [2]
+  conditie niveau_B2     n percentage
+  &lt;fct&gt;    &lt;fct&gt;     &lt;int&gt;      &lt;dbl&gt;
+1 Engels   nee          38       22.6
+2 Engels   ja           42       58.3
+3 Spaans   nee          63       37.5
+4 Spaans   ja           17       23.6
+5 Geen     nee          67       39.9
+6 Geen     ja           13       18.1</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 2.5: zoek de fout
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Deze code moet per conditie het percentage studenten geven dat B2 haalde. De code werkt zonder foutmelding, maar de percentages zijn veel te klein. Waar zit de fout?</p>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>    conditie,</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>    niveau_B2</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">percentage =</span> <span class="dv">100</span> <span class="sc">*</span> n <span class="sc">/</span> <span class="fu">sum</span>(n)</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(niveau_B2 <span class="sc">==</span> <span class="st">"ja"</span>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 2.5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Er ontbreekt <code>group_by(conditie)</code> vóór <code>mutate()</code>. Nu deelt <code>sum(n)</code> door alle 240 studenten, en krijg je bijvoorbeeld 42 / 240 = 17.5% voor de Engelse conditie, in plaats van 42 / 80 = 52.5%. Zo percenteer je over de hele tabel. Ook hier helpt enkel lezen: R ziet geen fout.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="werken-met-ai" class="level2" data-number="2.7">
+<h2 data-number="2.7" class="anchored" data-anchor-id="werken-met-ai"><span class="header-section-number">2.7</span> Werken met AI</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 2.6: laat AI de code schrijven, en controleer ze
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Geef een AI-assistent naar keuze deze prompt:</li>
+</ol>
+<pre class="text"><code>Ik werk in R met de tidyverse. Mijn dataset heet Ondertitels en bevat
+onder meer de factor voorkennis (laag, hoog) en de factor niveau_B2
+(nee, ja). Ik wil weten of de voorkennis een effect heeft op het halen
+van niveau B2.
+Schrijf code die:
+1. een kruistabel maakt met de juiste percentages;
+2. een chi-kwadraattoets uitvoert;
+3. Cramér's V berekent.
+Zet elke functie en elk argument op een eigen regel, en gebruik de
+native pipe |&gt;. Gebruik geen andere packages dan de tidyverse.</code></pre>
+<ol start="2" type="1">
+<li>Controleer de code met deze vragen:
+<ul>
+<li>Percenteert de code binnen de categorieën van <code>voorkennis</code>? Zoek het <code>group_by()</code> (of het argument <code>margin</code> als de AI <code>prop.table()</code> gebruikt).</li>
+<li>Gebruikt de AI toch een ander package (bijvoorbeeld <code>janitor</code> of <code>rcompanion</code>)? Is dat geïnstalleerd op jouw pc?</li>
+<li>Staat <code>correct = FALSE</code> in de <span class="math inline">\(\chi^2\)</span>-toets? Wat verandert er als je het weglaat?</li>
+<li>Klopt de formule voor Cramér’s <em>V</em>: deelt ze door <em>N</em> × (<em>k</em> − 1)?</li>
+</ul></li>
+<li>Voer de code uit en vergelijk met respons 2.2a.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 2.6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>AI-assistenten schrijven vaak <code>prop.table(table(...))</code> zonder <code>margin</code>-argument: dan percenteer je over de hele tabel, zoals in oefening 2.5. Met <code>margin = 1</code> percenteer je per rij, met <code>margin = 2</code> per kolom. Een andere veelvoorkomende fout is een Cramér’s <em>V</em> zonder wortel, of met <em>k</em> het <em>grootste</em> in plaats van het kleinste aantal categorieën. Voor deze 2 × 2-tabel maakt dat laatste geen verschil, voor een 3 × 2-tabel wel.</p>
+<p>Laat de AI ook uitleggen waarom ze een bepaald package kiest. Code die werkt op de pc van de AI, werkt niet noodzakelijk op de jouwe.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Verder oefenen
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><a href="https://statb-2026-2027.netlify.app/Zelftest_kruistabellen.html">Online oefeningen kruistabellen</a>: interactieve oefeningen in je browser.</li>
+<li><a href="https://statb-2026-2027.netlify.app/Extra/Code_lezen.html">Code lezen</a>: meer over code regel per regel lezen.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="sec-uitdiepingen-kruistabellen" class="level2" data-number="2.8">
+<h2 data-number="2.8" class="anchored" data-anchor-id="sec-uitdiepingen-kruistabellen"><span class="header-section-number">2.8</span> Uitdiepingen</h2>
+<p>Deze uitdiepingen heb je niet nodig om de rest van het hoofdstuk te volgen. Ze zijn er voor wie wil begrijpen <em>waarom</em> iets zo berekend wordt.</p>
+<section id="sec-uitdieping-df-chi" class="level3" data-number="2.8.1">
+<h3 data-number="2.8.1" class="anchored" data-anchor-id="sec-uitdieping-df-chi"><span class="header-section-number">2.8.1</span> Vrijheidsgraden in een kruistabel</h3>
+<p>In <a href="03-t-test.html#sec-uitdieping-df" class="quarto-xref"><span>Paragraaf 3.8.1</span></a> zagen we dat vrijheidsgraden tellen hoeveel getallen “vrij” kunnen variëren, als je bepaalde totalen al kent. Bij een kruistabel ken je de marginalen: de rij- en kolomtotalen.</p>
+<p>Neem onze 3 × 2-tabel. In elke rij is het totaal 80. Vul je in de rij Engels het aantal “ja” in (42), dan ligt het aantal “nee” vast: 80 − 42 = 38. Per rij is er dus maar één vrij getal. Bovendien is het kolomtotaal van “ja” gekend (72). Vul je “ja” in voor Engels (42) en Spaans (17), dan ligt “ja” voor Geen vast: 72 − 42 − 17 = 13. Van de zes cellen kan je er dus maar twee vrij kiezen: alle andere volgen uit de marginalen.</p>
+<p>Dat is precies (aantal rijen − 1) × (aantal kolommen − 1) = (3 − 1) × (2 − 1) = 2.</p>
+</section>
+<section id="sec-uitdieping-verwacht" class="level3" data-number="2.8.2">
+<h3 data-number="2.8.2" class="anchored" data-anchor-id="sec-uitdieping-verwacht"><span class="header-section-number">2.8.2</span> Te kleine verwachte frequenties</h3>
+<p>De <span class="math inline">\(\chi^2\)</span>-verdeling is een benadering. Ze werkt goed als de verwachte frequenties groot genoeg zijn, en minder goed als ze klein zijn: de p-waarde kan dan te optimistisch uitvallen. Daarom de vuistregel van minstens 5.</p>
+<p>Wat als die voorwaarde niet opgaat?</p>
+<ul>
+<li><strong>Voeg categorieën samen</strong>, als dat inhoudelijk zinvol is. Zo kan je “landelijk” en “rand” samennemen als “buiten het centrum”. Met <code>fct_collapse()</code> gaat dat eenvoudig.</li>
+<li><strong>Gebruik Fishers exacte toets</strong>: <code>fisher.test(kruistabel)</code>. Die berekent de p-waarde exact, zonder benadering. Bij grote tabellen kan dat lang duren.</li>
+</ul>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(kruistabel_gs)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Fisher's Exact Test for Count Data
+
+data:  kruistabel_gs
+p-value = 0.2439
+alternative hypothesis: true odds ratio is not equal to 1
+95 percent confidence interval:
+ 0.7811701 2.6149440
+sample estimates:
+odds ratio 
+   1.43173 </code></pre>
+</div>
+</div>
+<p>Voor het verband tussen geslacht en niveau B2 geeft Fishers toets <em>p</em> = 0.244, vergelijkbaar met de <span class="math inline">\(\chi^2\)</span>-toets (<em>p</em> = 0.210). Bij grote verwachte frequenties liggen beide dicht bij elkaar.</p>
+</section>
+<section id="sec-uitdieping-yates" class="level3" data-number="2.8.3">
+<h3 data-number="2.8.3" class="anchored" data-anchor-id="sec-uitdieping-yates"><span class="header-section-number">2.8.3</span> De continuïteitscorrectie van Yates</h3>
+<p>Bij een 2 × 2-tabel past <code>chisq.test()</code> standaard een correctie toe: de <strong>continuïteitscorrectie van Yates</strong>. Ze trekt in elke cel 0.5 af van |O − E| voor je kwadrateert. Daardoor wordt <span class="math inline">\(\chi^2\)</span> wat kleiner en de toets wat strenger.</p>
+<p>De correctie werd bedacht in een tijd zonder computers, om de <span class="math inline">\(\chi^2\)</span>-verdeling beter te laten aansluiten bij kleine tabellen. Vandaag vinden veel statistici ze overbodig en te streng: wie twijfelt over kleine frequenties, gebruikt beter Fishers exacte toets. In dit boek gebruiken we daarom <code>correct = FALSE</code>, zodat je <span class="math inline">\(\chi^2\)</span> zelf kan narekenen met de formule. Zie je in een output <code>with Yates' continuity correction</code>, dan weet je dat de correctie toegepast is.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(kruistabel_vk)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's Chi-squared test with Yates' continuity correction
+
+data:  kruistabel_vk
+X-squared = 47.639, df = 1, p-value = 5.124e-12</code></pre>
+</div>
+</div>
+<p>Met correctie is <span class="math inline">\(\chi^2\)</span> voor de voorkennis 47.64 in plaats van 49.60. De conclusie verandert niet.</p>
+</section>
+</section>
+<section id="functies-in-dit-hoofdstuk" class="level2" data-number="2.9">
+<h2 data-number="2.9" class="anchored" data-anchor-id="functies-in-dit-hoofdstuk"><span class="header-section-number">2.9</span> Functies in dit hoofdstuk</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Functie</th>
+<th>Package</th>
+<th>Doel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>count()</code></td>
+<td>tidyverse (dplyr)</td>
+<td>het aantal rijen per combinatie van categorieën tellen</td>
+</tr>
+<tr class="even">
+<td><code>pivot_wider()</code></td>
+<td>tidyverse (tidyr)</td>
+<td>een lange tabel omzetten naar een kruistabel</td>
+</tr>
+<tr class="odd">
+<td><code>group_by()</code> + <code>mutate()</code></td>
+<td>tidyverse (dplyr)</td>
+<td>percentages berekenen binnen elke groep</td>
+</tr>
+<tr class="even">
+<td><code>round()</code></td>
+<td>basis-R</td>
+<td>afronden</td>
+</tr>
+<tr class="odd">
+<td><code>geom_bar(position = "fill")</code></td>
+<td>tidyverse (ggplot2)</td>
+<td>gestapeld staafdiagram met percentages</td>
+</tr>
+<tr class="even">
+<td><code>tribble()</code></td>
+<td>tidyverse (tibble)</td>
+<td>een kleine tabel intypen, rij per rij</td>
+</tr>
+<tr class="odd">
+<td><code>table()</code></td>
+<td>basis-R</td>
+<td>kruistabel van twee kolommen</td>
+</tr>
+<tr class="even">
+<td><code>xtabs(n ~ a + b, data = )</code></td>
+<td>basis-R</td>
+<td>kruistabel uit een tabel met tellingen</td>
+</tr>
+<tr class="odd">
+<td><code>chisq.test()</code></td>
+<td>basis-R</td>
+<td><span class="math inline">\(\chi^2\)</span>-toets; <code>$expected</code> geeft de verwachte frequenties</td>
+</tr>
+<tr class="even">
+<td><code>pchisq()</code></td>
+<td>basis-R</td>
+<td>kans in de <span class="math inline">\(\chi^2\)</span>-verdeling</td>
+</tr>
+<tr class="odd">
+<td><code>fisher.test()</code></td>
+<td>basis-R</td>
+<td>exacte toets bij kleine verwachte frequenties</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Gekopieerd!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Gekopieerd!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./01-analysetechniek.html" class="pagination-link" aria-label="De keuze van de meest gepaste analysetechniek">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">De keuze van de meest gepaste analysetechniek</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./03-t-test.html" class="pagination-link" aria-label="De t-test">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">De t-test</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

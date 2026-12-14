@@ -1,0 +1,58 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Bivariate en multivariate statistiek"
+  subtitle: "Cursus Statistiek B, met toepassingen in R (werkversie)"
+  author:
+    - Sven De Maeyer
+    - Sofie Vermeiren
+  date: today
+  date-format: "D MMMM YYYY"
+  language: nl
+  chapters:
+    - index.qmd
+    - 00-aan-de-slag.qmd
+    - 01-analysetechniek.qmd
+    - 02-kruistabellen.qmd
+    - 03-t-test.qmd
+    - 04-anova.qmd
+    - 05-correlatie.qmd
+    - 06-bivariate-regressie.qmd
+    - 07-assumpties.qmd
+    - 08-meervoudige-regressie.qmd
+    - 09-lingua-franca.qmd
+  appendices:
+    - 98-ondertitelstudie.qmd
+    - 99-functies.qmd
+  site-url: https://sdemaeyer2.github.io/statb-cursus/
+  repo-url: https://github.com/Sdemaeyer2/statb-cursus
+  repo-actions: []
+  downloads: [pdf]
+
+lang: nl
+
+execute:
+  echo: true
+  warning: false
+  message: false
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    code-copy: true
+    code-overflow: wrap
+    callout-appearance: default
+  pdf:
+    documentclass: scrreprt
+    papersize: a4
+    fontsize: 11pt
+    geometry:
+      - margin=2.5cm
+    toc: true
+    number-sections: true
+    colorlinks: true
+    code-block-bg: "#f5f5f5"
+    callout-appearance: default

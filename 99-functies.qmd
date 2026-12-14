@@ -1,0 +1,35 @@
+# Van de oude naar de nieuwe code {#sec-functies}
+
+Het Open Leerpakket (OLP, 2012), dat tot vorig jaar in Statistiek B gebruikt werd, werkte met een eigen functiebestand, *OLP Functies.R*. Die functies zijn niet meer nodig. Deze tabel helpt wie nog met oud materiaal werkt.
+
+| Oude functie (OLP Functies.R) | Nieuwe aanpak | Hoofdstuk |
+|---|---|---|
+| `tapply(y, x, mean)` | `group_by(x)` + `summarise(gemiddelde = mean(y))` | 3 |
+| `betr.interval()` | `summarise()` met *gemiddelde ± qt() × se* | 3 |
+| `errorbar(y ~ x)`, `errorbar2(y1, y2)` | `ggplot()` + `geom_pointrange()` | 3 |
+| `d(y, x)` | verschil gedeeld door de gepoolde standaardafwijking, met `summarise()` | 3 |
+| `dpaired(t, n)` | gemiddeld verschil gedeeld door de standaardafwijking van de verschillen | 3 |
+| `leveneTest(y, x)` | `leveneTest(y ~ x, data = ...)` (package `car`) | 3, 4 |
+| `summary(lm(...))` en `plot(lm(...))` | `tidy()`, `glance()` en `augment()` (package `broom`), `check_*()` (package `performance`) | 6, 7 |
+| `t.test(Data$y ~ Data$x)` | `t.test(y ~ x, data = Data)` | 3 |
+| `freqtabel()` | `count()` | 2 |
+| `kruistabel.kolom()`, `kruistabel.rij()` | `count()` + `group_by()` + `mutate(percentage = 100 * n / sum(n))` + `pivot_wider()` | 2 |
+| `chi.kwadraat.test()` | `table()` + `chisq.test()` | 2 |
+| `cv.test()` | Cramér's *V* zelf berekenen uit `chisq.test()` | 2 |
+| `etasq()` | `tidy(aov(...))` en `sumsq[1] / sum(sumsq)` | 4 |
+| `bonferroni()` | `pairwise.t.test(..., p.adjust.method = "bonferroni")` | 4 |
+| `cor.prob()` | `corr.test()` (package `psych`) | 5 |
+| `standaardfout()` | `sd(x) / sqrt(n())` in `summarise()` | 3 |
+| `gemabsafw()`, `interkwartiel()`, `reikwijdte()` | `mean(abs(x - mean(x)))`, `IQR()`, `range()` in `summarise()` | |
+| `zscore()` | `scale()` of `(x - mean(x)) / sd(x)` | 8, 9 |
+| `plotCI()`, `effectplot()` | `ggplot()` met `geom_pointrange()`, of `geom_smooth(method = "lm")` met `colour` | 3, 4, 9 |
+| `Anova()`, `linearHypothesis()` (kopieën uit `car`) | rechtstreeks uit het package `car` | |
+| `scatterplot(y ~ x \| groep)` (package `car`) | `ggplot()` + `geom_point()` + `geom_smooth(method = "lm")` | 5, 6, 9 |
+
+::: callout-note
+## Kleine verschillen met het OLP
+
+- **Cohen's *d***: het OLP deelde door het gemiddelde van beide standaardafwijkingen. Deze cursus gebruikt de gepoolde standaardafwijking, de gangbare definitie. Bij ongeveer even grote groepen is het verschil verwaarloosbaar.
+- **Betrouwbaarheidsintervallen**: `betr.interval()` gebruikte de normaalverdeling (*z* = 1.96). Deze cursus gebruikt de t-verdeling, wat bij kleine groepen iets bredere en correctere intervallen geeft; bij 12 respondenten is een 95%-interval met de t-verdeling ongeveer 12% breder.
+- **Datasets**: het leidende voorbeeld is nu de (gesimuleerde) ondertitelstudie (zie @sec-ondertitelstudie). De databestanden bevatten enkel data, geen functies meer.
+:::

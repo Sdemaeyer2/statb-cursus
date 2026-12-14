@@ -1,0 +1,427 @@
+# De keuze van de meest gepaste analysetechniek {#sec-analysetechniek}
+
+```{r}
+#| include: false
+library(tidyverse)
+source("R/teken_model.R")
+load("data/Ondertitels.RData")
+
+model <- function(...) teken_model(...)
+kwant <- "kwant"; kwal2 <- "kwal2"; kwal3 <- "kwal3"
+```
+
+::: callout-note
+## Doelstellingen
+
+Na dit hoofdstuk
+
+- kan je uit een onderzoeksvraag de variabelen afleiden en hun meetniveau bepalen;
+- ken je het verschil tussen samenhang (een niet-causaal verband) en een causaal verband;
+- kan je uitleggen wat een controlevariabele, een interactie-effect en een tussenliggende variabele is;
+- kan je een onderzoeksvraag schematisch tekenen;
+- kan je voor een onderzoeksvraag de meest gepaste analysetechniek kiezen;
+- kan je in R aflezen welk type een variabele heeft.
+:::
+
+Dit boek behandelt technieken om verbanden tussen **twee** variabelen (bivariate analyse) of **meer dan twee** variabelen (multivariate analyse) te onderzoeken. Voor je een analyse uitvoert, moet je weten welke techniek bij je onderzoeksvraag past. Dat is de vraag van dit hoofdstuk. We werken in drie stappen:
+
+1. Welke **variabelen** zitten er in de onderzoeksvraag, en wat is hun **meetniveau**?
+2. Welk **verband** veronderstelt de vraag tussen die variabelen? We tekenen het.
+3. Welke **techniek** past bij die tekening?
+
+We starten telkens bij de ondertitelstudie, het leidende voorbeeld van dit boek (zie @sec-ondertitelstudie). Daarna oefen je met voorbeelden uit andere contexten.
+
+::: callout-tip
+## De ondertitelstudie in het kort
+
+36 studenten keken 26 weken lang *Friends* met Engelse, met Spaanse of zonder ondertitels. Bij het begin, halfweg en op het einde werd hun **fluency** in het Engels gemeten. In een groter vervolgonderzoek (240 studenten) werden ook hun **voorkennis** (laag/hoog), **geslacht**, **motivatie**, het aantal uren **Engelstalige media** dat ze thuis kijken, en het halen van **niveau B2** (ja/nee) bevraagd.
+:::
+
+## Variabelen en hun meetniveau {#sec-meetniveau}
+
+Een onderzoeksvraag bevat altijd twee of meer **variabelen**: kenmerken waarop onderzoekseenheden van elkaar verschillen. Elke variabele heeft een **meetniveau**. Voor de keuze van een techniek is vooral het onderscheid tussen **kwalitatieve** en **kwantitatieve** variabelen belangrijk.
+
+| Meetniveau | Kenmerk | Soort | Voorbeeld in de ondertitelstudie |
+|---|---|---|---|
+| nominaal | categorieën zonder volgorde | kwalitatief | `conditie` (Engels, Spaans, Geen), `geslacht` |
+| ordinaal | categorieën met een volgorde | kwalitatief | `voorkennis` (laag, hoog) |
+| interval | getallen met een vaste eenheid, zonder echt nulpunt | kwantitatief | `fluency`, `motivatie` |
+| ratio | getallen met een vaste eenheid én een echt nulpunt | kwantitatief | `media_uren` (0 uur is echt "geen") |
+
+: Meetniveaus en hun soort {#tbl-meetniveaus}
+
+Bij kwalitatieve variabelen tellen we bovendien hoeveel categorieën er zijn: **twee** (bv. B2 gehaald: ja/nee) of **meer dan twee** (bv. de drie condities). Ook dat bepaalt de keuze van de techniek.
+
+Om onderzoeksvragen te tekenen, spreken we af:
+
+```{r}
+#| echo: false
+#| fig-height: 1.6
+#| fig-width: 7
+#| label: fig-tekenconventie
+#| fig-cap: "Tekenconventie: een kwantitatieve variabele, een kwalitatieve variabele met twee categorieën en een kwalitatieve variabele met meer dan twee categorieën"
+model(
+  data.frame(
+    naam = c("kwantitatief", "kwalitatief, 2 categorieën", "kwalitatief, > 2 categorieën"),
+    type = c(kwant, kwal2, kwal3),
+    x = c(0, 3.3, 6.6),
+    y = 0
+  )
+)
+```
+
+::: {.callout-tip icon=false}
+## Schaalscores
+
+Veel variabelen in de menswetenschappen meet je met meerdere vragen, zoals `motivatie`: studenten gaven bij een reeks uitspraken aan hoe sterk ze akkoord gingen (van 1 tot 5). Eén zo'n vraag is ordinaal. Het gemiddelde of de som van alle vragen samen noemen we een **schaalscore**. Zoals de meeste onderzoekers behandelen we schaalscores als kwantitatief. Waarom dat een keuze is, lees je in @sec-uitdieping-schaalscores.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 1.1
+
+Welke variabelen zitten in deze onderzoeksvragen over de ondertitelstudie? Bepaal telkens het meetniveau, en of de variabele kwalitatief of kwantitatief is.
+
+a) Verschilt de fluency op het einde tussen studenten met Engelse ondertitels en studenten zonder ondertitels?
+
+b) Halen studenten in de ene conditie vaker niveau B2 dan in de andere?
+
+c) Hangt het aantal uren Engelstalige media thuis samen met de motivatie van studenten?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 1.1
+
+a) `conditie` (hier met twee categorieën: Engels en Geen; nominaal, kwalitatief) en `fluency_einde` (kwantitatief).
+
+b) `conditie` (drie categorieën; nominaal, kwalitatief) en `niveau_B2` (twee categorieën; nominaal, kwalitatief).
+
+c) `media_uren` (ratio, kwantitatief) en `motivatie` (schaalscore, kwantitatief).
+:::
+
+### Meetniveau in R
+
+In R zie je het type van een variabele met `glimpse()`.
+
+```{r}
+glimpse(Ondertitels)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+`glimpse()` toont elke variabele op een eigen regel: de naam, het type tussen `< >` en de eerste waarden.
+
+- `<fct>` (*factor*) is een kwalitatieve variabele. R kent de categorieën; met `levels()` zie je ze.
+- `<dbl>` en `<int>` zijn getallen.
+
+Een getal is niet altijd kwantitatief: `student` is een getal, maar het is een code. Een student met nummer 200 heeft niet "twee keer zoveel" als student 100. Kijk dus altijd ook naar wat een variabele betekent (het codeboek).
+:::
+
+## Verbanden tussen variabelen {#sec-verbanden}
+
+### Samenhang of oorzaak-gevolg?
+
+Soms wil een onderzoeker enkel weten of twee variabelen **samenhangen**, zonder te zeggen welke de oorzaak is. *Hangt het aantal uren Engelstalige media samen met de motivatie?* Misschien kijken gemotiveerde studenten meer, misschien worden studenten die veel kijken gemotiveerder. We tekenen dat met een pijl in twee richtingen.
+
+```{r}
+#| echo: false
+#| fig-height: 1.4
+#| fig-width: 6
+model(
+  data.frame(naam = c("media-uren", "motivatie"), type = kwant, x = c(0, 4), y = 0),
+  pijlen = data.frame(van = "media-uren", naar = "motivatie", soort = "samenhang")
+)
+```
+
+Bij andere vragen gaat het om een **causaal verband**: een oorzaak en een gevolg. *Heeft het soort ondertitels een effect op de fluency op het einde?* De conditie (oorzaak) beïnvloedt de fluency (gevolg), niet omgekeerd. We tekenen een pijl in één richting.
+
+```{r}
+#| echo: false
+#| fig-height: 1.4
+#| fig-width: 6
+model(
+  data.frame(naam = c("conditie", "fluency einde"), type = c(kwal3, kwant), x = c(0, 4), y = 0),
+  pijlen = data.frame(van = "conditie", naar = "fluency einde", soort = "causaal")
+)
+```
+
+De oorzaak heet de **onafhankelijke variabele** (X), het gevolg de **afhankelijke variabele** (Y). We tekenen X altijd links en Y rechts.
+
+::: {.callout-warning icon=false}
+## Let op: een causale vraag is nog geen causaal bewijs
+
+Of je een verband causaal mag interpreteren, hangt af van je onderzoeksdesign, niet van de techniek. In de ondertitelstudie werden studenten willekeurig aan een conditie toegewezen: een experiment. Dan kan je een verschil toeschrijven aan de ondertitels. Bij `media_uren` en `fluency` kan dat niet: niemand bepaalde hoeveel studenten thuis keken.
+:::
+
+### Meerdere onafhankelijke variabelen
+
+Vaak verwacht een onderzoeker dat meerdere variabelen een effect hebben. *Hebben zowel de conditie als de voorkennis een effect op de fluency op het einde?* Dan tekenen we twee pijlen naar dezelfde afhankelijke variabele.
+
+```{r}
+#| echo: false
+#| fig-height: 2.4
+#| fig-width: 6
+model(
+  data.frame(naam = c("conditie", "voorkennis", "fluency einde"), type = c(kwal3, kwal2, kwant), x = c(0, 0, 4), y = c(1, -0.6, 0.2)),
+  pijlen = data.frame(van = c("conditie", "voorkennis"), naar = "fluency einde", soort = "causaal")
+)
+```
+
+### Controlevariabelen
+
+Studenten die thuis veel Engelstalige media kijken, hebben een hogere fluency. Maar ze hebben ook vaker een hoge voorkennis. Is het verband tussen media en fluency dan echt een effect van het kijken, of komt het doordat beide samenhangen met voorkennis? Een verband dat (deels) verdwijnt zodra je rekening houdt met een derde variabele, noemen we een **oneigenlijk** of **schijnverband**.
+
+Om dat uit te sluiten, neem je die derde variabele op als **controlevariabele**. De vraag wordt: *Heeft het aantal media-uren een effect op de fluency, ongeacht de voorkennis?* Je herkent controlevariabelen aan formuleringen als "ongeacht Z", "rekening houdend met Z" of "na controle voor Z".
+
+Voor de tekening en voor de keuze van de techniek maakt het niet uit of een onafhankelijke variabele een "gewone" voorspeller is of een controlevariabele: je tekent beide met een pijl naar Y.
+
+### Interactie-effecten
+
+De onderzoekers van de ondertitelstudie hadden nog een vermoeden: misschien helpen Engelse ondertitels vooral studenten die al een goede basis hebben, terwijl beginners meer hebben aan ondertitels in hun moedertaal. Dan is **het effect van de conditie niet hetzelfde voor elk niveau van voorkennis**. Dat noemen we een **interactie-effect**: het effect van X op Y hangt af van Z.
+
+We tekenen dat met een **gevorkte pijl**: uit X en uit Z vertrekt een lijn, beide lijnen komen samen in één punt, en vandaar loopt één pijl naar Y. Die gevorkte pijl staat voor het interactie-effect. Daarnaast tekenen we altijd de twee directe pijlen van X en van Z naar Y: de **hoofdeffecten**. Ook die nemen we altijd op in de analyse, want ze krijgen elk een eigen parameter in het model (zie @sec-uitdieping-hoofdeffecten).
+
+```{r}
+#| echo: false
+#| fig-height: 2.4
+#| fig-width: 6
+#| label: fig-interactie
+#| fig-cap: "Interactie-effect: is het effect van de conditie op de fluency verschillend naargelang de voorkennis?"
+model(
+  data.frame(naam = c("conditie", "voorkennis", "fluency einde"), type = c(kwal3, kwal2, kwant), x = c(0, 0, 4.5), y = c(1, -0.8, 0.1)),
+  pijlen = data.frame(van = c("conditie", "voorkennis"), naar = "fluency einde", soort = "causaal"),
+  interacties = data.frame(moderator = "voorkennis", van = "conditie", naar = "fluency einde")
+)
+```
+
+Formuleringen die op een interactie wijzen: "is het effect van X op Y afhankelijk van Z?", "is het effect hetzelfde voor ... als voor ...?", "werkt X beter bij ... dan bij ...?".
+
+### Tussenliggende variabelen
+
+Een derde soort complex verband: X beïnvloedt Y **via** een andere variabele. Stel dat de ondertitels de motivatie verhogen, en dat die hogere motivatie op haar beurt tot een betere fluency leidt. Dan is motivatie een **tussenliggende** (of mediërende) variabele: ze is zowel gevolg (van de conditie) als oorzaak (van de fluency).
+
+```{r}
+#| echo: false
+#| fig-height: 1.4
+#| fig-width: 8
+model(
+  data.frame(naam = c("conditie", "motivatie", "fluency einde"), type = c(kwal3, kwant, kwant), x = c(0, 3.5, 7), y = 0),
+  pijlen = data.frame(van = c("conditie", "motivatie"), naar = c("motivatie", "fluency einde"), soort = "causaal")
+)
+```
+
+Zulke vragen onderzoek je met **padanalyse**, een techniek die buiten dit boek valt. Je moet ze wel kunnen herkennen.
+
+::: {.callout-note icon=false}
+## Oefening 1.2
+
+Teken deze onderzoeksvragen over de ondertitelstudie. Gaat het om samenhang of een causaal verband? Zit er een controlevariabele, een interactie of een tussenliggende variabele in?
+
+a) Heeft de conditie een effect op het halen van niveau B2?
+
+b) Heeft motivatie een effect op de fluency op het einde, na controle voor de fluency bij het begin?
+
+c) Is het effect van het aantal media-uren op de fluency op het einde verschillend voor mannen en vrouwen?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 1.2
+
+a) Een causaal verband (experiment) van een kwalitatieve X met drie categorieën naar een kwalitatieve Y met twee categorieën.
+
+```{r}
+#| echo: false
+#| fig-height: 1.4
+#| fig-width: 6
+model(
+  data.frame(naam = c("conditie", "niveau B2"), type = c(kwal3, kwal2), x = c(0, 4), y = 0),
+  pijlen = data.frame(van = "conditie", naar = "niveau B2", soort = "causaal")
+)
+```
+
+b) Een causaal verband met een controlevariabele. Beide onafhankelijke variabelen zijn kwantitatief.
+
+```{r}
+#| echo: false
+#| fig-height: 2.4
+#| fig-width: 6
+model(
+  data.frame(naam = c("motivatie", "fluency begin", "fluency einde"), type = kwant, x = c(0, 0, 4), y = c(1, -0.6, 0.2)),
+  pijlen = data.frame(van = c("motivatie", "fluency begin"), naar = "fluency einde", soort = "causaal")
+)
+```
+
+c) Een interactie-effect: het effect van media-uren hangt mogelijk af van het geslacht. Beide hoofdeffecten worden mee getekend.
+
+```{r}
+#| echo: false
+#| fig-height: 2.4
+#| fig-width: 6
+model(
+  data.frame(naam = c("media-uren", "geslacht", "fluency einde"), type = c(kwant, kwal2, kwant), x = c(0, 0, 4.5), y = c(1, -0.8, 0.1)),
+  pijlen = data.frame(van = c("media-uren", "geslacht"), naar = "fluency einde", soort = "causaal"),
+  interacties = data.frame(moderator = "geslacht", van = "media-uren", naar = "fluency einde")
+)
+```
+:::
+
+## Welke techniek bij welke tekening? {#sec-keuze-techniek}
+
+Als je onderzoeksvraag getekend is, vind je de techniek in drie stappen:
+
+1. **Gaat het om samenhang of om een causaal verband?** Bij samenhang gebruik je @tbl-samenhang.
+2. **Bij een causaal verband: hoeveel onafhankelijke variabelen zijn er?** Eén: @tbl-bivariaat. Twee of meer: @tbl-multivariaat.
+3. **Lees de techniek af** met het meetniveau van de variabelen.
+
+| | Variabele 2 kwalitatief | Variabele 2 kwantitatief |
+|---|---|---|
+| **Variabele 1 kwalitatief** | kruistabel | t-test (2 categorieën), ANOVA (> 2 categorieën) |
+| **Variabele 1 kwantitatief** | t-test, ANOVA | correlatie |
+
+: Samenhang tussen twee variabelen {#tbl-samenhang}
+
+| | Y kwalitatief | Y kwantitatief |
+|---|---|---|
+| **X kwalitatief** | kruistabel; logistische regressie (Y met 2 categorieën) | t-test (X met 2 categorieën), ANOVA (> 2 categorieën) |
+| **X kwantitatief** | logistische regressie | bivariate regressie |
+
+: Causaal verband met één onafhankelijke variabele {#tbl-bivariaat}
+
+| | Y kwalitatief | Y kwantitatief |
+|---|---|---|
+| **alle X kwalitatief** | logistische regressie met dummyvariabelen | ANOVA met meerdere factoren |
+| **alle X kwantitatief** | logistische regressie | meervoudige regressie |
+| **X kwalitatief én kwantitatief** | logistische regressie met dummyvariabelen | ANCOVA, of meervoudige regressie met dummyvariabelen |
+
+: Causaal verband met twee of meer onafhankelijke variabelen {#tbl-multivariaat}
+
+Logistische regressie komt in dit boek niet aan bod. Een kruistabel gebruiken we in de praktijk ook voor een causale vraag met twee kwalitatieve variabelen, zoals in vraag a) van oefening 1.2: zo bekijken we of de verdeling van Y verschilt tussen de categorieën van X.
+
+Regressieanalyse is bovendien een "lingua franca": met dummyvariabelen kan je er t-testen en ANOVA's ook mee uitvoeren (hoofdstuk 9). We spreken daarom van de *meest gepaste* techniek, niet van de enige juiste.
+
+### Een routekaart door de ondertitelstudie
+
+Dezelfde studie levert vragen op voor bijna elke techniek in dit boek. Zo vind je ze terug in de volgende hoofdstukken.
+
+| Onderzoeksvraag | Tekening | Techniek | Hoofdstuk |
+|---|---|---|---|
+| Halen studenten in de ene conditie vaker niveau B2? | kwalitatief → kwalitatief | kruistabel | 2 |
+| Verschilt de fluency op het einde tussen Engelse en geen ondertitels? | kwalitatief (2) → kwantitatief | t-test | 3 |
+| Stijgt de fluency tussen begin en einde in de Engelse conditie? | twee metingen bij dezelfde studenten | gepaarde t-test | 3 |
+| Verschilt de vooruitgang tussen de drie condities? | kwalitatief (3) → kwantitatief | ANOVA | 4 |
+| Hangen media-uren en motivatie samen? | kwantitatief $\leftrightarrow$ kwantitatief | correlatie | 5 |
+| Voorspelt de fluency bij het begin de fluency op het einde? | kwantitatief → kwantitatief | bivariate regressie | 6 |
+| Hebben begin-fluency, motivatie en media-uren elk een effect op de fluency op het einde? | meerdere kwantitatieve X → kwantitatief | meervoudige regressie | 8 (assumpties: 7) |
+| Verschilt de fluency op het einde tussen de condities, bij gelijke beginscore? | kwalitatief (3) + kwantitatieve controlevariabele → kwantitatief | regressie met dummyvariabelen (ANCOVA) | 9 |
+| Is het effect van de conditie afhankelijk van de voorkennis? | kwalitatieve X met interactie → kwantitatief | regressie met dummyvariabelen en interacties | 9 |
+
+: De onderzoeksvragen in de ondertitelstudie en hun techniek {#tbl-routekaart}
+
+## Andere voorbeelden {#sec-andere-voorbeelden}
+
+::: {.callout-note icon=false}
+## Oefening 1.3
+
+Teken elke onderzoeksvraag en kies de meest gepaste analysetechniek.
+
+a) **Kleuteronderwijs.** Verschilt de woordenschat (score op een woordenschattest) van kleuters tussen scholen die wel en scholen die niet dagelijks voorlezen?
+
+b) **Lager onderwijs.** Hangt de leesmotivatie van leerlingen (schaalscore) samen met het aantal boeken dat ze per maand uit de bib halen?
+
+c) **Veiligheid.** Leidt de woonbuurt (stadscentrum, rand, landelijk) tot een ander gevoel van onveiligheid (schaalscore)?
+
+d) **Veiligheid.** Melden slachtoffers van fietsdiefstal de diefstal even vaak aan bij de politie (ja/nee) als slachtoffers van inbraak?
+
+e) **Lerarenopleiding.** Heeft het aantal uren stage een effect op het zelfvertrouwen van startende leraren (schaalscore), ongeacht hun leeftijd?
+
+f) **Lerarenopleiding.** Is het effect van coaching (wel/niet) op het welbevinden van startende leraren (schaalscore) verschillend naargelang de schoolgrootte (aantal leerlingen)?
+
+g) **Werk en opleiding.** Hebben de leeftijd en het opleidingsniveau (laag, midden, hoog) van werknemers een effect op het aantal opleidingsuren dat ze per jaar volgen?
+
+h) **Onderwijsbeleid.** Heeft klasgrootte een effect op leerprestaties via het aantal taakgerichte interacties in de klas?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 1.3
+
+a) Causaal, X kwalitatief met 2 categorieën (voorlezen: wel/niet), Y kwantitatief (woordenschat): **t-test**.
+
+b) Samenhang tussen twee kwantitatieve variabelen: **correlatie**.
+
+c) Causaal, X kwalitatief met 3 categorieën, Y kwantitatief: **ANOVA**.
+
+d) Twee kwalitatieve variabelen (soort misdrijf, melding ja/nee): **kruistabel**.
+
+e) Causaal, twee kwantitatieve X (uren stage, met leeftijd als controlevariabele), Y kwantitatief: **meervoudige regressie**.
+
+f) Interactie: een kwalitatieve X (coaching) en een kwantitatieve Z (schoolgrootte), Y kwantitatief: **meervoudige regressie met een dummyvariabele en een interactie-effect**.
+
+```{r}
+#| echo: false
+#| fig-height: 2.4
+#| fig-width: 6
+model(
+  data.frame(naam = c("coaching", "schoolgrootte", "welbevinden"), type = c(kwal2, kwant, kwant), x = c(0, 0, 4.5), y = c(1, -0.8, 0.1)),
+  pijlen = data.frame(van = c("coaching", "schoolgrootte"), naar = "welbevinden", soort = "causaal"),
+  interacties = data.frame(moderator = "schoolgrootte", van = "coaching", naar = "welbevinden")
+)
+```
+
+g) Causaal, een kwantitatieve en een kwalitatieve X, Y kwantitatief: **ANCOVA of meervoudige regressie met dummyvariabelen**.
+
+h) Een tussenliggende variabele (taakgerichte interacties): **padanalyse**, buiten het bereik van dit boek.
+:::
+
+## Buiten dit boek
+
+Sommige onderzoeksvragen passen in geen van de drie tabellen.
+
+- **Tussenliggende variabelen** onderzoek je met padanalyse (zie @sec-verbanden).
+- **Meerdere afhankelijke variabelen tegelijk**, bv. heeft het soort ondertitels een effect op fluency én op woordenschat? Daarvoor bestaan uitbreidingen van de technieken in dit boek.
+- **Afhankelijke metingen**, bv. drie metingen bij dezelfde studenten, of leerlingen binnen klassen. De gepaarde t-test (hoofdstuk 3) is een eerste stap; voor complexere situaties bestaan gemengde (multilevel) modellen.
+
+In dit boek beperken we ons tot één afhankelijke variabele, en onafhankelijke metingen (op de gepaarde t-test na).
+
+## Werken met AI
+
+::: {.callout-note icon=false}
+## Oefening 1.4: laat AI een techniek kiezen, en controleer de keuze
+
+1. Kies een onderzoeksvraag uit oefening 1.3 of uit je eigen werkcontext.
+2. Vraag een AI-assistent naar keuze:
+
+```text
+Ik heb deze onderzoeksvraag: [onderzoeksvraag].
+De variabelen zijn: [naam, meetniveau, aantal categorieën].
+Welke statistische analysetechniek past het best? Leg je keuze uit
+aan de hand van het meetniveau van de afhankelijke en de
+onafhankelijke variabele(n), en zeg of het om samenhang of om een
+causaal verband gaat.
+```
+
+3. Controleer het antwoord met de tabellen in @sec-keuze-techniek:
+    - Bepaalde de AI het meetniveau van elke variabele correct?
+    - Komt de voorgestelde techniek overeen met de tabel? Zo niet: is het een gelijkwaardig alternatief, of een fout?
+    - Stelt de AI een techniek voor die je niet kent? Vraag dan door: waarom die techniek, en wat is het verschil met de techniek uit de tabel?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 1.4
+
+AI-assistenten kiezen meestal een bruikbare techniek, maar let op twee dingen. Ze stellen soms een complexere techniek voor dan nodig (bv. een multilevel model of een niet-parametrische toets) zonder te zeggen waarom. En als je het meetniveau niet expliciet meegeeft, raden ze het, soms verkeerd: een schaalscore wordt dan als ordinaal behandeld, of een code als een getal. Door het meetniveau zelf in je prompt te zetten, voorkom je veel fouten.
+:::
+
+## Uitdiepingen {#sec-uitdiepingen-keuze}
+
+### Zijn schaalscores echt kwantitatief? {#sec-uitdieping-schaalscores}
+
+Eén vraag als "Ik vind Engels leren leuk" (van 1 = helemaal oneens tot 5 = helemaal eens) is ordinaal: we weten dat 4 meer is dan 3, maar niet of de stap van 3 naar 4 even groot is als die van 4 naar 5. Waarom behandelen we het gemiddelde van tien zulke vragen dan als kwantitatief?
+
+- Door meerdere vragen te combineren, krijgt de schaalscore veel mogelijke waarden, die zich gedragen als een continue variabele.
+- De technieken in dit boek blijken in de praktijk vrij robuust: kleine schendingen van de assumpties veranderen de conclusies zelden.
+
+Er bestaat wel discussie over, en voor één enkele vraag met vijf antwoordmogelijkheden is voorzichtigheid geboden. Het is dus een bewuste keuze, die je in een onderzoeksverslag kan verantwoorden.
+
+### Waarom tekenen we bij een interactie altijd de hoofdeffecten mee? {#sec-uitdieping-hoofdeffecten}
+
+Een interactie-effect zegt hoe het effect van X *verandert* naargelang Z. Dat kan je pas zinvol schatten als het model ook de "gewone" effecten van X en Z bevat. Laat je die weg, dan kan het model een deel van die hoofdeffecten aan de interactie toeschrijven: de interactie wordt dan vertekend geschat. In hoofdstuk 9 zie je dat in de praktijk.

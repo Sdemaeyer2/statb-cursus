@@ -1,0 +1,594 @@
+# Meervoudige regressie {#sec-meervoudige-regressie}
+
+```{r}
+#| include: false
+library(tidyverse)
+library(broom)
+library(car)
+library(performance)
+
+load("data/Ondertitels.RData")
+load("data/Pisa.RData")
+
+source("R/opmaak.R")
+source("R/teken_model.R")
+```
+
+::: callout-note
+## Doelstellingen
+
+Na dit hoofdstuk
+
+- begrijp je wat het betekent om in een regressie te "controleren voor" andere variabelen;
+- kan je een meervoudige regressieanalyse uitvoeren in R en de coëfficiënten interpreteren;
+- kan je de verklaarde variantie (*R*² en aangepaste *R*²) interpreteren;
+- kan je met gestandaardiseerde coëfficiënten het relatieve belang van predictoren vergelijken;
+- kan je twee geneste modellen vergelijken;
+- kan je multicollineariteit opsporen met de VIF;
+- kan je de R-code van een meervoudige regressie regel per regel lezen en uitleggen;
+- kan je een AI-assistent een meervoudige regressie laten uitvoeren en het resultaat kritisch nakijken.
+:::
+
+::: callout-note
+## Nodige bestanden en packages
+
+- `Ondertitels.RData`: het vervolgonderzoek van de ondertitelstudie (zie @sec-ondertitelstudie).
+- `Pisa.RData`: gegevens van Vlaamse 15-jarigen uit PISA 2009, voor een oefening in een andere context.
+- Packages: `tidyverse`, `broom`, `car` en `performance`.
+
+```{r}
+#| eval: false
+library(tidyverse)
+library(broom)
+library(car)
+library(performance)
+
+load("data/Ondertitels.RData")
+load("data/Pisa.RData")
+```
+:::
+
+## Meer dan één predictor
+
+In @sec-regressie voorspelden we de fluency op het einde met één predictor. Maar er zijn meer kandidaten: de motivatie, en het aantal uren Engelstalige media dat studenten thuis kijken. We stellen de vraag: *hebben de fluency bij het begin, de motivatie en de media-uren elk een effect op de fluency op het einde?*
+
+```{r}
+#| echo: false
+#| fig-height: 2.6
+#| fig-width: 6
+teken_model(
+  data.frame(naam = c("fluency begin", "motivatie", "media-uren", "fluency einde"), type = "kwant", x = c(0, 0, 0, 4), y = c(1.2, 0.2, -0.8, 0.2)),
+  pijlen = data.frame(van = c("fluency begin", "motivatie", "media-uren"), naar = "fluency einde", soort = "causaal")
+)
+```
+
+Elke predictor afzonderlijk hangt samen met de fluency op het einde (zie de correlatiematrix in @sec-correlatie). Maar de predictoren hangen ook onderling samen: studenten die veel media kijken, starten met een hogere fluency (*r* = 0.29) en zijn meer gemotiveerd (*r* = 0.32). Hebben media-uren dan een eigen effect, of is hun samenhang met de fluency op het einde gewoon een gevolg van die hogere start? Om dat te beantwoorden, nemen we alle predictoren samen op in één model: een **meervoudige regressie**.
+
+### Eerst: ontbrekende waarden
+
+Bij 6 studenten ontbreekt de motivatie. Een regressiemodel met `motivatie` laat hen weg; een model zonder `motivatie` niet. Willen we modellen vergelijken, dan moeten ze op **dezelfde** studenten geschat zijn. Daarom maken we eerst een dataset zonder ontbrekende waarden op de variabelen die we nodig hebben.
+
+```{r}
+Ondertitels_compleet <- Ondertitels |>
+  drop_na(
+    fluency_einde,
+    fluency_begin,
+    motivatie,
+    media_uren
+  )
+
+nrow(Ondertitels_compleet)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `drop_na(...)`: laat elke rij weg waarin minstens één van de genoemde variabelen ontbreekt. Noem je geen variabelen, dan kijkt `drop_na()` naar alle kolommen; dat is vaak strenger dan nodig (hier zou het ook studenten zonder `fluency_midden` weglaten).
+- `nrow()`: het aantal rijen. Er blijven 234 studenten over.
+:::
+
+## Het model
+
+$$
+\hat{y} = b_0 + b_1 x_1 + b_2 x_2 + b_3 x_3
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** de voorspelde waarde is een startwaarde, plus een bijdrage van elke predictor. Er is nu niet één helling, maar één per predictor.
+
+| Deel van de formule | Betekenis |
+|---|---|
+| $x_1$, $x_2$, $x_3$ | de drie predictoren: fluency bij het begin, motivatie, media-uren. Het kleine cijfer is gewoon een volgnummer |
+| $b_0$ | het intercept: de voorspelde waarde als **alle** predictoren 0 zijn |
+| $b_1$ | hoeveel Y verandert als $x_1$ met 1 toeneemt, **terwijl $x_2$ en $x_3$ gelijk blijven** |
+| $b_2$, $b_3$ | idem voor $x_2$ en $x_3$ |
+
+Dat laatste is de kern van meervoudige regressie. Een coëfficiënt is een **partieel** effect: het effect van één predictor, *gecontroleerd voor* de andere. Je kan het lezen als: vergelijk twee studenten die op alle andere predictoren dezelfde score hebben, maar op deze predictor één punt verschillen. Hoeveel verschillen ze dan naar verwachting op Y?
+
+Grafisch is het model geen lijn meer: met twee predictoren is het een vlak in drie dimensies, met drie predictoren iets wat je niet meer kan tekenen. Gelukkig hoef je dat ook niet: de interpretatie per coëfficiënt blijft dezelfde.
+:::
+
+In R voeg je predictoren toe met `+`.
+
+```{r}
+model_vol <- lm(
+  fluency_einde ~ fluency_begin + motivatie + media_uren,
+  data = Ondertitels_compleet
+)
+
+summary(model_vol)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `fluency_einde ~ fluency_begin + motivatie + media_uren`: Y links van de tilde, alle predictoren rechts, verbonden met `+`. De `+` betekent hier "en ook", niet "optellen".
+- De output heeft dezelfde opbouw als bij bivariate regressie. De tabel `Coefficients` heeft nu een rij per predictor.
+- De F-toets onderaan heeft nu 3 vrijheidsgraden in de teller (het aantal predictoren) en 234 − 3 − 1 = 230 in de noemer.
+:::
+
+### De coëfficiënten interpreteren
+
+```{r}
+tidy(
+  model_vol,
+  conf.int = TRUE
+)
+```
+
+- **Fluency bij het begin** ($b$ = 1.02, *p* < 0.001): bij studenten met dezelfde motivatie en hetzelfde aantal media-uren ligt de verwachte fluency op het einde 1.02 punten hoger per punt hoger bij de start.
+- **Motivatie** ($b$ = 1.83, *p* = 0.023): bij studenten met dezelfde beginscore en hetzelfde aantal media-uren ligt de verwachte fluency op het einde 1.83 punten hoger per punt hoger op de motivatieschaal.
+- **Media-uren** ($b$ = 0.21, *p* = 0.122): bij studenten met dezelfde beginscore en dezelfde motivatie is er geen significant effect van de media-uren.
+
+Dat laatste is opvallend. Met media-uren als enige predictor vonden we een duidelijk effect (0.93 punten per uur, *p* < 0.001, in dezelfde 234 studenten). Waarom verdwijnt het?
+
+Studenten die veel Engelstalige media kijken, starten met een hogere fluency. Een deel van hun hogere eindscore komt dus gewoon van die hogere start. Vergelijken we studenten *met dezelfde startscore*, dan blijft er van het effect van media-uren weinig over. Dat is precies wat "controleren voor" doet. Hoe dat technisch werkt, lees je in @sec-uitdieping-controle.
+
+::: {.callout-warning icon=false}
+## Let op: "gecontroleerd voor" is geen toverwoord
+
+Een regressie controleert enkel voor de variabelen die *in het model zitten*. Of media-uren een causaal effect hebben, weten we nog steeds niet: er kunnen variabelen ontbreken die zowel het kijkgedrag als de vooruitgang beïnvloeden. Enkel bij de conditie, die willekeurig werd toegewezen, mogen we causale taal gebruiken.
+:::
+
+### Verklaarde variantie
+
+Het model verklaart 59.1% van de variantie in de fluency op het einde (*R*² = 0.591). Maar *R*² heeft een eigenaardigheid: het wordt **altijd** groter (of blijft gelijk) als je een predictor toevoegt, ook als die predictor nergens mee te maken heeft. Zelfs een kolom met willekeurige getallen verklaart in een steekproef toevallig een klein beetje. Daarom bestaat er een **aangepaste** *R*² (*adjusted R-squared*), die een prijs aanrekent per predictor.
+
+$$
+R^2_{adj} = 1 - (1 - R^2) \times \frac{n - 1}{n - k - 1}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** $(1 - R^2)$ is het deel dat het model *niet* verklaart. Dat deel wordt opgeblazen met een factor die groter wordt naarmate je meer predictoren ($k$) hebt ten opzichte van het aantal respondenten ($n$). Eén min het resultaat is de aangepaste *R*².
+
+| Deel van de formule | Betekenis |
+|---|---|
+| $n$ | het aantal respondenten (234) |
+| $k$ | het aantal predictoren (3) |
+| $\frac{n - 1}{n - k - 1}$ | de "boete": altijd groter dan 1, en groter naarmate $k$ groter is |
+
+**Stap voor stap.**
+
+1. Niet verklaard: 1 − 0.5907 = 0.4093.
+2. Boete: (234 − 1) / (234 − 3 − 1) = 233 / 230 = 1.0130.
+3. Vermenigvuldigen: 0.4093 × 1.0130 = 0.4146.
+4. $R^2_{adj}$ = 1 − 0.4146 = 0.585.
+
+Met 234 studenten en 3 predictoren is de boete klein. Met 30 respondenten en 10 predictoren zou ze groot zijn: (29 / 19) = 1.53.
+:::
+
+`glance()` uit `broom` geeft alle modelmaten in één rij.
+
+```{r}
+glance(model_vol)
+```
+
+### Gestandaardiseerde coëfficiënten
+
+Welke predictor is het belangrijkst? Je kan de coëfficiënten niet zomaar vergelijken: 1.83 per punt motivatie (een schaal van 1 tot 5) en 0.21 per uur media (van 0 tot 38) zijn in verschillende eenheden uitgedrukt. Daarom zetten we alle variabelen eerst om in **z-scores**: we trekken het gemiddelde af en delen door de standaardafwijking. Dan heeft elke variabele gemiddelde 0 en standaardafwijking 1, en zijn de coëfficiënten in dezelfde eenheid uitgedrukt: standaardafwijkingen. Zulke coëfficiënten heten **gestandaardiseerde coëfficiënten** of **bèta's** ($\beta$).
+
+```{r}
+lm(
+  scale(fluency_einde) ~ scale(fluency_begin) +
+    scale(motivatie) +
+    scale(media_uren),
+  data = Ondertitels_compleet
+) |>
+  tidy()
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `scale(x)`: zet een variabele om in z-scores, $(x - \bar{x}) / s_x$. Je kan dat rechtstreeks in de formule van `lm()` doen.
+- Het intercept is nu (praktisch) 0: met z-scores voorspel je voor een "gemiddelde" student een gemiddelde score.
+:::
+
+Een $\beta$ lees je als: als de predictor met één standaardafwijking toeneemt (bij gelijke andere predictoren), hoeveel standaardafwijkingen verandert Y dan? De fluency bij het begin is veruit de belangrijkste predictor ($\beta$ = 0.72), motivatie ($\beta$ = 0.10) en media-uren ($\beta$ = 0.07) dragen weinig bij. Bij bivariate regressie is $\beta$ gewoon de correlatie *r*.
+
+### Modellen vergelijken
+
+Voegen motivatie en media-uren samen iets toe aan een model dat enkel de fluency bij het begin bevat? Daarvoor vergelijken we twee **geneste** modellen: het kleinere model zit helemaal vervat in het grotere.
+
+```{r}
+model_begin <- lm(
+  fluency_einde ~ fluency_begin,
+  data = Ondertitels_compleet
+)
+
+anova(
+  model_begin,
+  model_vol
+)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `anova(model_begin, model_vol)`: vergelijk het kleine met het grote model. Zet het kleinste model eerst.
+- `Res.Df` en `RSS`: de vrijheidsgraden en de kwadratensom van de residuen ($SS_{residu}$) van elk model.
+- `Df` en `Sum of Sq`: hoeveel predictoren erbij kwamen (2) en hoeveel $SS_{residu}$ daardoor daalde (595.95).
+- `F` en `Pr(>F)`: is die daling groter dan je bij toeval zou verwachten? H0: de extra predictoren verklaren samen niets bij.
+:::
+
+De twee extra predictoren verklaren samen significant meer variantie, *F*(2, 230) = 5.37, *p* = 0.005. *R*² stijgt van 0.572 naar 0.591: een stijging ($\Delta R^2$, spreek uit: "delta R-kwadraat") van 0.019, of bijna 2 procentpunt. Significant, maar klein.
+
+## Multicollineariteit {#sec-multicollineariteit}
+
+Bij meervoudige regressie komt er een assumptie bij: de predictoren mogen niet te sterk samenhangen. Hangen twee predictoren bijna perfect samen, dan kan het model niet uitmaken welke van de twee het effect heeft. De coëfficiënten worden dan onstabiel en hun standaardfouten groot. Dat heet **multicollineariteit**.
+
+Je spoort het op met de **variance inflation factor** (VIF): hoeveel keer groter de variantie van een coëfficiënt is door de samenhang met de andere predictoren.
+
+```{r}
+vif(model_vol)
+```
+
+Als vuistregel wijst een VIF boven 5 op een probleem, boven 10 op een ernstig probleem. Hier liggen alle VIF's rond 1.1: geen enkel probleem. Hoe de VIF berekend wordt, lees je in @sec-uitdieping-vif. `check_collinearity()` uit `performance` geeft hetzelfde, met een betrouwbaarheidsinterval.
+
+De andere assumpties ga je na zoals in @sec-assumpties.
+
+```{r}
+check_heteroscedasticity(model_vol)
+
+check_normality(model_vol)
+```
+
+Zoals in @sec-assumpties zijn de residuen niet normaal verdeeld. Ook dit model mist de conditie: dat lossen we op in @sec-lingua-franca.
+
+::: {.callout-tip icon=false}
+## Zo rapporteer je
+
+We voorspelden de fluency op het einde met de fluency bij het begin, de motivatie en het aantal uren Engelstalige media (*N* = 234). Het model verklaart 59% van de variantie, *F*(3, 230) = 110.6, *p* < 0.001, *R*² = 0.59, *R*²~adj~ = 0.59. De fluency bij het begin heeft een sterk effect, *b* = 1.02, 95%-BI [0.90, 1.15], $\beta$ = 0.72, *p* < 0.001. Bij gelijke beginscore en media-uren hebben gemotiveerde studenten een hogere fluency op het einde, *b* = 1.83, 95%-BI [0.25, 3.41], $\beta$ = 0.10, *p* = 0.023. Gecontroleerd voor de beginscore en de motivatie is er geen significant effect van de media-uren, *b* = 0.21, 95%-BI [−0.06, 0.48], $\beta$ = 0.07, *p* = 0.122. Er waren geen aanwijzingen voor multicollineariteit (alle VIF < 1.3).
+:::
+
+::: {.callout-note icon=false}
+## Oefening 8.1
+
+Een onderzoeker voorspelt het welbevinden op het werk (schaal 1–10) van 300 leraren met hun aantal jaren ervaring en het aantal leerlingen in hun klas. Ze vindt:
+
+| | *b* | *SE* | *t* | *p* |
+|---|---|---|---|---|
+| (Intercept) | 7.20 | 0.40 | 18.00 | < 0.001 |
+| ervaring | 0.05 | 0.01 | 5.00 | < 0.001 |
+| klasgrootte | −0.08 | 0.02 | −4.00 | < 0.001 |
+
+*R*² = 0.14.
+
+a) Interpreteer de coëfficiënt van klasgrootte.
+
+b) Welk welbevinden voorspelt het model voor een leraar met 10 jaar ervaring en 20 leerlingen?
+
+c) Kan je op basis van deze tabel zeggen welke predictor het belangrijkst is?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 8.1
+
+a) Bij leraren met evenveel jaren ervaring ligt het verwachte welbevinden 0.08 punten lager per extra leerling in de klas. Vijf leerlingen meer betekent dus 0.4 punten minder.
+
+b) 7.20 + 0.05 × 10 − 0.08 × 20 = 7.20 + 0.50 − 1.60 = 6.10.
+
+c) Nee. De coëfficiënten zijn in verschillende eenheden uitgedrukt (per jaar, per leerling), en we kennen de standaardafwijkingen niet. Daarvoor heb je gestandaardiseerde coëfficiënten nodig. De t-waarden geven wel een indicatie van hoe precies elk effect geschat is, maar dat is niet hetzelfde als hoe groot het is.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 8.2
+
+In @sec-invloedrijk zagen we twee studenten met 32 en 38 uur media per week, die de regressie op media-uren sterk beïnvloedden. Schat `model_vol` opnieuw, zonder die twee studenten. Wat verandert er? Wat betekent dat voor je conclusies?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 8.2
+
+```{r}
+model_zonder <- lm(
+  fluency_einde ~ fluency_begin + motivatie + media_uren,
+  data = filter(Ondertitels_compleet, media_uren < 30)
+)
+
+tidy(
+  model_zonder,
+  conf.int = TRUE
+)
+
+glance(model_zonder)
+
+vif(model_zonder)
+```
+
+De conclusies over motivatie en media-uren draaien om:
+
+| | Met alle studenten | Zonder de twee uitschieters |
+|---|---|---|
+| media-uren | *b* = 0.21, *p* = 0.122 | *b* = 0.62, *p* = 0.008 |
+| motivatie | *b* = 1.83, *p* = 0.023 | *b* = 0.91, *p* = 0.314 |
+
+Zonder de twee studenten heeft media-uren wel een significant effect, en motivatie niet meer. Waarom? De twee uitschieters kijken extreem veel media, maar hebben een gemiddelde beginscore en een lage motivatie. Zonder hen hangen media-uren en motivatie sterker samen (*r* = 0.53, zie @sec-uitschieters). Beide predictoren "concurreren" dan om dezelfde variantie, en media-uren wint. Ook de VIF's stijgen (tot 1.7), al blijven ze ver onder 5.
+
+Twee van de 234 studenten bepalen dus welke van beide predictoren significant is. Een eerlijke rapportering vermeldt dat. De robuuste conclusie is enkel dat de fluency bij het begin de belangrijkste predictor is; over het afzonderlijke effect van motivatie en media-uren kan je met deze data weinig zeggen.
+:::
+
+## Stappenplan
+
+1. **Teken** het model en kies de predictoren op basis van je onderzoeksvraag, niet op basis van wat significant is.
+2. **Maak een complete dataset** met `drop_na()` op alle variabelen in het (grootste) model.
+3. **Schat het model**: `lm(y ~ x1 + x2 + x3, data = ...)`, en bekijk `summary()` of `tidy(..., conf.int = TRUE)`.
+4. **Interpreteer** elke coëfficiënt als een partieel effect: "bij gelijke waarden op de andere predictoren".
+5. **Beoordeel het model**: *R*², aangepaste *R*², F-toets (`glance()`).
+6. **Vergelijk** zo nodig met een kleiner model: `anova(klein, groot)`, en rapporteer $\Delta R^2$.
+7. **Ga de assumpties na**, inclusief multicollineariteit (`vif()`).
+8. **Rapporteer** het model (*F*, *p*, *R*²) en per predictor *b*, het BI, eventueel $\beta$, en *p*.
+
+## In een andere context
+
+::: {.callout-note icon=false}
+## Oefening 8.3: PISA
+
+Voorspel de wetenschappenscore (`Wetenschappen`) met de wiskundescore (`Wiskunde`), de leesscore (`Lezen`) en het memoriseren (`Memoriserenz`). Interpreteer het model en de VIF's. Waarom zijn de VIF's van wiskunde en lezen hoger dan die in de ondertitelstudie?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 8.3
+
+```{r}
+Pisa_compleet <- Pisa |>
+  drop_na(
+    Wetenschappen,
+    Wiskunde,
+    Lezen,
+    Memoriserenz
+  )
+
+model_pisa <- lm(
+  Wetenschappen ~ Wiskunde + Lezen + Memoriserenz,
+  data = Pisa_compleet
+)
+
+summary(model_pisa)
+
+lm(
+  scale(Wetenschappen) ~ scale(Wiskunde) +
+    scale(Lezen) +
+    scale(Memoriserenz),
+  data = Pisa_compleet
+) |>
+  tidy()
+
+vif(model_pisa)
+```
+
+Het model verklaart 84% van de variantie, *F*(3, 4389) = 7533, *p* < 0.001. Alle drie de predictoren hebben een significant effect. Bij gelijke leesscore en memoriseren ligt de wetenschappenscore 0.38 punten hoger per punt wiskunde; bij gelijke wiskundescore en memoriseren 0.55 punten hoger per punt lezen. Leerlingen die meer memoriseren, scoren bij gelijke wiskunde- en leesscore iets lager in wetenschappen (*b* = −1.91, *p* < 0.001), maar dat effect is verwaarloosbaar klein: $\beta$ = −0.02.
+
+De VIF's van wiskunde en lezen (3.5) zijn hoger, omdat beide scores sterk samenhangen (*r* = 0.84, oefening 5.3). Ze blijven onder 5, en met meer dan 4000 leerlingen zijn de coëfficiënten nog altijd precies geschat. Bij een kleine steekproef zou dezelfde samenhang wel problemen geven.
+:::
+
+## Code lezen
+
+::: {.callout-note icon=false}
+## Oefening 8.4: voorspel
+
+Voorspel, zonder de code uit te voeren: welke twee modellen worden vergeleken, en welke vraag beantwoordt de toets?
+
+```r
+model_zonder_media <- lm(
+  fluency_einde ~ fluency_begin + motivatie,
+  data = Ondertitels_compleet
+)
+
+model_met_media <- lm(
+  fluency_einde ~ fluency_begin + motivatie + media_uren,
+  data = Ondertitels_compleet
+)
+
+anova(
+  model_zonder_media,
+  model_met_media
+)
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 8.4
+
+Het eerste model bevat de fluency bij het begin en de motivatie, het tweede ook de media-uren. De toets beantwoordt de vraag: *verklaren media-uren extra variantie, bovenop de fluency bij het begin en de motivatie?* Er komt maar één predictor bij (1 vrijheidsgraad). Daardoor geeft deze toets precies dezelfde p-waarde als de t-toets van `media_uren` in `model_vol` (*p* = 0.122), en is *F* = *t*².
+
+```{r}
+model_zonder_media <- lm(
+  fluency_einde ~ fluency_begin + motivatie,
+  data = Ondertitels_compleet
+)
+
+model_met_media <- lm(
+  fluency_einde ~ fluency_begin + motivatie + media_uren,
+  data = Ondertitels_compleet
+)
+
+anova(
+  model_zonder_media,
+  model_met_media
+)
+```
+
+De t-toets per coëfficiënt in de output van `summary()` vergelijkt dus telkens het volledige model met een model zonder die ene predictor.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 8.5: zoek de fout
+
+Deze code geeft een foutmelding. Lees ze, en leg uit wat er misloopt.
+
+```r
+model_a <- lm(
+  fluency_einde ~ fluency_begin,
+  data = Ondertitels
+)
+
+model_b <- lm(
+  fluency_einde ~ fluency_begin + motivatie,
+  data = Ondertitels
+)
+
+anova(
+  model_a,
+  model_b
+)
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 8.5
+
+De foutmelding luidt: `models were not all fitted to the same size of dataset`. `model_a` gebruikt 240 studenten, `model_b` enkel de 234 met een motivatiescore. Twee modellen op verschillende studenten kan je niet vergelijken: een verschil in $SS_{residu}$ kan dan ook komen van de 6 extra studenten. De oplossing is een complete dataset met `drop_na()`, zoals in dit hoofdstuk.
+
+Hier is een foutmelding een geluk: veel andere manieren om modellen te vergelijken (bijvoorbeeld *R*² naast elkaar zetten) geven geen waarschuwing.
+:::
+
+## Werken met AI
+
+::: {.callout-note icon=false}
+## Oefening 8.6: laat AI een model kiezen, en controleer de redenering
+
+1. Geef een AI-assistent naar keuze deze prompt:
+
+```text
+Ik werk in R. Mijn dataset Ondertitels bevat voor 240 studenten de
+fluency in het Engels bij de start en na 26 weken (fluency_begin,
+fluency_einde), hun motivatie (1-5, 6 ontbrekende waarden), het aantal
+uren Engelstalige media per week thuis (media_uren), hun voorkennis
+(laag/hoog), hun geslacht en de conditie waarin ze zaten (Engelse,
+Spaanse of geen ondertitels, willekeurig toegewezen).
+Ik wil weten of motivatie en media-uren de fluency op het einde
+voorspellen, bovenop de fluency bij de start.
+Schrijf de R-code voor een meervoudige regressie, en leg uit welke
+predictoren je opneemt en waarom.
+```
+
+2. Controleer het antwoord met deze vragen:
+    - Gaat de AI om met de ontbrekende motivatiescores? Gebruikt ze dezelfde studenten voor alle modellen?
+    - Vergelijkt de AI een model met en zonder motivatie en media-uren (zoals in deze vraag gevraagd)?
+    - Stelt de AI voor om alle beschikbare variabelen op te nemen, of om predictoren te selecteren op basis van p-waarden ("stepwise")? Waarom is dat een slecht idee?
+    - Stelt de AI voor om de conditie op te nemen? Hoe zou ze dat doen met een kwalitatieve variabele?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 8.6
+
+Twee valkuilen komen vaak voor. Ten eerste vergeet een AI de ontbrekende waarden, of laat ze `lm()` die stilzwijgend weglaten, waardoor modellen op verschillende studenten geschat worden (oefening 8.5). Ten tweede stellen AI-assistenten soms *stepwise*-selectie voor: predictoren toevoegen of weglaten tot enkel de significante overblijven. Dat lijkt objectief, maar het resultaat hangt sterk af van toeval in je steekproef (zie oefening 8.2), en de p-waarden achteraf kloppen niet meer. Kies predictoren op basis van je onderzoeksvraag en theorie.
+
+De conditie opnemen is een goed idee: ze was willekeurig toegewezen en heeft een sterk effect. Hoe je een kwalitatieve variabele in een regressie opneemt, leer je in @sec-lingua-franca.
+:::
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Verder oefenen
+
+- [Prompten met AI](https://statb-2026-2027.netlify.app/Extra/Prompten_met_AI.html): meer over goede prompts.
+:::
+:::
+
+## Uitdiepingen {#sec-uitdiepingen-meervoudig}
+
+### Wat "controleren voor" betekent {#sec-uitdieping-controle}
+
+Wat doet een meervoudige regressie precies, als ze het effect van media-uren "gecontroleerd voor" de beginscore en de motivatie schat? Je kan het in drie stappen namaken:
+
+1. Voorspel de **media-uren** met de andere predictoren (fluency bij het begin en motivatie). Het residu is het deel van de media-uren dat *niet* samenhangt met die andere predictoren: hoeveel een student meer of minder kijkt dan je op basis van zijn beginscore en motivatie zou verwachten.
+2. Voorspel de **fluency op het einde** met dezelfde andere predictoren. Het residu is het deel van de eindscore dat de andere predictoren niet verklaren.
+3. Voorspel het residu uit stap 2 met het residu uit stap 1.
+
+```{r}
+stap1 <- lm(
+  media_uren ~ fluency_begin + motivatie,
+  data = Ondertitels_compleet
+)
+
+stap2 <- lm(
+  fluency_einde ~ fluency_begin + motivatie,
+  data = Ondertitels_compleet
+)
+
+residuen <- tibble(
+  media_rest = residuals(stap1),
+  einde_rest = residuals(stap2)
+)
+
+lm(
+  einde_rest ~ media_rest,
+  data = residuen
+) |>
+  tidy()
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `residuals(stap1)`: de residuen van het eerste model, één per student.
+- `tibble(...)`: zet beide reeksen residuen naast elkaar in een dataset. Dat mag, omdat beide modellen op dezelfde studenten in dezelfde volgorde geschat zijn.
+:::
+
+De helling in stap 3 is precies 0.212: dezelfde coëfficiënt als in `model_vol`. "Controleren voor" betekent dus: eerst alles wat met de andere predictoren samenhangt uit beide variabelen weghalen, en dan kijken wat er nog overblijft van het verband. Dat verklaart ook waarom het effect van media-uren kleiner wordt: een groot deel van de variatie in media-uren hangt samen met de beginscore, en dat deel telt niet meer mee.
+
+### De variance inflation factor {#sec-uitdieping-vif}
+
+$$
+VIF_j = \frac{1}{1 - R^2_j}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** voorspel predictor *j* met alle andere predictoren, zoals in stap 1 hierboven. $R^2_j$ is hoeveel variantie van die predictor de andere verklaren. Hoe groter $R^2_j$, hoe kleiner de noemer, en hoe groter de VIF.
+
+| $R^2_j$ | VIF | Betekenis |
+|---|---|---|
+| 0 | 1 | de predictor hangt niet samen met de andere |
+| 0.50 | 2 | de helft van de variantie wordt gedeeld |
+| 0.80 | 5 | vuistregel voor een probleem |
+| 0.90 | 10 | vuistregel voor een ernstig probleem |
+
+**Stap voor stap, voor media-uren.** Het model `stap1` hierboven heeft *R*² = 0.168. VIF = 1 / (1 − 0.168) = 1 / 0.832 = 1.20. Dat is de waarde die `vif()` gaf.
+
+De naam verklaart zich zo: de variantie van de coëfficiënt wordt met die factor "opgeblazen" (*inflated*), vergeleken met een situatie zonder samenhang. De standaardfout wordt opgeblazen met de wortel ervan: bij VIF = 4 is de standaardfout dubbel zo groot.
+:::
+
+```{r}
+glance(stap1)$r.squared
+```
+
+## Functies in dit hoofdstuk
+
+| Functie | Package | Doel |
+|---|---|---|
+| `drop_na(x, y, ...)` | tidyverse (tidyr) | rijen met ontbrekende waarden op de genoemde variabelen weglaten |
+| `nrow()` | basis-R | het aantal rijen |
+| `lm(y ~ x1 + x2 + x3, data = )` | basis-R | meervoudige regressie |
+| `tidy()`, `glance()` | broom | coëfficiënten en modelmaten als tibble |
+| `scale()` | basis-R | z-scores, voor gestandaardiseerde coëfficiënten |
+| `anova(klein, groot)` | basis-R | twee geneste modellen vergelijken |
+| `vif()` | car | multicollineariteit nagaan |
+| `check_collinearity()` | performance | multicollineariteit nagaan, met BI |
+| `residuals()` | basis-R | de residuen van een model |

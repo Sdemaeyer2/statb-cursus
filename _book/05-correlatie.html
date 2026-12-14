@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="nl" xml:lang="nl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; Correlatie – Bivariate en multivariate statistiek</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./06-bivariate-regressie.html" rel="next">
+<link href="./04-anova.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-143c0eed703e8b865dd62e6df5846b82.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Geen resultaten",
+    "search-matching-documents-text": "Gevonden documenten",
+    "search-copy-link-title": "Kopieer link om te zoeken",
+    "search-hide-matches-text": "Extra overeenkomsten verbergen",
+    "search-more-match-text": "meer overeenkomst in dit document",
+    "search-more-matches-text": "meer overeenkomsten in dit document",
+    "search-clear-button-title": "Wissen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuleren",
+    "search-submit-button-title": "Verzenden",
+    "search-label": "Zoeken"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./05-correlatie.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Correlatie</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Zoeken" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Bivariate en multivariate statistiek</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Zoeken"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ten geleide</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-aan-de-slag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aan de slag met R</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-analysetechniek.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">De keuze van de meest gepaste analysetechniek</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-kruistabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Kruistabellen</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-t-test.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">De t-test</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">ANOVA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-correlatie.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Correlatie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-bivariate-regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Bivariate regressie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-assumpties.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Assumpties bij regressieanalyse</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-meervoudige-regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Meervoudige regressie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-lingua-franca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressie als lingua franca</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Bijlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Schakel sectie">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./98-ondertitelstudie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">De ondertitelstudie</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./99-functies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Van de oude naar de nieuwe code</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Inhoudsopgave</h2>
+   
+  <ul>
+  <li><a href="#samenhang-tussen-twee-kwantitatieve-variabelen" id="toc-samenhang-tussen-twee-kwantitatieve-variabelen" class="nav-link active" data-scroll-target="#samenhang-tussen-twee-kwantitatieve-variabelen"><span class="header-section-number">5.1</span> Samenhang tussen twee kwantitatieve variabelen</a>
+  <ul class="collapse">
+  <li><a href="#het-spreidingsdiagram" id="toc-het-spreidingsdiagram" class="nav-link" data-scroll-target="#het-spreidingsdiagram"><span class="header-section-number">5.1.1</span> Het spreidingsdiagram</a></li>
+  </ul></li>
+  <li><a href="#covariantie-en-correlatie" id="toc-covariantie-en-correlatie" class="nav-link" data-scroll-target="#covariantie-en-correlatie"><span class="header-section-number">5.2</span> Covariantie en correlatie</a>
+  <ul class="collapse">
+  <li><a href="#de-covariantie" id="toc-de-covariantie" class="nav-link" data-scroll-target="#de-covariantie"><span class="header-section-number">5.2.1</span> De covariantie</a></li>
+  <li><a href="#de-correlatiecoëfficiënt" id="toc-de-correlatiecoëfficiënt" class="nav-link" data-scroll-target="#de-correlatiecoëfficiënt"><span class="header-section-number">5.2.2</span> De correlatiecoëfficiënt</a></li>
+  <li><a href="#r²-gedeelde-variantie" id="toc-r²-gedeelde-variantie" class="nav-link" data-scroll-target="#r²-gedeelde-variantie"><span class="header-section-number">5.2.3</span> r²: gedeelde variantie</a></li>
+  </ul></li>
+  <li><a href="#van-steekproef-naar-populatie" id="toc-van-steekproef-naar-populatie" class="nav-link" data-scroll-target="#van-steekproef-naar-populatie"><span class="header-section-number">5.3</span> Van steekproef naar populatie</a></li>
+  <li><a href="#sec-uitschieters" id="toc-sec-uitschieters" class="nav-link" data-scroll-target="#sec-uitschieters"><span class="header-section-number">5.4</span> Uitschieters</a></li>
+  <li><a href="#meerdere-correlaties-tegelijk" id="toc-meerdere-correlaties-tegelijk" class="nav-link" data-scroll-target="#meerdere-correlaties-tegelijk"><span class="header-section-number">5.5</span> Meerdere correlaties tegelijk</a></li>
+  <li><a href="#stappenplan" id="toc-stappenplan" class="nav-link" data-scroll-target="#stappenplan"><span class="header-section-number">5.6</span> Stappenplan</a></li>
+  <li><a href="#in-een-andere-context" id="toc-in-een-andere-context" class="nav-link" data-scroll-target="#in-een-andere-context"><span class="header-section-number">5.7</span> In een andere context</a></li>
+  <li><a href="#code-lezen" id="toc-code-lezen" class="nav-link" data-scroll-target="#code-lezen"><span class="header-section-number">5.8</span> Code lezen</a></li>
+  <li><a href="#werken-met-ai" id="toc-werken-met-ai" class="nav-link" data-scroll-target="#werken-met-ai"><span class="header-section-number">5.9</span> Werken met AI</a></li>
+  <li><a href="#sec-uitdiepingen-correlatie" id="toc-sec-uitdiepingen-correlatie" class="nav-link" data-scroll-target="#sec-uitdiepingen-correlatie"><span class="header-section-number">5.10</span> Uitdiepingen</a>
+  <ul class="collapse">
+  <li><a href="#sec-uitdieping-n1" id="toc-sec-uitdieping-n1" class="nav-link" data-scroll-target="#sec-uitdieping-n1"><span class="header-section-number">5.10.1</span> Waarom delen door n − 1?</a></li>
+  <li><a href="#sec-uitdieping-t-r" id="toc-sec-uitdieping-t-r" class="nav-link" data-scroll-target="#sec-uitdieping-t-r"><span class="header-section-number">5.10.2</span> Van r naar t</a></li>
+  </ul></li>
+  <li><a href="#functies-in-dit-hoofdstuk" id="toc-functies-in-dit-hoofdstuk" class="nav-link" data-scroll-target="#functies-in-dit-hoofdstuk"><span class="header-section-number">5.11</span> Functies in dit hoofdstuk</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-correlatie" class="quarto-section-identifier"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Correlatie</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Doelstellingen
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Na dit hoofdstuk</p>
+<ul>
+<li>kan je de samenhang tussen twee kwantitatieve variabelen weergeven in een spreidingsdiagram;</li>
+<li>begrijp je wat een covariantie en een correlatiecoëfficiënt uitdrukken;</li>
+<li>kan je een correlatie berekenen en toetsen in R;</li>
+<li>kan je de sterkte van een correlatie interpreteren;</li>
+<li>weet je hoe uitschieters een correlatie kunnen beïnvloeden;</li>
+<li>kan je een correlatiematrix maken en lezen;</li>
+<li>weet je waarom een correlatie geen bewijs is voor een causaal verband;</li>
+<li>kan je de R-code voor een correlatie regel per regel lezen en uitleggen;</li>
+<li>kan je een AI-assistent een correlatie laten interpreteren en die uitleg kritisch nakijken.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Nodige bestanden en packages
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>Ondertitels.RData</code>: het vervolgonderzoek van de ondertitelstudie (zie <a href="98-ondertitelstudie.html" class="quarto-xref"><span>Bijlage A</span></a>).</li>
+<li><code>Pisa.RData</code>: gegevens van Vlaamse 15-jarigen uit PISA 2009, voor een oefening in een andere context.</li>
+<li>Packages: <code>tidyverse</code> en <code>psych</code>.</li>
+</ul>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(psych)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Ondertitels.RData"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Pisa.RData"</span>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+<section id="samenhang-tussen-twee-kwantitatieve-variabelen" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="samenhang-tussen-twee-kwantitatieve-variabelen"><span class="header-section-number">5.1</span> Samenhang tussen twee kwantitatieve variabelen</h2>
+<p>In het vervolgonderzoek weten we hoeveel uur per week studenten thuis Engelstalige media bekijken (<code>media_uren</code>) en hoe gemotiveerd ze zijn om Engels te leren (<code>motivatie</code>). We stellen de vraag: <em>hangen media-uren en motivatie samen?</em></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05-correlatie_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>We tekenen een pijl in twee richtingen. Misschien kijken gemotiveerde studenten meer Engelstalige media; misschien worden studenten die veel kijken gemotiveerder; misschien spelen beide. We doen geen uitspraak over oorzaak en gevolg. Beide variabelen zijn kwantitatief: dan is <strong>correlatie</strong> de gepaste techniek (zie <a href="01-analysetechniek.html#tbl-samenhang" class="quarto-xref">Tabel&nbsp;<span>1.2</span></a>).</p>
+<section id="het-spreidingsdiagram" class="level3" data-number="5.1.1">
+<h3 data-number="5.1.1" class="anchored" data-anchor-id="het-spreidingsdiagram"><span class="header-section-number">5.1.1</span> Het spreidingsdiagram</h3>
+<p>Begin altijd met een figuur. In een <strong>spreidingsdiagram</strong> (<em>scatterplot</em>) is elke student een punt: de ene variabele op de x-as, de andere op de y-as.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  Ondertitels,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> media_uren,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> motivatie</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.5</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Engelstalige media (uren per week)"</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Motivatie"</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div id="fig-spreiding-media" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spreiding-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-correlatie_files/figure-html/fig-spreiding-media-1.png" class="img-fluid figure-img" width="480">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spreiding-media-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figuur&nbsp;5.1: Media-uren en motivatie van 234 studenten
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>aes(x = media_uren, y = motivatie)</code>: media-uren op de x-as, motivatie op de y-as. Bij samenhang maakt het niet uit welke variabele waar staat.</li>
+<li><code>geom_point(alpha = 0.5)</code>: teken een punt per student. <code>alpha = 0.5</code> maakt de punten half doorzichtig, zodat je ziet waar ze op elkaar liggen.</li>
+</ul>
+<p>R geeft een waarschuwing dat 6 rijen niet getekend zijn: bij die studenten ontbreekt de motivatie. (In dit boek tonen we waarschuwingen niet.)</p>
+</div>
+</div>
+</div>
+<p>Wat zie je?</p>
+<ul>
+<li>De meeste studenten kijken tussen 0 en 15 uur per week. Wie meer kijkt, is gemiddeld wat meer gemotiveerd: de puntenwolk loopt licht schuin naar boven.</li>
+<li>Twee studenten kijken veel meer dan de rest: 32 en 38 uur per week. Hun motivatie is eerder laag. Zulke punten noemen we <strong>uitschieters</strong>. We komen erop terug in <a href="#sec-uitschieters" class="quarto-xref"><span>Paragraaf 5.4</span></a>.</li>
+</ul>
+</section>
+</section>
+<section id="covariantie-en-correlatie" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="covariantie-en-correlatie"><span class="header-section-number">5.2</span> Covariantie en correlatie</h2>
+<p>Hoe vatten we zo’n puntenwolk samen in één getal? Het idee: kijk voor elke student of die op <em>beide</em> variabelen boven of onder het gemiddelde scoort.</p>
+<ul>
+<li>Boven het gemiddelde op beide, of onder het gemiddelde op beide: dat wijst op een <strong>positieve</strong> samenhang.</li>
+<li>Boven op de ene en onder op de andere: dat wijst op een <strong>negatieve</strong> samenhang.</li>
+</ul>
+<section id="de-covariantie" class="level3" data-number="5.2.1">
+<h3 data-number="5.2.1" class="anchored" data-anchor-id="de-covariantie"><span class="header-section-number">5.2.1</span> De covariantie</h3>
+<p><span class="math display">\[
+\text{cov}_{xy} = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> neem voor elke persoon de afwijking van het gemiddelde op x, en de afwijking van het gemiddelde op y. Vermenigvuldig die twee. Tel die producten op over alle personen, en deel door het aantal personen min 1. De covariantie is dus een soort “gemiddeld product van afwijkingen”.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Deel van de formule</th>
+<th>Spreek uit</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(x_i - \bar{x}\)</span></td>
+<td>“x i min x-streep”</td>
+<td>hoe ver persoon <em>i</em> boven of onder het gemiddelde van x scoort</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y_i - \bar{y}\)</span></td>
+<td>“y i min y-streep”</td>
+<td>hetzelfde voor y</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\((x_i - \bar{x})(y_i - \bar{y})\)</span></td>
+<td>“het product van beide”</td>
+<td>twee haakjes naast elkaar betekent: vermenigvuldig ze</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(n - 1\)</span></td>
+<td>“n min één”</td>
+<td>het aantal personen min 1 (zie <a href="#sec-uitdieping-n1" class="quarto-xref"><span>Paragraaf 5.10.1</span></a>)</td>
+</tr>
+</tbody>
+</table>
+<p>Waarom vermenigvuldigen? Kijk naar het teken:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Afwijking op x</th>
+<th>Afwijking op y</th>
+<th>Product</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>+ (boven het gemiddelde)</td>
+<td>+</td>
+<td>+</td>
+</tr>
+<tr class="even">
+<td>− (onder het gemiddelde)</td>
+<td>−</td>
+<td>+ (min maal min is plus)</td>
+</tr>
+<tr class="odd">
+<td>+</td>
+<td>−</td>
+<td>−</td>
+</tr>
+<tr class="even">
+<td>−</td>
+<td>+</td>
+<td>−</td>
+</tr>
+</tbody>
+</table>
+<p>Liggen de meeste punten aan dezelfde kant van beide gemiddelden, dan zijn de meeste producten positief, en is de som positief.</p>
+<p><strong>Een klein rekenvoorbeeld met vier studenten.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Student</th>
+<th>Media-uren (x)</th>
+<th>Motivatie (y)</th>
+<th><span class="math inline">\(x - \bar{x}\)</span></th>
+<th><span class="math inline">\(y - \bar{y}\)</span></th>
+<th>Product</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>2</td>
+<td>2.5</td>
+<td>−3</td>
+<td>−0.5</td>
+<td>1.5</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>4</td>
+<td>3.0</td>
+<td>−1</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>6</td>
+<td>3.5</td>
+<td>1</td>
+<td>0.5</td>
+<td>0.5</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>8</td>
+<td>3.0</td>
+<td>3</td>
+<td>0.0</td>
+<td>0.0</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>Gemiddelden: <span class="math inline">\(\bar{x}\)</span> = (2 + 4 + 6 + 8) / 4 = 5 en <span class="math inline">\(\bar{y}\)</span> = (2.5 + 3.0 + 3.5 + 3.0) / 4 = 3.</li>
+<li>Som van de producten: 1.5 + 0 + 0.5 + 0 = 2.</li>
+<li>Delen door <em>n</em> − 1 = 3: covariantie = 2 / 3 = 0.67.</li>
+</ol>
+<p><strong>Van formule naar code.</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>In de formule</th>
+<th>In de code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(x_i - \bar{x}\)</span></td>
+<td><code>x - mean(x)</code></td>
+</tr>
+<tr class="even">
+<td>het product</td>
+<td><code>*</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\sum\)</span></td>
+<td><code>sum()</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(n - 1\)</span></td>
+<td><code>n() - 1</code></td>
+</tr>
+<tr class="odd">
+<td>alles samen</td>
+<td><code>cov(x, y)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>vier <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> <span class="fu">c</span>(<span class="fl">2.5</span>, <span class="fl">3.0</span>, <span class="fl">3.5</span>, <span class="fl">3.0</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>vier <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">covariantie_zelf =</span> <span class="fu">sum</span>((x <span class="sc">-</span> <span class="fu">mean</span>(x)) <span class="sc">*</span> (y <span class="sc">-</span> <span class="fu">mean</span>(y))) <span class="sc">/</span> (<span class="fu">n</span>() <span class="sc">-</span> <span class="dv">1</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">covariantie_r =</span> <span class="fu">cov</span>(x, y)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 2
+  covariantie_zelf covariantie_r
+             &lt;dbl&gt;         &lt;dbl&gt;
+1            0.667         0.667</code></pre>
+</div>
+</div>
+<p>De covariantie heeft een nadeel: ze hangt af van de <strong>eenheden</strong> van de variabelen. Meet je media in minuten in plaats van uren, dan wordt de covariantie 60 keer groter, terwijl de samenhang dezelfde blijft. Daardoor kan je niet zeggen of een covariantie “groot” is.</p>
+</section>
+<section id="de-correlatiecoëfficiënt" class="level3" data-number="5.2.2">
+<h3 data-number="5.2.2" class="anchored" data-anchor-id="de-correlatiecoëfficiënt"><span class="header-section-number">5.2.2</span> De correlatiecoëfficiënt</h3>
+<p>De oplossing: deel de covariantie door de standaardafwijkingen van beide variabelen. Dan vallen de eenheden weg. Het resultaat is de <strong>correlatiecoëfficiënt van Pearson</strong>, <em>r</em>.</p>
+<p><span class="math display">\[
+r = \frac{\text{cov}_{xy}}{s_x \times s_y}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> de correlatie is de covariantie, uitgedrukt in standaardafwijkingen. Daardoor ligt ze altijd tussen −1 en +1.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Deel van de formule</th>
+<th>Spreek uit</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(r\)</span></td>
+<td>“r”</td>
+<td>de correlatiecoëfficiënt</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\text{cov}_{xy}\)</span></td>
+<td>“de covariantie van x en y”</td>
+<td>zie hierboven</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(s_x\)</span>, <span class="math inline">\(s_y\)</span></td>
+<td>“s x”, “s y”</td>
+<td>de standaardafwijking van x en van y</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Stap voor stap, met de fluency bij het begin (x) en op het einde (y) in het vervolgonderzoek.</strong></p>
+<ol type="1">
+<li>Covariantie: 73.89.</li>
+<li>Standaardafwijkingen: <span class="math inline">\(s_x\)</span> = 8.20 en <span class="math inline">\(s_y\)</span> = 11.87.</li>
+<li>Noemer: 8.20 × 11.87 = 97.31.</li>
+<li><em>r</em> = 73.89 / 97.31 = 0.76.</li>
+</ol>
+<p><strong>Zo lees je r.</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Waarde</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>+1</td>
+<td>perfect positief verband: alle punten op een stijgende rechte</td>
+</tr>
+<tr class="even">
+<td>0</td>
+<td>geen lineair verband</td>
+</tr>
+<tr class="odd">
+<td>−1</td>
+<td>perfect negatief verband: alle punten op een dalende rechte</td>
+</tr>
+</tbody>
+</table>
+<p>Als vuistregel voor de sterkte (Cohen) geldt |<em>r</em>| = 0.10 als zwak, 0.30 als middelmatig en 0.50 als sterk. De verticale strepen betekenen: kijk enkel naar de grootte, niet naar het teken. Een correlatie van −0.50 is dus even sterk als een van +0.50.</p>
+<p><strong>Van formule naar code.</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>In de formule</th>
+<th>In de code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\text{cov}_{xy}\)</span></td>
+<td><code>cov(fluency_begin, fluency_einde)</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(s_x \times s_y\)</span></td>
+<td><code>sd(fluency_begin) * sd(fluency_einde)</code></td>
+</tr>
+<tr class="odd">
+<td>alles samen</td>
+<td><code>cor(fluency_begin, fluency_einde)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">covariantie =</span> <span class="fu">cov</span>(fluency_begin, fluency_einde),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_begin =</span> <span class="fu">sd</span>(fluency_begin),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_einde =</span> <span class="fu">sd</span>(fluency_einde),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">r_zelf =</span> covariantie <span class="sc">/</span> (sd_begin <span class="sc">*</span> sd_einde),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">r =</span> <span class="fu">cor</span>(fluency_begin, fluency_einde)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 5
+  covariantie sd_begin sd_einde r_zelf     r
+        &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;
+1        73.9     8.20     11.9  0.759 0.759</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-correlaties" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-correlaties-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-correlatie_files/figure-html/fig-correlaties-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-correlaties-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figuur&nbsp;5.2: Gesimuleerde puntenwolken bij verschillende correlaties
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-correlaties" class="quarto-xref">Figuur&nbsp;<span>5.2</span></a> toont hoe puntenwolken eruitzien bij verschillende correlaties. Bij <em>r</em> = 0.3 zie je met het blote oog nauwelijks een verband; bij 0.8 is het duidelijk.</p>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Let op: r meet enkel lineaire samenhang
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Een correlatie van 0 betekent niet dat er geen verband is, enkel dat er geen <em>rechtlijnig</em> verband is. Een U-vormig verband (bijvoorbeeld tussen stress en prestatie: te weinig en te veel stress zijn allebei nadelig) kan een correlatie rond 0 geven. Daarom: altijd eerst een spreidingsdiagram.</p>
+</div>
+</div>
+</section>
+<section id="r²-gedeelde-variantie" class="level3" data-number="5.2.3">
+<h3 data-number="5.2.3" class="anchored" data-anchor-id="r²-gedeelde-variantie"><span class="header-section-number">5.2.3</span> r²: gedeelde variantie</h3>
+<p>Kwadrateer je <em>r</em>, dan krijg je het deel van de variantie dat beide variabelen <strong>delen</strong>. Bij <em>r</em> = 0.76 is <em>r</em>² = 0.58: 58% van de verschillen in fluency op het einde hangt samen met de verschillen bij het begin. Dat getal kom je terug tegen in <a href="06-bivariate-regressie.html" class="quarto-xref"><span>Hoofdstuk 6</span></a>, als <em>R</em>².</p>
+</section>
+</section>
+<section id="van-steekproef-naar-populatie" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="van-steekproef-naar-populatie"><span class="header-section-number">5.3</span> Van steekproef naar populatie</h2>
+<p>Is de correlatie in onze steekproef groot genoeg om te besluiten dat er ook in de populatie een samenhang is?</p>
+<ul>
+<li><strong>H0</strong>: in de populatie is er geen samenhang: <span class="math inline">\(\rho\)</span> = 0 (spreek uit: “rho”, de Griekse r).</li>
+<li><strong>H1</strong>: in de populatie is er wel samenhang: <span class="math inline">\(\rho \neq 0\)</span>.</li>
+</ul>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> media_uren <span class="sc">+</span> motivatie,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's product-moment correlation
+
+data:  media_uren and motivatie
+t = 5.1371, df = 232, p-value = 5.914e-07
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ 0.1995099 0.4301938
+sample estimates:
+      cor 
+0.3195791 </code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code en de output
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>cor.test()</code>: toets een correlatie.</li>
+<li><code>~ media_uren + motivatie</code>: let op de schrijfwijze. Bij samenhang is er geen afhankelijke variabele, dus staat er niets vóór de tilde. Beide variabelen staan erna, verbonden met <code>+</code>.</li>
+<li><code>data = Ondertitels</code>: de dataset. Studenten met een ontbrekende waarde laat de functie zelf weg.</li>
+</ul>
+<p>In de output vind je de toetsingsgrootheid (<code>t</code>), de vrijheidsgraden (<code>df</code> = <em>n</em> − 2), de p-waarde, een 95%-betrouwbaarheidsinterval voor de correlatie in de populatie, en onderaan de correlatie zelf (<code>cor</code>). Hoe <em>r</em> wordt omgezet in <em>t</em>, lees je in <a href="#sec-uitdieping-t-r" class="quarto-xref"><span>Paragraaf 5.10.2</span></a>.</p>
+</div>
+</div>
+</div>
+<p>Er is een significante, middelmatig sterke positieve samenhang tussen media-uren en motivatie, <em>r</em>(232) = 0.32, <em>p</em> &lt; 0.001, 95%-BI [0.20, 0.43]. Tussen haakjes staan de vrijheidsgraden (<em>n</em> − 2).</p>
+<p>Wil je enkel het getal, zonder toets, dan gebruik je <code>cor()</code>. Omdat er ontbrekende waarden zijn, voeg je <code>use = "complete.obs"</code> toe: gebruik enkel de studenten met een score op beide variabelen. Zonder dat argument is het resultaat <code>NA</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">r =</span> <span class="fu">cor</span>(</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>      media_uren,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>      motivatie,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">use =</span> <span class="st">"complete.obs"</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 1
+      r
+  &lt;dbl&gt;
+1 0.320</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Let op: correlatie is geen causaliteit
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Een samenhang tussen media-uren en motivatie zegt niet dat media kijken motiveert. Het kan ook omgekeerd zijn, of beide kunnen het gevolg zijn van een derde variabele (zoals een Engelstalige partner of vriendengroep). Enkel een experiment, waarin de onderzoeker de onafhankelijke variabele bepaalt, laat toe om oorzaak en gevolg vast te stellen (zie hoofdstuk 1).</p>
+</div>
+</div>
+</section>
+<section id="sec-uitschieters" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="sec-uitschieters"><span class="header-section-number">5.4</span> Uitschieters</h2>
+<p>In <a href="#fig-spreiding-media" class="quarto-xref">Figuur&nbsp;<span>5.1</span></a> zagen we twee studenten die veel meer media kijken dan de rest. Wat doen die met de correlatie? We berekenen ze opnieuw zonder die twee studenten.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> media_uren <span class="sc">+</span> motivatie,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> <span class="fu">filter</span>(Ondertitels, media_uren <span class="sc">&lt;</span> <span class="dv">30</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's product-moment correlation
+
+data:  media_uren and motivatie
+t = 9.4558, df = 230, p-value &lt; 2.2e-16
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ 0.4295529 0.6159076
+sample estimates:
+      cor 
+0.5290798 </code></pre>
+</div>
+</div>
+<p>Zonder de twee uitschieters stijgt de correlatie van 0.32 naar 0.53! Twee van de 234 studenten trekken het verband dus sterk naar beneden. Ze liggen ver rechts in de figuur, met een lage motivatie, en “kantelen” zo de puntenwolk.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">uitschieter =</span> media_uren <span class="sc">&gt;</span> <span class="dv">30</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">x =</span> media_uren,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">y =</span> motivatie,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">colour =</span> uitschieter</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.6</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(<span class="st">"grey40"</span>, <span class="st">"red"</span>)</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Engelstalige media (uren per week)"</span>,</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Motivatie"</span>,</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> <span class="st">"Meer dan 30 uur"</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div id="fig-uitschieters" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-uitschieters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-correlatie_files/figure-html/fig-uitschieters-1.png" class="img-fluid figure-img" width="480">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-uitschieters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figuur&nbsp;5.3: De twee uitschieters in rood
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>mutate(uitschieter = media_uren &gt; 30)</code>: maak een variabele die <code>TRUE</code> is voor studenten met meer dan 30 uur, en anders <code>FALSE</code>.</li>
+<li><code>colour = uitschieter</code>: kleur de punten volgens die variabele.</li>
+<li><code>scale_colour_manual(values = c("grey40", "red"))</code>: kies zelf de kleuren, in de volgorde <code>FALSE</code>, <code>TRUE</code>.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>Wat doe je met zulke uitschieters? Zeker niet zomaar weglaten omdat het resultaat dan mooier is. Ga eerst na of het om een fout gaat (een tikfout, een verkeerd begrepen vraag). 38 uur per week is veel, maar niet onmogelijk: misschien werkt die student in een Engelstalige omgeving. Is er geen reden om de waarde te wantrouwen, dan rapporteer je best beide analyses, met en zonder uitschieters, en leg je uit waarom ze verschillen. In <a href="07-assumpties.html" class="quarto-xref"><span>Hoofdstuk 7</span></a> leer je hoe je invloedrijke punten systematisch opspoort.</p>
+<p>Een alternatief is de <strong>rangcorrelatie van Spearman</strong>. Die berekent de correlatie niet op de scores zelf, maar op hun rangnummers (1 voor de laagste, 2 voor de volgende, enzovoort). Een uitschieter is dan gewoon “de hoogste”, ongeacht hoe ver hij van de rest ligt.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> media_uren <span class="sc">+</span> motivatie,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"spearman"</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">exact =</span> <span class="cn">FALSE</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Spearman's rank correlation rho
+
+data:  media_uren and motivatie
+S = 1030739, p-value &lt; 2.2e-16
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+      rho 
+0.5173189 </code></pre>
+</div>
+</div>
+<p>Met Spearman vinden we <span class="math inline">\(\rho_s\)</span> = 0.52, dicht bij de Pearson-correlatie zonder uitschieters. <code>exact = FALSE</code> vermijdt een waarschuwing over gelijke scores (<em>ties</em>). Spearman is ook de gepaste keuze als een van beide variabelen ordinaal is.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Zo rapporteer je
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Er is een significante positieve samenhang tussen het aantal uren Engelstalige media dat studenten thuis kijken en hun motivatie om Engels te leren, <em>r</em>(232) = 0.32, <em>p</em> &lt; 0.001. Twee studenten keken uitzonderlijk veel media (32 en 38 uur per week) en hadden een lage motivatie. Zonder hen is de samenhang sterk, <em>r</em>(230) = 0.53, <em>p</em> &lt; 0.001. Ook de rangcorrelatie van Spearman, die minder gevoelig is voor uitschieters, wijst op een sterke samenhang, <span class="math inline">\(\rho_s\)</span> = 0.52, <em>p</em> &lt; 0.001.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 5.1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Welke correlatie verwacht je (positief, negatief, ongeveer nul)? Hoe sterk? Is een causale interpretatie mogelijk?</p>
+<ol type="a">
+<li><p>Het aantal jaren ervaring van leraren in het lager onderwijs en hun gevoel van competentie.</p></li>
+<li><p>Het aantal afwezige dagen van leerlingen en hun eindcijfer.</p></li>
+<li><p>De schoenmaat en de leesvaardigheid van kinderen tussen 6 en 12 jaar.</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 5.1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p>Positief, waarschijnlijk zwak tot middelmatig. Geen causale interpretatie: ervaring wordt niet willekeurig toegewezen. Leraren die zich weinig competent voelen, verlaten misschien sneller het beroep, waardoor bij de ervaren leraren vooral de zelfzekere overblijven.</p></li>
+<li><p>Negatief: meer afwezigheid, lagere cijfers. Ook hier geen bewijs voor oorzaak: ziekte of problemen thuis kunnen zowel afwezigheid als lagere cijfers veroorzaken.</p></li>
+<li><p>Positief en waarschijnlijk sterk, maar volledig te verklaren door een derde variabele: de <strong>leeftijd</strong>. Oudere kinderen hebben grotere voeten én lezen beter. Zo’n samenhang die verdwijnt als je controleert voor een derde variabele, heet een <strong>schijnverband</strong>. In <a href="08-meervoudige-regressie.html" class="quarto-xref"><span>Hoofdstuk 8</span></a> leer je hoe je voor een derde variabele controleert.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 5.2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Gebruik <code>Ondertitels</code>.</p>
+<ol type="a">
+<li><p>Teken een spreidingsdiagram van de fluency bij het begin en op het einde. Wat zie je?</p></li>
+<li><p>Toets de samenhang. Hoe sterk is ze? Hoeveel procent variantie delen beide metingen?</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 5.2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  Ondertitels,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> fluency_begin,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> fluency_einde</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.5</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Fluency bij het begin"</span>,</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Fluency op het einde"</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05-correlatie_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="480"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> fluency_begin <span class="sc">+</span> fluency_einde,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's product-moment correlation
+
+data:  fluency_begin and fluency_einde
+t = 18.003, df = 238, p-value &lt; 2.2e-16
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ 0.7000220 0.8082532
+sample estimates:
+      cor 
+0.7593411 </code></pre>
+</div>
+</div>
+<p>De punten liggen in een duidelijke, stijgende band: wie hoog start, eindigt ook hoog. Er zijn geen duidelijke uitschieters. De samenhang is significant en sterk, <em>r</em>(238) = 0.76, <em>p</em> &lt; 0.001, 95%-BI [0.70, 0.81]. Beide metingen delen 0.76² = 58% variantie. Hier is een causale richting wel aannemelijk (de beginmeting komt eerst), maar we tekenen ze als samenhang, omdat de vraag enkel naar samenhang peilt. In <a href="06-bivariate-regressie.html" class="quarto-xref"><span>Hoofdstuk 6</span></a> maken we er een voorspelling van.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="meerdere-correlaties-tegelijk" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="meerdere-correlaties-tegelijk"><span class="header-section-number">5.5</span> Meerdere correlaties tegelijk</h2>
+<p>Wil je de samenhang tussen meer dan twee variabelen kennen, dan maak je een <strong>correlatiematrix</strong>. Met <code>corr.test()</code> uit het package <code>psych</code> krijg je alle correlaties, het aantal studenten per paar, en de p-waarden in één keer.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    fluency_begin,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    fluency_einde,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    media_uren,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    motivatie</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">corr.test</span>()</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:corr.test(x = select(Ondertitels, fluency_begin, fluency_einde, 
+    media_uren, motivatie))
+Correlation matrix 
+              fluency_begin fluency_einde media_uren motivatie
+fluency_begin          1.00          0.76       0.29      0.11
+fluency_einde          0.76          1.00       0.31      0.21
+media_uren             0.29          0.31       1.00      0.32
+motivatie              0.11          0.21       0.32      1.00
+Sample Size 
+              fluency_begin fluency_einde media_uren motivatie
+fluency_begin           240           240        240       234
+fluency_einde           240           240        240       234
+media_uren              240           240        240       234
+motivatie               234           234        234       234
+Probability values (Entries above the diagonal are adjusted for multiple
+  tests.)
+              fluency_begin fluency_einde media_uren motivatie
+fluency_begin          0.00             0          0      0.09
+fluency_einde          0.00             0          0      0.00
+media_uren             0.00             0          0      0.00
+motivatie              0.09             0          0      0.00
+
+To see confidence intervals of the correlations, print with the short=FALSE
+  option</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code en de output
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>select(...)</code>: houd enkel de variabelen over die in de matrix moeten.</li>
+<li><code>corr.test()</code>: bereken alle correlaties tussen die variabelen, met hun toetsen.</li>
+</ul>
+<p>De output heeft drie delen:</p>
+<ul>
+<li><code>Correlation matrix</code>: alle correlaties. De matrix is symmetrisch: de correlatie van A met B staat zowel rechtsboven als linksonder. Op de diagonaal staat 1: elke variabele correleert perfect met zichzelf.</li>
+<li><code>Sample Size</code>: het aantal studenten per paar. Bij paren met <code>motivatie</code> zijn dat er 234, bij de andere 240. <code>corr.test()</code> gebruikt per paar alle studenten met een score op beide (<em>pairwise</em>).</li>
+<li><code>Probability values</code>: de p-waarden. <strong>Onder</strong> de diagonaal staan de gewone p-waarden, <strong>boven</strong> de diagonaal p-waarden met een correctie voor het aantal toetsen (standaard Holm, zie oefening 4.6). Met <code>adjust = "none"</code> zet je die correctie uit.</li>
+</ul>
+<p><code>psych</code> rondt p-waarden af op twee decimalen: <code>0.00</code> betekent dus <em>p</em> &lt; 0.005, niet <em>p</em> = 0.</p>
+</div>
+</div>
+</div>
+<p>Alle correlaties zijn positief. De sterkste samenhang is die tussen beide fluency-metingen (0.76). Media-uren hangen middelmatig samen met fluency en met motivatie (rond 0.30). Motivatie hangt zwak samen met de fluency bij het begin (0.11, na correctie niet significant: <em>p</em> = 0.09).</p>
+</section>
+<section id="stappenplan" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="stappenplan"><span class="header-section-number">5.6</span> Stappenplan</h2>
+<ol type="1">
+<li><strong>Teken</strong> een spreidingsdiagram (<code>geom_point()</code>). Is het verband ongeveer lineair? Zijn er uitschieters?</li>
+<li><strong>Toets</strong> de correlatie: <code>cor.test(~ x + y, data = ...)</code>.</li>
+<li><strong>Interpreteer</strong> de richting (teken) en de sterkte (0.10, 0.30, 0.50).</li>
+<li><strong>Uitschieters?</strong> Ga na of het om fouten gaat. Rapporteer de analyse met en zonder, of gebruik Spearman (<code>method = "spearman"</code>).</li>
+<li><strong>Meerdere variabelen</strong>: <code>corr.test()</code> op een selectie van variabelen.</li>
+<li><strong>Rapporteer</strong> <em>r</em> met vrijheidsgraden, <em>p</em> en eventueel het BI. Vermijd causale taal.</li>
+</ol>
+</section>
+<section id="in-een-andere-context" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="in-een-andere-context"><span class="header-section-number">5.7</span> In een andere context</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 5.3: PISA
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Gebruik <code>Pisa</code>.</p>
+<ol type="a">
+<li><p>Hoe sterk hangen de scores voor wiskunde (<code>Wiskunde</code>) en lezen (<code>Lezen</code>) samen?</p></li>
+<li><p>Hangt de attitude tegenover school (<code>Attitudeschoolz</code>) samen met de leesscore?</p></li>
+<li><p>In oefening 4.4 deelden we het memoriseren op in drie groepen. Bereken nu rechtstreeks de correlatie tussen <code>Memoriserenz</code> en <code>Wiskunde</code>.</p></li>
+<li><p>Maak een correlatiematrix van de drie toetsscores (<code>Wiskunde</code>, <code>Lezen</code>, <code>Wetenschappen</code>).</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 5.3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> Wiskunde <span class="sc">+</span> Lezen,</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Pisa</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's product-moment correlation
+
+data:  Wiskunde and Lezen
+t = 103.72, df = 4413, p-value &lt; 2.2e-16
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ 0.8332932 0.8504650
+sample estimates:
+      cor 
+0.8420924 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> Attitudeschoolz <span class="sc">+</span> Lezen,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Pisa</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's product-moment correlation
+
+data:  Attitudeschoolz and Lezen
+t = 1.6949, df = 4165, p-value = 0.09016
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ -0.004113225  0.056572986
+sample estimates:
+       cor 
+0.02625407 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span> Memoriserenz <span class="sc">+</span> Wiskunde,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Pisa</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's product-moment correlation
+
+data:  Memoriserenz and Wiskunde
+t = -14.211, df = 4391, p-value &lt; 2.2e-16
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ -0.2377904 -0.1812437
+sample estimates:
+       cor 
+-0.2096924 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>Pisa <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    Wiskunde,</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    Lezen,</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    Wetenschappen</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">corr.test</span>()</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:corr.test(x = select(Pisa, Wiskunde, Lezen, Wetenschappen))
+Correlation matrix 
+              Wiskunde Lezen Wetenschappen
+Wiskunde          1.00  0.84          0.87
+Lezen             0.84  1.00          0.89
+Wetenschappen     0.87  0.89          1.00
+Sample Size 
+[1] 4415
+Probability values (Entries above the diagonal are adjusted for multiple
+  tests.)
+              Wiskunde Lezen Wetenschappen
+Wiskunde             0     0             0
+Lezen                0     0             0
+Wetenschappen        0     0             0
+
+To see confidence intervals of the correlations, print with the short=FALSE
+  option</code></pre>
+</div>
+</div>
+<ol type="a">
+<li><p>Wiskunde en lezen hangen zeer sterk samen, <em>r</em>(4413) = 0.84, <em>p</em> &lt; 0.001. Leerlingen die goed zijn in het ene, zijn meestal ook goed in het andere.</p></li>
+<li><p>De attitude tegenover school hangt nauwelijks samen met de leesscore, <em>r</em>(4165) = 0.03, <em>p</em> = 0.090. Ondanks meer dan 4000 leerlingen is die correlatie niet significant: ze is werkelijk bijna 0.</p></li>
+<li><p><em>r</em>(4391) = −0.21, <em>p</em> &lt; 0.001: een zwakke negatieve samenhang. Dat is informatiever dan de ANOVA met drie groepen, omdat we alle verschillen in memoriseren gebruiken. Een kwantitatieve variabele opdelen in groepen kost informatie (en statistische kracht).</p></li>
+<li><p>De drie toetsscores correleren onderling allemaal sterk (0.84 tot 0.89). PISA-toetsen meten dus deels een gemeenschappelijke vaardigheid. Dat wordt belangrijk in <a href="08-meervoudige-regressie.html" class="quarto-xref"><span>Hoofdstuk 8</span></a>, bij multicollineariteit.</p></li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="code-lezen" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="code-lezen"><span class="header-section-number">5.8</span> Code lezen</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 5.4: voorspel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Voorspel, zonder de code uit te voeren: wat is het resultaat? Waarom?</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">media_minuten =</span> media_uren <span class="sc">*</span> <span class="dv">60</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">cov_uren =</span> <span class="fu">cov</span>(media_uren, fluency_begin),</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">cov_minuten =</span> <span class="fu">cov</span>(media_minuten, fluency_begin),</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">r_uren =</span> <span class="fu">cor</span>(media_uren, fluency_begin),</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">r_minuten =</span> <span class="fu">cor</span>(media_minuten, fluency_begin)</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 5.4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>De covariantie in minuten is 60 keer groter dan die in uren, want elke afwijking op x wordt 60 keer groter. De correlaties zijn precies gelijk: ook de standaardafwijking van x wordt 60 keer groter, en dat valt in de breuk weg. Dat is net de reden waarom we met correlaties werken.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">media_minuten =</span> media_uren <span class="sc">*</span> <span class="dv">60</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">cov_uren =</span> <span class="fu">cov</span>(media_uren, fluency_begin),</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">cov_minuten =</span> <span class="fu">cov</span>(media_minuten, fluency_begin),</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">r_uren =</span> <span class="fu">cor</span>(media_uren, fluency_begin),</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">r_minuten =</span> <span class="fu">cor</span>(media_minuten, fluency_begin)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 4
+  cov_uren cov_minuten r_uren r_minuten
+     &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;
+1     9.25        555.  0.290     0.290</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 5.5: zoek de fout
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Deze code moet de correlatie tussen motivatie en fluency op het einde geven. Het resultaat is <code>NA</code>. Waarom? Hoe los je het op?</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">r =</span> <span class="fu">cor</span>(</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>      motivatie,</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>      fluency_einde</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 5.5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Bij 6 studenten ontbreekt de motivatie. Zodra er één <code>NA</code> in de berekening zit, is het resultaat ook <code>NA</code>. R weigert stilzwijgend studenten weg te laten. Voeg <code>use = "complete.obs"</code> toe, of laat eerst de rijen met ontbrekende waarden weg met <code>drop_na(motivatie)</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">r =</span> <span class="fu">cor</span>(</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>      motivatie,</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>      fluency_einde,</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">use =</span> <span class="st">"complete.obs"</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 1
+      r
+  &lt;dbl&gt;
+1 0.206</code></pre>
+</div>
+</div>
+<p>Let op: <code>cor()</code> gebruikt <code>use = "complete.obs"</code>, terwijl <code>mean()</code> en <code>sd()</code> <code>na.rm = TRUE</code> gebruiken. Zulke kleine verschillen tussen functies vind je in de hulp (<code>?cor</code>).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="werken-met-ai" class="level2" data-number="5.9">
+<h2 data-number="5.9" class="anchored" data-anchor-id="werken-met-ai"><span class="header-section-number">5.9</span> Werken met AI</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 5.6: laat AI een correlatie interpreteren, en controleer de uitleg
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Voer <code>cor.test(~ media_uren + motivatie, data = Ondertitels)</code> uit.</li>
+<li>Kopieer de output naar een AI-assistent naar keuze, met deze prompt:</li>
+</ol>
+<pre class="text"><code>Hieronder staat de output van een correlatietoets in R. De variabelen
+zijn het aantal uren Engelstalige media dat studenten per week thuis
+kijken, en hun motivatie om Engels te leren (schaalscore van 1 tot 5).
+Interpreteer het resultaat in eenvoudige taal, voor iemand zonder
+statistische achtergrond. Schrijf daarna een rapportering van één zin
+zoals in een wetenschappelijk artikel.
+
+[plak hier de output]</code></pre>
+<ol start="3" type="1">
+<li>Controleer de uitleg met deze vragen:
+<ul>
+<li>Gebruikt de AI causale taal (“media kijken verhoogt de motivatie”)? Mag dat?</li>
+<li>Wordt de sterkte correct benoemd (middelmatig)?</li>
+<li>Wordt het betrouwbaarheidsinterval correct gelezen: als een interval voor de correlatie in de populatie?</li>
+<li>Kan de AI weten dat er uitschieters zijn? Wat moet je haar daarvoor geven?</li>
+</ul></li>
+<li>Vraag de AI in een tweede prompt: <em>“Welke controles had ik moeten doen voor ik deze correlatie rapporteer?”</em> Staat het spreidingsdiagram in het antwoord?</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 5.6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>AI-assistenten schuiven makkelijk naar causale taal (“hoe meer media, hoe meer motivatie” klinkt alsof het ene het andere veroorzaakt). Een correcte formulering is: <em>studenten die meer Engelstalige media kijken, zijn gemiddeld meer gemotiveerd</em>.</p>
+<p>Belangrijker: de AI ziet enkel de output, niet de data. Ze kan dus niet weten dat twee uitschieters de correlatie naar beneden trekken. Een AI vat samen wat je haar geeft; wat je haar <em>niet</em> geeft, ontbreekt in haar antwoord. Een spreidingsdiagram maken blijft jouw taak.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Verder oefenen
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><a href="https://statb-2026-2027.netlify.app/Zelftest_correlaties.html">Online oefeningen correlaties</a>: interactieve oefeningen in je browser.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="sec-uitdiepingen-correlatie" class="level2" data-number="5.10">
+<h2 data-number="5.10" class="anchored" data-anchor-id="sec-uitdiepingen-correlatie"><span class="header-section-number">5.10</span> Uitdiepingen</h2>
+<section id="sec-uitdieping-n1" class="level3" data-number="5.10.1">
+<h3 data-number="5.10.1" class="anchored" data-anchor-id="sec-uitdieping-n1"><span class="header-section-number">5.10.1</span> Waarom delen door n − 1?</h3>
+<p>Bij de variantie, de standaardafwijking en de covariantie delen we door <em>n</em> − 1 en niet door <em>n</em>. Waarom?</p>
+<p>We berekenen de afwijkingen ten opzichte van het <strong>steekproefgemiddelde</strong> <span class="math inline">\(\bar{x}\)</span>, niet ten opzichte van het (onbekende) populatiegemiddelde. Het steekproefgemiddelde ligt per definitie precies in het midden van onze data: de afwijkingen ervan zijn daardoor gemiddeld iets kleiner dan de afwijkingen ten opzichte van het echte populatiegemiddelde. Delen door <em>n</em> zou de spreiding in de populatie dus systematisch onderschatten.</p>
+<p>Delen door <em>n</em> − 1 corrigeert precies dat. Het is hetzelfde idee als bij de vrijheidsgraden (<a href="03-t-test.html#sec-uitdieping-df" class="quarto-xref"><span>Paragraaf 3.8.1</span></a>): omdat we het gemiddelde uit de data zelf schatten, is één afwijking niet meer “vrij”. Bij grote steekproeven maakt het nauwelijks uit (240 of 239), bij kleine wel.</p>
+</section>
+<section id="sec-uitdieping-t-r" class="level3" data-number="5.10.2">
+<h3 data-number="5.10.2" class="anchored" data-anchor-id="sec-uitdieping-t-r"><span class="header-section-number">5.10.2</span> Van r naar t</h3>
+<p><code>cor.test()</code> zet de correlatie om in een t-waarde:</p>
+<p><span class="math display">\[
+t = \frac{r \sqrt{n - 2}}{\sqrt{1 - r^2}}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> de t-waarde wordt groter naarmate de correlatie sterker is (de teller) en naarmate er meer personen zijn (<span class="math inline">\(\sqrt{n - 2}\)</span>). De noemer <span class="math inline">\(\sqrt{1 - r^2}\)</span> is de “ruis”: hoe zwakker de correlatie, hoe meer variantie niet gedeeld wordt.</p>
+<p><strong>Stap voor stap, voor media-uren en motivatie</strong> (<em>r</em> = 0.3196, <em>n</em> = 234):</p>
+<ol type="1">
+<li>Teller: 0.3196 × √232 = 0.3196 × 15.23 = 4.868.</li>
+<li>Noemer: √(1 − 0.3196²) = √(1 − 0.1021) = √0.8979 = 0.9476.</li>
+<li><em>t</em> = 4.868 / 0.9476 = 5.14.</li>
+</ol>
+<p>Dat is de t-waarde in de output, met <em>n</em> − 2 = 232 vrijheidsgraden. We verliezen twee vrijheidsgraden, omdat we twee gemiddelden schatten (van x en van y).</p>
+</div>
+</div>
+<p>Deze formule verklaart ook waarom bij zeer grote steekproeven zelfs een zwakke correlatie significant wordt: <span class="math inline">\(\sqrt{n - 2}\)</span> in de teller wordt dan heel groot. Bij de PISA-data (<em>n</em> = 4393) is <em>r</em> = −0.21 sterk significant, terwijl die correlatie slechts 4% gedeelde variantie betekent. Significant betekent niet sterk.</p>
+</section>
+</section>
+<section id="functies-in-dit-hoofdstuk" class="level2" data-number="5.11">
+<h2 data-number="5.11" class="anchored" data-anchor-id="functies-in-dit-hoofdstuk"><span class="header-section-number">5.11</span> Functies in dit hoofdstuk</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Functie</th>
+<th>Package</th>
+<th>Doel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ggplot()</code> + <code>geom_point()</code></td>
+<td>tidyverse (ggplot2)</td>
+<td>spreidingsdiagram</td>
+</tr>
+<tr class="even">
+<td><code>scale_colour_manual()</code></td>
+<td>tidyverse (ggplot2)</td>
+<td>zelf kleuren kiezen</td>
+</tr>
+<tr class="odd">
+<td><code>cov(x, y)</code></td>
+<td>basis-R</td>
+<td>covariantie</td>
+</tr>
+<tr class="even">
+<td><code>cor(x, y, use = "complete.obs")</code></td>
+<td>basis-R</td>
+<td>correlatie, met weglating van ontbrekende waarden</td>
+</tr>
+<tr class="odd">
+<td><code>cor.test(~ x + y, data = )</code></td>
+<td>basis-R</td>
+<td>correlatie toetsen</td>
+</tr>
+<tr class="even">
+<td><code>cor.test(..., method = "spearman")</code></td>
+<td>basis-R</td>
+<td>rangcorrelatie van Spearman</td>
+</tr>
+<tr class="odd">
+<td><code>corr.test()</code></td>
+<td>psych</td>
+<td>correlatiematrix met aantallen en p-waarden</td>
+</tr>
+<tr class="even">
+<td><code>tibble()</code></td>
+<td>tidyverse (tibble)</td>
+<td>een kleine dataset aanmaken, kolom per kolom</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Gekopieerd!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Gekopieerd!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./04-anova.html" class="pagination-link" aria-label="ANOVA">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">ANOVA</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./06-bivariate-regressie.html" class="pagination-link" aria-label="Bivariate regressie">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Bivariate regressie</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

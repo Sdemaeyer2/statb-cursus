@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="nl" xml:lang="nl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; Bivariate regressie – Bivariate en multivariate statistiek</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./07-assumpties.html" rel="next">
+<link href="./05-correlatie.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-143c0eed703e8b865dd62e6df5846b82.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Geen resultaten",
+    "search-matching-documents-text": "Gevonden documenten",
+    "search-copy-link-title": "Kopieer link om te zoeken",
+    "search-hide-matches-text": "Extra overeenkomsten verbergen",
+    "search-more-match-text": "meer overeenkomst in dit document",
+    "search-more-matches-text": "meer overeenkomsten in dit document",
+    "search-clear-button-title": "Wissen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuleren",
+    "search-submit-button-title": "Verzenden",
+    "search-label": "Zoeken"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-bivariate-regressie.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Bivariate regressie</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Zoeken" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Bivariate en multivariate statistiek</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Zoeken"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ten geleide</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./00-aan-de-slag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aan de slag met R</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-analysetechniek.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">De keuze van de meest gepaste analysetechniek</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-kruistabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Kruistabellen</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-t-test.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">De t-test</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">ANOVA</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Correlatie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-bivariate-regressie.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Bivariate regressie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-assumpties.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Assumpties bij regressieanalyse</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-meervoudige-regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Meervoudige regressie</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-lingua-franca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressie als lingua franca</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Bijlagen</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Schakel sectie">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./98-ondertitelstudie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">De ondertitelstudie</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./99-functies.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Van de oude naar de nieuwe code</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Inhoudsopgave</h2>
+   
+  <ul>
+  <li><a href="#van-samenhang-naar-voorspelling" id="toc-van-samenhang-naar-voorspelling" class="nav-link active" data-scroll-target="#van-samenhang-naar-voorspelling"><span class="header-section-number">6.1</span> Van samenhang naar voorspelling</a></li>
+  <li><a href="#de-regressielijn" id="toc-de-regressielijn" class="nav-link" data-scroll-target="#de-regressielijn"><span class="header-section-number">6.2</span> De regressielijn</a></li>
+  <li><a href="#de-kleinste-kwadratenmethode" id="toc-de-kleinste-kwadratenmethode" class="nav-link" data-scroll-target="#de-kleinste-kwadratenmethode"><span class="header-section-number">6.3</span> De kleinste-kwadratenmethode</a></li>
+  <li><a href="#regressie-in-r" id="toc-regressie-in-r" class="nav-link" data-scroll-target="#regressie-in-r"><span class="header-section-number">6.4</span> Regressie in R</a>
+  <ul class="collapse">
+  <li><a href="#de-coëfficiënten-interpreteren" id="toc-de-coëfficiënten-interpreteren" class="nav-link" data-scroll-target="#de-coëfficiënten-interpreteren"><span class="header-section-number">6.4.1</span> De coëfficiënten interpreteren</a></li>
+  <li><a href="#verklaarde-variantie-r²" id="toc-verklaarde-variantie-r²" class="nav-link" data-scroll-target="#verklaarde-variantie-r²"><span class="header-section-number">6.4.2</span> Verklaarde variantie: R²</a></li>
+  <li><a href="#significantietoetsen" id="toc-significantietoetsen" class="nav-link" data-scroll-target="#significantietoetsen"><span class="header-section-number">6.4.3</span> Significantietoetsen</a></li>
+  <li><a href="#voorspellen" id="toc-voorspellen" class="nav-link" data-scroll-target="#voorspellen"><span class="header-section-number">6.4.4</span> Voorspellen</a></li>
+  </ul></li>
+  <li><a href="#stappenplan" id="toc-stappenplan" class="nav-link" data-scroll-target="#stappenplan"><span class="header-section-number">6.5</span> Stappenplan</a></li>
+  <li><a href="#in-een-andere-context" id="toc-in-een-andere-context" class="nav-link" data-scroll-target="#in-een-andere-context"><span class="header-section-number">6.6</span> In een andere context</a></li>
+  <li><a href="#code-lezen" id="toc-code-lezen" class="nav-link" data-scroll-target="#code-lezen"><span class="header-section-number">6.7</span> Code lezen</a></li>
+  <li><a href="#werken-met-ai" id="toc-werken-met-ai" class="nav-link" data-scroll-target="#werken-met-ai"><span class="header-section-number">6.8</span> Werken met AI</a></li>
+  <li><a href="#sec-uitdiepingen-regressie" id="toc-sec-uitdiepingen-regressie" class="nav-link" data-scroll-target="#sec-uitdiepingen-regressie"><span class="header-section-number">6.9</span> Uitdiepingen</a>
+  <ul class="collapse">
+  <li><a href="#sec-uitdieping-kwadraten" id="toc-sec-uitdieping-kwadraten" class="nav-link" data-scroll-target="#sec-uitdieping-kwadraten"><span class="header-section-number">6.9.1</span> Waarom kwadrateren?</a></li>
+  <li><a href="#sec-uitdieping-se-b" id="toc-sec-uitdieping-se-b" class="nav-link" data-scroll-target="#sec-uitdieping-se-b"><span class="header-section-number">6.9.2</span> De standaardfout van een regressiecoëfficiënt</a></li>
+  </ul></li>
+  <li><a href="#functies-in-dit-hoofdstuk" id="toc-functies-in-dit-hoofdstuk" class="nav-link" data-scroll-target="#functies-in-dit-hoofdstuk"><span class="header-section-number">6.10</span> Functies in dit hoofdstuk</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-regressie" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Bivariate regressie</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Doelstellingen
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Na dit hoofdstuk</p>
+<ul>
+<li>begrijp je wat een regressielijn is en hoe ze gevonden wordt (de kleinste-kwadratenmethode);</li>
+<li>kan je een bivariate regressieanalyse uitvoeren in R;</li>
+<li>kan je het intercept en de regressiecoëfficiënt interpreteren;</li>
+<li>kan je de verklaarde variantie (<em>R</em>²) interpreteren;</li>
+<li>kan je de significantietoetsen in de output lezen;</li>
+<li>kan je met een regressiemodel een voorspelling maken;</li>
+<li>kan je de R-code van een regressieanalyse regel per regel lezen en uitleggen;</li>
+<li>kan je een AI-assistent een regressie-output laten uitleggen en die uitleg kritisch nakijken.</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Nodige bestanden en packages
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>Ondertitels.RData</code>: het vervolgonderzoek van de ondertitelstudie (zie <a href="98-ondertitelstudie.html" class="quarto-xref"><span>Bijlage A</span></a>).</li>
+<li><code>Pisa.RData</code>: gegevens van Vlaamse 15-jarigen uit PISA 2009, voor een oefening in een andere context.</li>
+<li>Packages: <code>tidyverse</code> en <code>broom</code>.</li>
+</ul>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Ondertitels.RData"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="st">"data/Pisa.RData"</span>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+<section id="van-samenhang-naar-voorspelling" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="van-samenhang-naar-voorspelling"><span class="header-section-number">6.1</span> Van samenhang naar voorspelling</h2>
+<p>In <a href="05-correlatie.html" class="quarto-xref"><span>Hoofdstuk 5</span></a> zagen we dat de fluency bij het begin en op het einde sterk samenhangen (<em>r</em> = 0.76). Nu gaan we een stap verder. We stellen de vraag: <em>in welke mate voorspelt de fluency bij het begin de fluency op het einde?</em></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-bivariate-regressie_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Nu is er een richting: de beginmeting komt eerst, en we willen de eindmeting voorspellen. Beide variabelen zijn kwantitatief: dan is <strong>regressieanalyse</strong> de gepaste techniek (zie <a href="01-analysetechniek.html#tbl-bivariaat" class="quarto-xref">Tabel&nbsp;<span>1.3</span></a>). Met één onafhankelijke variabele spreken we van <strong>bivariate</strong> regressie. In de taal van regressie heet X de <strong>predictor</strong> en Y de <strong>uitkomst</strong>.</p>
+<p>Een correlatie zegt <em>hoe sterk</em> twee variabelen samenhangen. Een regressie zegt meer: <em>hoeveel</em> verandert Y als X met één eenheid toeneemt? En welke waarde van Y verwachten we bij een gegeven X?</p>
+</section>
+<section id="de-regressielijn" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="de-regressielijn"><span class="header-section-number">6.2</span> De regressielijn</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  Ondertitels,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> fluency_begin,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> fluency_einde</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.4</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"lm"</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Fluency bij het begin"</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Fluency op het einde"</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div id="fig-regressielijn" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-regressielijn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-bivariate-regressie_files/figure-html/fig-regressielijn-1.png" class="img-fluid figure-img" width="480">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regressielijn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figuur&nbsp;6.1: Fluency bij het begin en op het einde, met de regressielijn
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>geom_smooth(method = "lm")</code>: teken een lijn door de punten, berekend met een lineair model (<code>lm</code>, <em>linear model</em>).</li>
+<li><code>se = FALSE</code>: teken geen grijze band rond de lijn. Met <code>se = TRUE</code> (de standaard) zie je het betrouwbaarheidsinterval van de lijn.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>De lijn in <a href="#fig-regressielijn" class="quarto-xref">Figuur&nbsp;<span>6.1</span></a> vat de puntenwolk samen. Elke rechte lijn kan je beschrijven met twee getallen:</p>
+<p><span class="math display">\[
+\hat{y} = b_0 + b_1 x
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> de voorspelde waarde van Y is een startwaarde, plus een vast bedrag voor elke eenheid van X.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Deel van de formule</th>
+<th>Spreek uit</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\hat{y}\)</span></td>
+<td>“y-dakje”</td>
+<td>de <strong>voorspelde</strong> waarde van Y. Het dakje betekent: geschat, niet geobserveerd</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b_0\)</span></td>
+<td>“b nul”</td>
+<td>het <strong>intercept</strong>: de voorspelde waarde van Y als X = 0. Daar snijdt de lijn de y-as</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(b_1\)</span></td>
+<td>“b één”</td>
+<td>de <strong>regressiecoëfficiënt</strong> of <strong>helling</strong>: hoeveel Y stijgt (of daalt) als X met 1 toeneemt</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b_1 x\)</span></td>
+<td>“b één maal x”</td>
+<td>twee symbolen naast elkaar betekent: vermenigvuldig ze</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Een voorbeeld uit het dagelijkse leven.</strong> Een taxirit kost 3 euro instapprijs plus 2 euro per kilometer: prijs = 3 + 2 × kilometers. Het intercept is 3 (de prijs bij 0 km), de helling is 2 (wat elke extra kilometer kost). Een rit van 10 km kost 3 + 2 × 10 = 23 euro.</p>
+</div>
+</div>
+</section>
+<section id="de-kleinste-kwadratenmethode" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="de-kleinste-kwadratenmethode"><span class="header-section-number">6.3</span> De kleinste-kwadratenmethode</h2>
+<p>Er zijn oneindig veel lijnen die je door een puntenwolk kan trekken. Welke is de beste? Voor elke student kunnen we kijken hoe ver de lijn ernaast zit: het verschil tussen de werkelijke en de voorspelde waarde. Dat verschil heet het <strong>residu</strong>.</p>
+<p><span class="math display">\[
+e_i = y_i - \hat{y}_i
+\]</span></p>
+<p>Een goede lijn maakt die residuen zo klein mogelijk. Omdat er positieve residuen (de student scoort boven de lijn) en negatieve residuen (onder de lijn) zijn, kwadrateren we ze eerst. De beste lijn is de lijn waarvoor de <strong>som van de gekwadrateerde residuen</strong> zo klein mogelijk is. Dat heet de <strong>kleinste-kwadratenmethode</strong> (<em>ordinary least squares</em>, OLS).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-residuen" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-residuen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-bivariate-regressie_files/figure-html/fig-residuen-1.png" class="img-fluid figure-img" width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-residuen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figuur&nbsp;6.2: Residuen: de verticale afstand tussen elk punt en de regressielijn (20 willekeurige studenten)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Voor een bivariate regressie kan je de beste lijn rechtstreeks berekenen:</p>
+<p><span class="math display">\[
+b_1 = r \times \frac{s_y}{s_x} \qquad\qquad b_0 = \bar{y} - b_1 \bar{x}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong></p>
+<ul>
+<li>De helling is de correlatie, omgerekend naar de eenheden van Y en X. De correlatie zegt hoeveel standaardafwijkingen Y stijgt per standaardafwijking X; vermenigvuldigen met <span class="math inline">\(s_y / s_x\)</span> vertaalt dat naar “punten Y per punt X”.</li>
+<li>Het intercept zorgt ervoor dat de lijn door het punt (<span class="math inline">\(\bar{x}\)</span>, <span class="math inline">\(\bar{y}\)</span>) gaat: wie gemiddeld start, wordt gemiddeld voorspeld.</li>
+</ul>
+<p><strong>Stap voor stap.</strong></p>
+<ol type="1">
+<li><em>r</em> = 0.7593, <span class="math inline">\(s_y\)</span> = 11.868 en <span class="math inline">\(s_x\)</span> = 8.199.</li>
+<li><span class="math inline">\(b_1\)</span> = 0.7593 × 11.868 / 8.199 = 0.7593 × 1.4475 = 1.099.</li>
+<li><span class="math inline">\(\bar{y}\)</span> = 112.894 en <span class="math inline">\(\bar{x}\)</span> = 105.079.</li>
+<li><span class="math inline">\(b_0\)</span> = 112.894 − 1.099 × 105.079 = 112.894 − 115.493 = −2.60.</li>
+</ol>
+<p>De regressielijn is dus: <span class="math inline">\(\hat{y}\)</span> = −2.60 + 1.099 × <em>fluency begin</em>.</p>
+<p><strong>Van formule naar code.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>In de formule</th>
+<th>In de code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(r\)</span></td>
+<td><code>cor(fluency_begin, fluency_einde)</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(s_y / s_x\)</span></td>
+<td><code>sd(fluency_einde) / sd(fluency_begin)</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\bar{y} - b_1 \bar{x}\)</span></td>
+<td><code>mean(fluency_einde) - b1 * mean(fluency_begin)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>Ondertitels <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">b1 =</span> <span class="fu">cor</span>(fluency_begin, fluency_einde) <span class="sc">*</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sd</span>(fluency_einde) <span class="sc">/</span> <span class="fu">sd</span>(fluency_begin),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">b0 =</span> <span class="fu">mean</span>(fluency_einde) <span class="sc">-</span> b1 <span class="sc">*</span> <span class="fu">mean</span>(fluency_begin)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 2
+     b1    b0
+  &lt;dbl&gt; &lt;dbl&gt;
+1  1.10 -2.60</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Interactief
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In <a href="https://statb-2026-2027.netlify.app/Scrollytelling_pages/OLS.html">OLS uitgelegd</a> zie je stap voor stap hoe de kleinste-kwadratenmethode de beste lijn vindt.</p>
+</div>
+</div>
+</section>
+<section id="regressie-in-r" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="regressie-in-r"><span class="header-section-number">6.4</span> Regressie in R</h2>
+<p>In de praktijk gebruik je <code>lm()</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>model_begin <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  fluency_einde <span class="sc">~</span> fluency_begin,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_begin)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = fluency_einde ~ fluency_begin, data = Ondertitels)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-14.214  -5.641  -1.632   4.582  27.997 
+
+Coefficients:
+              Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)   -2.59907    6.43455  -0.404    0.687    
+fluency_begin  1.09911    0.06105  18.003   &lt;2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 7.739 on 238 degrees of freedom
+Multiple R-squared:  0.5766,    Adjusted R-squared:  0.5748 
+F-statistic: 324.1 on 1 and 238 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code en de output
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>lm(fluency_einde ~ fluency_begin, data = Ondertitels)</code>: een lineair model met <code>fluency_einde</code> als uitkomst en <code>fluency_begin</code> als predictor. Links van de tilde staat Y, rechts X, zoals bij <code>t.test()</code> en <code>aov()</code>.</li>
+<li><code>model_begin &lt;-</code>: bewaar het model. Je hebt het nodig voor de output, voor voorspellingen en (in <a href="07-assumpties.html" class="quarto-xref"><span>Hoofdstuk 7</span></a>) voor de controle van de assumpties.</li>
+<li><code>summary(model_begin)</code>: toon de samenvatting.</li>
+</ul>
+<p>De output lees je van boven naar onder:</p>
+<ol type="1">
+<li><code>Call</code>: het model dat je schatte.</li>
+<li><code>Residuals</code>: een samenvatting van de residuen (minimum, kwartielen, maximum). De mediaan ligt idealiter dicht bij 0.</li>
+<li><code>Coefficients</code>: de belangrijkste tabel. Per rij een coëfficiënt: <code>(Intercept)</code> is <span class="math inline">\(b_0\)</span>, <code>fluency_begin</code> is <span class="math inline">\(b_1\)</span>. De kolommen zijn de schatting (<code>Estimate</code>), haar standaardfout (<code>Std. Error</code>), de t-waarde en de p-waarde.</li>
+<li><code>Residual standard error</code>: de standaardafwijking van de residuen, met de vrijheidsgraden (<em>n</em> − 2).</li>
+<li><code>Multiple R-squared</code>: de verklaarde variantie (<em>R</em>²). <code>Adjusted R-squared</code> bespreken we in <a href="08-meervoudige-regressie.html" class="quarto-xref"><span>Hoofdstuk 8</span></a>.</li>
+<li><code>F-statistic</code>: de toets van het model als geheel.</li>
+</ol>
+</div>
+</div>
+</div>
+<p>We vinden dezelfde coëfficiënten als met de formule.</p>
+<section id="de-coëfficiënten-interpreteren" class="level3" data-number="6.4.1">
+<h3 data-number="6.4.1" class="anchored" data-anchor-id="de-coëfficiënten-interpreteren"><span class="header-section-number">6.4.1</span> De coëfficiënten interpreteren</h3>
+<ul>
+<li><strong>De regressiecoëfficiënt</strong> (<span class="math inline">\(b_1\)</span> = 1.10): per punt hoger bij de start, verwachten we een fluency op het einde die 1.10 punten hoger ligt. Twee studenten die bij de start 10 punten verschillen, verschillen op het einde naar verwachting 11 punten.</li>
+<li><strong>Het intercept</strong> (<span class="math inline">\(b_0\)</span> = −2.60): de voorspelde fluency op het einde voor een student met een fluency van 0 bij de start. Dat is geen zinvolle waarde: niemand start met 0, de laagste score is ongeveer 81. Het intercept is hier enkel een rekengrootheid om de lijn op de juiste hoogte te leggen. In <a href="09-lingua-franca.html" class="quarto-xref"><span>Hoofdstuk 9</span></a> zie je hoe je het intercept betekenisvol maakt door te <strong>centreren</strong>.</li>
+</ul>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Let op: voorspellen buiten je data
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Een regressielijn geldt enkel voor het bereik van de data waarmee ze geschat is. Voorspellen voor waarden van X ver buiten dat bereik (zoals X = 0 hier) heet <strong>extrapoleren</strong>, en is riskant: niets garandeert dat het verband daar nog rechtlijnig is.</p>
+</div>
+</div>
+</section>
+<section id="verklaarde-variantie-r²" class="level3" data-number="6.4.2">
+<h3 data-number="6.4.2" class="anchored" data-anchor-id="verklaarde-variantie-r²"><span class="header-section-number">6.4.2</span> Verklaarde variantie: R²</h3>
+<p>Hoe goed voorspelt het model? Zonder predictor zou onze beste gok voor elke student het gemiddelde zijn (112.9). Met de predictor zitten we dichter bij de werkelijke scores. <em>R</em>² zegt welk deel van de variatie in Y we dankzij X kunnen verklaren.</p>
+<p><span class="math display">\[
+R^2 = \frac{SS_{model}}{SS_{totaal}} = 1 - \frac{SS_{residu}}{SS_{totaal}}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> <span class="math inline">\(SS_{totaal}\)</span> is de variatie rond het gemiddelde: hoe slecht je voorspelt zonder model. <span class="math inline">\(SS_{residu}\)</span> is de variatie rond de lijn: hoe slecht je voorspelt mét model. Het verschil is wat het model verbetert (<span class="math inline">\(SS_{model}\)</span>). <em>R</em>² is die verbetering als deel van het geheel.</p>
+<p>Je herkent de logica van ANOVA (<a href="04-anova.html" class="quarto-xref"><span>Hoofdstuk 4</span></a>): <span class="math inline">\(SS_{totaal} = SS_{model} + SS_{residu}\)</span>, en <em>R</em>² is hetzelfde idee als <span class="math inline">\(\eta^2\)</span>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Deel van de formule</th>
+<th>Betekenis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(SS_{totaal} = \sum (y_i - \bar{y})^2\)</span></td>
+<td>gekwadrateerde afwijkingen van het gemiddelde</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(SS_{residu} = \sum (y_i - \hat{y}_i)^2\)</span></td>
+<td>gekwadrateerde afwijkingen van de lijn (de residuen)</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(SS_{model} = \sum (\hat{y}_i - \bar{y})^2\)</span></td>
+<td>hoeveel de voorspellingen afwijken van het gemiddelde</td>
+</tr>
+</tbody>
+</table>
+<p>Bij bivariate regressie is <em>R</em>² gewoon de correlatie in het kwadraat: 0.7593² = 0.577.</p>
+<p><strong>Van formule naar code.</strong> Met <code>augment()</code> uit <code>broom</code> krijg je bij elke student de voorspelde waarde (<code>.fitted</code>) en het residu (<code>.resid</code>).</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>In de formule</th>
+<th>In de code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\hat{y}_i\)</span></td>
+<td><code>.fitted</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(y_i - \hat{y}_i\)</span></td>
+<td><code>.resid</code></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(SS_{residu}\)</span></td>
+<td><code>sum(.resid^2)</code></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(SS_{totaal}\)</span></td>
+<td><code>sum((fluency_einde - mean(fluency_einde))^2)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(model_begin) <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">ss_totaal =</span> <span class="fu">sum</span>((fluency_einde <span class="sc">-</span> <span class="fu">mean</span>(fluency_einde))<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">ss_residu =</span> <span class="fu">sum</span>(.resid<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">r_kwadraat =</span> <span class="dv">1</span> <span class="sc">-</span> ss_residu <span class="sc">/</span> ss_totaal</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 3
+  ss_totaal ss_residu r_kwadraat
+      &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;
+1    33662.    14253.      0.577</code></pre>
+</div>
+</div>
+<p><em>R</em>² = 0.58: de fluency bij het begin verklaart 58% van de variantie in de fluency op het einde. De overige 42% hangt samen met andere factoren, zoals de conditie, de motivatie en toeval.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Interactief
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><a href="https://statb-2026-2027.netlify.app/Scrollytelling_pages/R_kwadraat.html">R-kwadraat uitgelegd</a> toont hoe de kwadratensommen in elkaar passen.</p>
+</div>
+</div>
+</section>
+<section id="significantietoetsen" class="level3" data-number="6.4.3">
+<h3 data-number="6.4.3" class="anchored" data-anchor-id="significantietoetsen"><span class="header-section-number">6.4.3</span> Significantietoetsen</h3>
+<p>De output bevat twee soorten toetsen.</p>
+<ul>
+<li><strong>De toets van het model</strong> (<code>F-statistic</code> onderaan): verklaart het model als geheel meer dan nul variantie in de populatie? H0: <em>R</em>² = 0. Hier <em>F</em>(1, 238) = 324.1, <em>p</em> &lt; 0.001.</li>
+<li><strong>De toets per coëfficiënt</strong> (kolommen <code>t value</code> en <code>Pr(&gt;|t|)</code>): is de coëfficiënt in de populatie verschillend van 0? H0: <span class="math inline">\(\beta_1\)</span> = 0 (spreek uit: “bèta één”, de populatiewaarde van <span class="math inline">\(b_1\)</span>). Hier <em>t</em>(238) = 18.00, <em>p</em> &lt; 0.001.</li>
+</ul>
+<p>Bij een bivariate regressie toetsen beide hetzelfde: <em>F</em> = <em>t</em>² (18.00² = 324.1), en de p-waarden zijn gelijk. Bovendien is de t-waarde dezelfde als die van <code>cor.test()</code> (<a href="05-correlatie.html" class="quarto-xref"><span>Hoofdstuk 5</span></a>). Bij meerdere predictoren (<a href="08-meervoudige-regressie.html" class="quarto-xref"><span>Hoofdstuk 8</span></a>) verschillen ze wel.</p>
+<p>De toets van het intercept (H0: <span class="math inline">\(\beta_0\)</span> = 0) is hier zinloos: we hebben geen enkele reden om te denken dat studenten met een beginscore van 0 een eindscore van 0 hebben. Die toets negeren we.</p>
+<p>Voor een betrouwbaarheidsinterval van de coëfficiënten gebruik je <code>confint()</code>. <code>tidy()</code> uit <code>broom</code> geeft de coëfficiëntentabel met de intervallen als tibble.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  model_begin,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf.int =</span> <span class="cn">TRUE</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 x 7
+  term          estimate std.error statistic  p.value conf.low conf.high
+  &lt;chr&gt;            &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1 (Intercept)      -2.60    6.43      -0.404 6.87e- 1  -15.3       10.1 
+2 fluency_begin     1.10    0.0611    18.0   2.60e-46    0.979      1.22</code></pre>
+</div>
+</div>
+<p>In de populatie ligt de regressiecoëfficiënt met 95% betrouwbaarheid tussen 0.98 en 1.22.</p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Zo rapporteer je
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>De fluency bij het begin voorspelt de fluency op het einde significant, <em>F</em>(1, 238) = 324.1, <em>p</em> &lt; 0.001, <em>R</em>² = 0.58. Per punt hoger bij de start ligt de verwachte fluency op het einde 1.10 punten hoger, <em>b</em> = 1.10, 95%-BI [0.98, 1.22], <em>t</em>(238) = 18.00, <em>p</em> &lt; 0.001.</p>
+</div>
+</div>
+</section>
+<section id="voorspellen" class="level3" data-number="6.4.4">
+<h3 data-number="6.4.4" class="anchored" data-anchor-id="voorspellen"><span class="header-section-number">6.4.4</span> Voorspellen</h3>
+<p>Met <code>predict()</code> bereken je de voorspelde waarde voor nieuwe studenten. Je geeft hen mee in een nieuwe dataset met dezelfde kolomnaam als de predictor.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>nieuwe_studenten <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">fluency_begin =</span> <span class="fu">c</span>(<span class="dv">95</span>, <span class="dv">105</span>, <span class="dv">115</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  model_begin,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> nieuwe_studenten</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       1        2        3 
+101.8161 112.8072 123.7983 </code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>tibble(fluency_begin = c(95, 105, 115))</code>: drie fictieve studenten met een beginscore van 95, 105 en 115. De kolomnaam moet precies dezelfde zijn als in het model.</li>
+<li><code>predict(model_begin, newdata = ...)</code>: vul de regressievergelijking in voor elke rij.</li>
+</ul>
+<p>Voor de eerste student: −2.60 + 1.099 × 95 = 101.8.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 6.1
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Een onderzoeker vindt in een studie bij leerlingen van het vierde leerjaar dit model: <em>leesscore</em> = 20 + 1.5 × <em>boeken per maand</em>.</p>
+<ol type="a">
+<li><p>Wat betekent het intercept? Is het zinvol?</p></li>
+<li><p>Wat betekent de regressiecoëfficiënt?</p></li>
+<li><p>Welke leesscore voorspelt het model voor een leerling die 4 boeken per maand leest? En voor een leerling die er 40 leest? Vertrouw je die laatste voorspelling?</p></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 6.1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li><p>Een leerling die geen boeken leest, heeft een voorspelde leesscore van 20. Dat is zinvol als er leerlingen zijn die geen boeken lezen, wat in het vierde leerjaar realistisch is.</p></li>
+<li><p>Per extra boek per maand ligt de verwachte leesscore 1.5 punten hoger.</p></li>
+<li><p>20 + 1.5 × 4 = 26. Voor 40 boeken: 20 + 1.5 × 40 = 80. Die laatste voorspelling is extrapolatie: waarschijnlijk las geen enkele leerling in de studie 40 boeken per maand. We weten niet of het verband zo ver nog rechtlijnig is. Bovendien zegt de regressie niet dat lezen de leesscore <em>verhoogt</em>: het kan ook zijn dat goede lezers meer lezen.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 6.2
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Gebruik <code>Ondertitels</code>. In welke mate voorspelt de motivatie (<code>motivatie</code>) de fluency op het einde? Interpreteer de coëfficiënten en <em>R</em>². Waarom zijn er 232 vrijheidsgraden?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 6.2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>model_motivatie <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  fluency_einde <span class="sc">~</span> motivatie,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Ondertitels</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_motivatie)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = fluency_einde ~ motivatie, data = Ondertitels)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-24.6549  -7.6406  -0.2692   7.0165  28.4595 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  100.642      3.845  26.175  &lt; 2e-16 ***
+motivatie      3.714      1.158   3.208  0.00152 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 11.35 on 232 degrees of freedom
+  (6 observations deleted due to missingness)
+Multiple R-squared:  0.04248,   Adjusted R-squared:  0.03835 
+F-statistic: 10.29 on 1 and 232 DF,  p-value: 0.001524</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  model_motivatie,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf.int =</span> <span class="cn">TRUE</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 x 7
+  term        estimate std.error statistic  p.value conf.low conf.high
+  &lt;chr&gt;          &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1 (Intercept)   101.        3.85     26.2  3.44e-71    93.1     108.  
+2 motivatie       3.71      1.16      3.21 1.52e- 3     1.43      5.99</code></pre>
+</div>
+</div>
+<p>Per punt hoger op de motivatieschaal ligt de verwachte fluency op het einde 3.71 punten hoger, <em>b</em> = 3.71, 95%-BI [1.43, 5.99], <em>t</em>(232) = 3.21, <em>p</em> = 0.002. Het intercept (100.6) is de voorspelde fluency bij een motivatie van 0; de schaal loopt van 1 tot 5, dus ook hier is het intercept niet zinvol. Het model verklaart 4% van de variantie, <em>R</em>² = 0.04, <em>F</em>(1, 232) = 10.29, <em>p</em> = 0.002: significant, maar motivatie alleen voorspelt de fluency op het einde zwak.</p>
+<p><code>lm()</code> laat de 6 studenten zonder motivatiescore weg (de output meldt <code>6 observations deleted due to missingness</code>). Er blijven 234 studenten, en 234 − 2 = 232 vrijheidsgraden.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="stappenplan" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="stappenplan"><span class="header-section-number">6.5</span> Stappenplan</h2>
+<ol type="1">
+<li><strong>Teken</strong> een spreidingsdiagram met regressielijn (<code>geom_point()</code> + <code>geom_smooth(method = "lm")</code>). Is het verband ongeveer lineair?</li>
+<li><strong>Schat het model</strong>: <code>model &lt;- lm(y ~ x, data = ...)</code>, en bekijk <code>summary(model)</code>.</li>
+<li><strong>Interpreteer</strong> de regressiecoëfficiënt (en het intercept, als dat zinvol is).</li>
+<li><strong>Beoordeel het model</strong>: <em>R</em>², en de F-toets.</li>
+<li><strong>Toets de coëfficiënt</strong> en bekijk het BI: <code>tidy(model, conf.int = TRUE)</code>.</li>
+<li><strong>Controleer de assumpties</strong> (<a href="07-assumpties.html" class="quarto-xref"><span>Hoofdstuk 7</span></a>).</li>
+<li><strong>Rapporteer</strong> <em>F</em>, <em>p</em> en <em>R</em>² voor het model; <em>b</em>, het BI, <em>t</em> en <em>p</em> voor de coëfficiënt.</li>
+</ol>
+</section>
+<section id="in-een-andere-context" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="in-een-andere-context"><span class="header-section-number">6.6</span> In een andere context</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 6.3: PISA
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In welke mate voorspelt de wiskundescore (<code>Wiskunde</code>) de leesscore (<code>Lezen</code>) van Vlaamse 15-jarigen? Volg het stappenplan (zonder stap 6). Welke leesscore voorspelt het model voor een leerling met een wiskundescore van 500? En van 600?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 6.3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  Pisa,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> Wiskunde,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> Lezen</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.1</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"lm"</span>,</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">se =</span> <span class="cn">FALSE</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-bivariate-regressie_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="480"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>model_pisa <span class="ot">&lt;-</span> <span class="fu">lm</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  Lezen <span class="sc">~</span> Wiskunde,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> Pisa</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_pisa)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Lezen ~ Wiskunde, data = Pisa)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-175.784  -30.746    1.489   33.225  151.941 
+
+Coefficients:
+             Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept) 95.082237   4.237213   22.44   &lt;2e-16 ***
+Wiskunde     0.792113   0.007637  103.72   &lt;2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 48.01 on 4413 degrees of freedom
+Multiple R-squared:  0.7091,    Adjusted R-squared:  0.7091 
+F-statistic: 1.076e+04 on 1 and 4413 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  model_pisa,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf.int =</span> <span class="cn">TRUE</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 x 7
+  term        estimate std.error statistic   p.value conf.low conf.high
+  &lt;chr&gt;          &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1 (Intercept)   95.1     4.24         22.4 1.07e-105   86.8     103.   
+2 Wiskunde       0.792   0.00764     104.  0            0.777     0.807</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  model_pisa,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> <span class="fu">tibble</span>(<span class="at">Wiskunde =</span> <span class="fu">c</span>(<span class="dv">500</span>, <span class="dv">600</span>))</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       1        2 
+491.1388 570.3501 </code></pre>
+</div>
+</div>
+<p>Bij meer dan 4000 leerlingen gebruiken we een kleine <code>alpha</code>, anders zie je enkel een zwarte vlek. Het verband is duidelijk lineair.</p>
+<p>Per punt hoger in wiskunde ligt de verwachte leesscore 0.79 punten hoger, <em>b</em> = 0.79, 95%-BI [0.78, 0.81], <em>t</em>(4413) = 103.72, <em>p</em> &lt; 0.001. Het model verklaart 71% van de variantie, <em>R</em>² = 0.71, <em>F</em>(1, 4413) = 10 758, <em>p</em> &lt; 0.001. Voor een wiskundescore van 500 voorspelt het model een leesscore van 491.1, voor 600 een leesscore van 570.4.</p>
+<p>Het intercept (95.1) is de voorspelde leesscore bij een wiskundescore van 0: zinloos, want PISA-scores liggen rond 500.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="code-lezen" class="level2" data-number="6.7">
+<h2 data-number="6.7" class="anchored" data-anchor-id="code-lezen"><span class="header-section-number">6.7</span> Code lezen</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 6.4: voorspel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Voorspel, zonder de code uit te voeren: welke twee getallen geeft deze code? Hoe zijn ze verwant aan de coëfficiënten van <code>model_begin</code>?</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(model_begin) <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddeld_residu =</span> <span class="fu">mean</span>(.resid),</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">r_voorspeld =</span> <span class="fu">cor</span>(.fitted, fluency_einde)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 6.4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>gemiddeld_residu</code>: (praktisch) 0. Met de kleinste-kwadratenmethode liggen de punten gemiddeld precies op de lijn: de positieve en negatieve residuen heffen elkaar op. R geeft een getal als <code>1.2e-15</code>, wat 0.0000000000000012 betekent: 0, op afrondingsfouten na.</li>
+<li><code>r_voorspeld</code>: 0.76, de correlatie tussen de voorspelde en de werkelijke waarden. Bij bivariate regressie is dat de correlatie tussen X en Y, want de voorspellingen zijn gewoon een herschaling van X. In het kwadraat is dat <em>R</em>².</li>
+</ul>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">augment</span>(model_begin) <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">gemiddeld_residu =</span> <span class="fu">mean</span>(.resid),</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">r_voorspeld =</span> <span class="fu">cor</span>(.fitted, fluency_einde)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 x 2
+  gemiddeld_residu r_voorspeld
+             &lt;dbl&gt;       &lt;dbl&gt;
+1        -3.77e-14       0.759</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 6.5: zoek de fout
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Een student wil voorspellen welke fluency op het einde een student met een beginscore van 100 haalt. De code geeft een foutmelding. Waarom?</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  model_begin,</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> <span class="fu">tibble</span>(<span class="at">begin =</span> <span class="dv">100</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 6.5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>De kolom in <code>newdata</code> heet <code>begin</code>, maar de predictor in het model heet <code>fluency_begin</code>. R zoekt in de nieuwe data een kolom <code>fluency_begin</code> en vindt die niet. De foutmelding (<code>object 'fluency_begin' not found</code>) zegt precies dat, als je ze leest. Met <code>tibble(fluency_begin = 100)</code> werkt het: 107.3.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="werken-met-ai" class="level2" data-number="6.8">
+<h2 data-number="6.8" class="anchored" data-anchor-id="werken-met-ai"><span class="header-section-number">6.8</span> Werken met AI</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Oefening 6.6: laat AI de output uitleggen, en controleer de uitleg
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Kopieer de output van <code>summary(model_motivatie)</code> (oefening 6.2) naar een AI-assistent naar keuze, met deze prompt:</li>
+</ol>
+<pre class="text"><code>Hieronder staat de output van een regressieanalyse in R. De uitkomst is
+de fluency in het Engels na 26 weken (score van ongeveer 85 tot 160),
+de predictor is de motivatie om Engels te leren (schaalscore van 1 tot
+5). Leg de output uit voor iemand zonder statistische achtergrond:
+1. wat betekent elk getal in de tabel Coefficients?
+2. wat betekenen R-squared en de F-toets?
+3. schrijf een besluit van maximaal drie zinnen.
+
+[plak hier de output]</code></pre>
+<ol start="2" type="1">
+<li>Controleer de uitleg met deze vragen:
+<ul>
+<li>Merkt de AI op dat het intercept niet zinvol is, omdat de motivatie nooit 0 is? (Je gaf haar het bereik van de schaal.)</li>
+<li>Wordt <em>R</em>² = 0.04 als “zwak” of als “4% verklaarde variantie” omschreven? Of noemt de AI het model “significant en dus goed”?</li>
+<li>Gebruikt de AI causale taal (“motivatie verhoogt de fluency”)?</li>
+<li>Legt de AI uit waarom er 6 waarnemingen weggelaten zijn?</li>
+</ul></li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Respons 6.6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Een veelvoorkomende fout: de AI noemt het model “goed” omdat het significant is. Significant betekent enkel dat <em>R</em>² in de populatie waarschijnlijk groter is dan 0; met 4% verklaarde variantie is motivatie geen sterke voorspeller. Let ook op causale taal: dit is geen experiment, motivatie werd niet gemanipuleerd. Een goed besluit luidt bijvoorbeeld: <em>studenten met een hogere motivatie hebben op het einde gemiddeld een hogere fluency (3.7 punten per punt motivatie), maar de motivatie verklaart slechts 4% van de verschillen in fluency.</em></p>
+<p>Een AI legt ook uit wat je haar vertelt. Geef je het bereik van de motivatieschaal niet mee, dan kan ze niet weten dat het intercept zinloos is.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Verder oefenen
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><a href="https://statb-2026-2027.netlify.app/Zelftest_bivariate_regressie.html">Online oefeningen bivariate regressie</a>: interactieve oefeningen in je browser.</li>
+<li><a href="https://statb-2026-2027.netlify.app/Scrollytelling_pages/OLS.html">OLS uitgelegd</a> en <a href="https://statb-2026-2027.netlify.app/Scrollytelling_pages/R_kwadraat.html">R-kwadraat uitgelegd</a>.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="sec-uitdiepingen-regressie" class="level2" data-number="6.9">
+<h2 data-number="6.9" class="anchored" data-anchor-id="sec-uitdiepingen-regressie"><span class="header-section-number">6.9</span> Uitdiepingen</h2>
+<section id="sec-uitdieping-kwadraten" class="level3" data-number="6.9.1">
+<h3 data-number="6.9.1" class="anchored" data-anchor-id="sec-uitdieping-kwadraten"><span class="header-section-number">6.9.1</span> Waarom kwadrateren?</h3>
+<p>Waarom minimaliseren we de som van de <em>gekwadrateerde</em> residuen, en niet gewoon de som van de residuen?</p>
+<ul>
+<li>De som van de residuen is voor élke lijn door het punt (<span class="math inline">\(\bar{x}\)</span>, <span class="math inline">\(\bar{y}\)</span>) gelijk aan 0. Een horizontale lijn door het gemiddelde voldoet dus evengoed. Die som kan geen onderscheid maken.</li>
+<li>De som van de <em>absolute</em> residuen (zonder teken) kan wel, maar is wiskundig lastiger: er is geen eenvoudige formule voor de beste lijn, en soms zijn er meerdere “beste” lijnen.</li>
+<li>Kwadrateren geeft altijd één beste lijn, met een eenvoudige formule. Een gevolg is wel dat grote residuen zwaar doorwegen (een residu van 10 telt 100 keer zo zwaar als een residu van 1). Daardoor zijn uitschieters invloedrijk, zoals je in <a href="07-assumpties.html" class="quarto-xref"><span>Hoofdstuk 7</span></a> ziet.</li>
+</ul>
+</section>
+<section id="sec-uitdieping-se-b" class="level3" data-number="6.9.2">
+<h3 data-number="6.9.2" class="anchored" data-anchor-id="sec-uitdieping-se-b"><span class="header-section-number">6.9.2</span> De standaardfout van een regressiecoëfficiënt</h3>
+<p>De t-waarde van <span class="math inline">\(b_1\)</span> is de schatting gedeeld door haar standaardfout: 1.0991 / 0.0610 = 18.0. Waar komt die standaardfout vandaan?</p>
+<p><span class="math display">\[
+SE_{b_1} = \frac{s_e}{s_x \sqrt{n - 1}}
+\]</span></p>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lees de formule
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>In woorden:</strong> de helling is preciezer geschat (kleinere standaardfout) als:</p>
+<ul>
+<li>de punten dicht bij de lijn liggen (kleine <span class="math inline">\(s_e\)</span>, de <em>residual standard error</em> in de output);</li>
+<li>de predictor veel spreiding heeft (grote <span class="math inline">\(s_x\)</span>): met studenten van zeer verschillende beginniveaus zie je de helling beter;</li>
+<li>er veel respondenten zijn (grote <em>n</em>).</li>
+</ul>
+<p><strong>Stap voor stap.</strong></p>
+<ol type="1">
+<li><span class="math inline">\(s_e\)</span> = 7.739 (uit de output: <code>Residual standard error</code>).</li>
+<li><span class="math inline">\(s_x\)</span> = 8.199 en <em>n</em> − 1 = 239, √239 = 15.46.</li>
+<li>Noemer: 8.199 × 15.46 = 126.75.</li>
+<li><span class="math inline">\(SE_{b_1}\)</span> = 7.739 / 126.75 = 0.0611.</li>
+</ol>
+</div>
+</div>
+<p>Dat verklaart ook een praktisch inzicht voor wie onderzoek opzet: wil je een verband nauwkeurig schatten, zorg dan voor voldoende spreiding in je predictor.</p>
+</section>
+</section>
+<section id="functies-in-dit-hoofdstuk" class="level2" data-number="6.10">
+<h2 data-number="6.10" class="anchored" data-anchor-id="functies-in-dit-hoofdstuk"><span class="header-section-number">6.10</span> Functies in dit hoofdstuk</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Functie</th>
+<th>Package</th>
+<th>Doel</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>geom_smooth(method = "lm")</code></td>
+<td>tidyverse (ggplot2)</td>
+<td>regressielijn tekenen</td>
+</tr>
+<tr class="even">
+<td><code>lm(y ~ x, data = )</code></td>
+<td>basis-R</td>
+<td>regressiemodel schatten</td>
+</tr>
+<tr class="odd">
+<td><code>summary()</code></td>
+<td>basis-R</td>
+<td>samenvatting van het model</td>
+</tr>
+<tr class="even">
+<td><code>confint()</code></td>
+<td>basis-R</td>
+<td>betrouwbaarheidsintervallen van de coëfficiënten</td>
+</tr>
+<tr class="odd">
+<td><code>tidy(model, conf.int = TRUE)</code></td>
+<td>broom</td>
+<td>coëfficiëntentabel met BI als tibble</td>
+</tr>
+<tr class="even">
+<td><code>augment()</code></td>
+<td>broom</td>
+<td>per respondent de voorspelde waarde en het residu</td>
+</tr>
+<tr class="odd">
+<td><code>predict(model, newdata = )</code></td>
+<td>basis-R</td>
+<td>voorspellingen voor nieuwe waarden</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Gekopieerd!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Gekopieerd!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./05-correlatie.html" class="pagination-link" aria-label="Correlatie">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Correlatie</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./07-assumpties.html" class="pagination-link" aria-label="Assumpties bij regressieanalyse">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Assumpties bij regressieanalyse</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,808 @@
+# Kruistabellen {#sec-kruistabellen}
+
+```{r}
+#| include: false
+library(tidyverse)
+
+load("data/Ondertitels.RData")
+
+source("R/opmaak.R")
+source("R/teken_model.R")
+```
+
+::: callout-note
+## Doelstellingen
+
+Na dit hoofdstuk
+
+- kan je een kruistabel maken in R, met frequenties en met percentages;
+- weet je in welke richting je percenteert en waarom;
+- kan je een kruistabel weergeven in een grafiek;
+- begrijp je wat verwachte frequenties zijn en hoe je ze berekent;
+- kan je een $\chi^2$-toets uitvoeren en interpreteren;
+- kan je de effectgrootte (Cramér's *V*) berekenen en interpreteren;
+- kan je de R-code voor een kruistabel regel per regel lezen en uitleggen;
+- kan je een AI-assistent code laten schrijven voor een kruistabel en die code kritisch nakijken.
+:::
+
+::: callout-note
+## Nodige bestanden en packages
+
+- `Ondertitels.RData`: het vervolgonderzoek van de ondertitelstudie (zie @sec-ondertitelstudie).
+- Package: `tidyverse`.
+
+```{r}
+#| eval: false
+library(tidyverse)
+
+load("data/Ondertitels.RData")
+```
+:::
+
+## Twee kwalitatieve variabelen
+
+In het vervolgonderzoek van de ondertitelstudie weten we van elke student of die op het einde het niveau B2 haalde (`niveau_B2`: ja of nee). We stellen de vraag: *halen studenten in de ene conditie vaker niveau B2 dan in de andere?*
+
+```{r}
+#| echo: false
+#| fig-height: 1.4
+#| fig-width: 6
+teken_model(
+  data.frame(naam = c("conditie", "niveau B2"), type = c("kwal3", "kwal2"), x = c(0, 4), y = 0),
+  pijlen = data.frame(van = "conditie", naar = "niveau B2", soort = "causaal")
+)
+```
+
+Beide variabelen zijn kwalitatief. Een gemiddelde berekenen heeft dan geen zin: je kan niet zeggen dat de "gemiddelde conditie" 1.7 is. Wat je wel kan doen, is **tellen**: hoeveel studenten vallen in elke combinatie van conditie en niveau? Die tellingen zet je in een **kruistabel** (zie @tbl-bivariaat).
+
+## Een kruistabel maken
+
+### Frequenties
+
+`count()` telt hoeveel rijen er zijn voor elke combinatie van de variabelen die je opgeeft.
+
+```{r}
+Ondertitels |>
+  count(
+    conditie,
+    niveau_B2
+  )
+```
+
+Dat is een *lange* tabel: één rij per combinatie. Een kruistabel is *breed*: de categorieën van de ene variabele in de rijen, die van de andere in de kolommen. Met `pivot_wider()` zet je de lange tabel om (zie ook @sec-formaten).
+
+```{r}
+Ondertitels |>
+  count(
+    conditie,
+    niveau_B2
+  ) |>
+  pivot_wider(
+    names_from = niveau_B2,
+    values_from = n
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `count(conditie, niveau_B2)`: tel het aantal studenten per combinatie van conditie en niveau. Het resultaat heeft een kolom `n` met de tellingen.
+- `pivot_wider(...)`: zet de tabel in breed formaat.
+- `names_from = niveau_B2`: de categorieën van `niveau_B2` (nee, ja) worden kolomnamen.
+- `values_from = n`: de cellen worden gevuld met de tellingen uit de kolom `n`.
+:::
+
+Elk getal in de tabel heet een **celfrequentie**: 42 studenten in de Engelse conditie haalden B2, 38 niet. Tel je een rij op, dan krijg je een **rijtotaal** (80 studenten per conditie); tel je een kolom op, dan krijg je een **kolomtotaal** (168 studenten haalden B2 niet, 72 wel). Samen heten die totalen de **marginalen**.
+
+### Percentages: in welke richting?
+
+In de Engelse conditie haalden 42 studenten B2, in de Spaanse 17. Die getallen kan je hier rechtstreeks vergelijken, omdat elke conditie 80 studenten telt. Meestal zijn groepen niet even groot, en dan zeggen frequenties weinig. Daarom werk je met **percentages**.
+
+Maar welke percentages? Je kan op drie manieren percenteren: binnen elke rij, binnen elke kolom, of over de hele tabel. De regel is:
+
+> **Percenteer binnen de categorieën van de onafhankelijke variabele.**
+
+Onze vraag is of de conditie (X) een effect heeft op het niveau (Y). Dan wil je weten: *welk percentage van de studenten in elke conditie haalde B2?* Je percenteert dus binnen elke conditie, en vergelijkt die percentages daarna tussen de condities.
+
+```{r}
+Ondertitels |>
+  count(
+    conditie,
+    niveau_B2
+  ) |>
+  group_by(conditie) |>
+  mutate(
+    percentage = 100 * n / sum(n)
+  ) |>
+  ungroup()
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `group_by(conditie)`: de volgende stap gebeurt apart voor elke conditie.
+- `mutate(percentage = 100 * n / sum(n))`: deel elke telling door het totaal **van die conditie** (`sum(n)` binnen de groep), en vermenigvuldig met 100.
+- `ungroup()`: hef de groepering weer op, zodat ze latere stappen niet beïnvloedt.
+
+Het `group_by()` bepaalt dus de richting waarin je percenteert. Laat je het weg, dan deelt `sum(n)` door alle 240 studenten: dan percenteer je over de hele tabel.
+:::
+
+Wil je dat resultaat als kruistabel, dan voeg je weer `pivot_wider()` toe. Met `round()` rond je de percentages af op één decimaal.
+
+```{r}
+Ondertitels |>
+  count(
+    conditie,
+    niveau_B2
+  ) |>
+  group_by(conditie) |>
+  mutate(
+    percentage = round(100 * n / sum(n), 1)
+  ) |>
+  ungroup() |>
+  select(-n) |>
+  pivot_wider(
+    names_from = niveau_B2,
+    values_from = percentage
+  )
+```
+
+In de Engelse conditie haalde meer dan de helft (52.5%) niveau B2, in de Spaanse 21.2% en zonder ondertitels 16.2%. De percentages per rij tellen op tot 100. (17 / 80 is precies 21.25%; R rondt zo'n 5 op het einde af naar het even cijfer, vandaar 21.2.)
+
+::: {.callout-note icon=false}
+## Oefening 2.1
+
+a) Een onderzoeker wil weten of het geslacht een effect heeft op het halen van niveau B2. Ze zet `geslacht` in de rijen en `niveau_B2` in de kolommen. Percenteert ze per rij of per kolom?
+
+b) Een collega zet dezelfde variabelen net andersom: `niveau_B2` in de rijen en `geslacht` in de kolommen. Percenteert hij nu per rij of per kolom?
+
+c) Iemand percenteert per kolom in de tabel van conditie × niveau B2 (conditie in de rijen) en schrijft: "Van de studenten die B2 haalden, zat 58% in de Engelse conditie." Is die zin juist? Beantwoordt ze de onderzoeksvraag?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 2.1
+
+a) Geslacht is de onafhankelijke variabele en staat in de rijen: ze percenteert **per rij**.
+
+b) Nu staat geslacht in de kolommen: hij percenteert **per kolom**. De richting hangt dus niet af van rij of kolom, maar van waar de onafhankelijke variabele staat.
+
+c) De zin klopt: 42 van de 72 studenten met B2 zaten in de Engelse conditie, of 58%. Maar ze beantwoordt een andere vraag: *waar komen de studenten met B2 vandaan?* Dat percentage hangt ook af van hoe groot elke conditie is. De onderzoeksvraag (*heeft de conditie een effect?*) beantwoord je door per conditie te percenteren.
+:::
+
+### Een kruistabel in beeld
+
+Een gestapeld staafdiagram toont voor elke conditie de verdeling van het niveau. Met `position = "fill"` loopt elke staaf tot 100%: je vergelijkt dan percentages, net als in de tabel.
+
+```{r}
+#| fig-width: 5
+#| fig-height: 3.5
+#| label: fig-kruistabel
+#| fig-cap: "Percentage studenten dat niveau B2 haalde, per conditie"
+ggplot(
+  Ondertitels,
+  aes(
+    x = conditie,
+    fill = niveau_B2
+  )
+) +
+  geom_bar(
+    position = "fill"
+  ) +
+  scale_y_continuous(
+    labels = scales::percent
+  ) +
+  labs(
+    x = "Conditie",
+    y = "Percentage studenten",
+    fill = "Niveau B2"
+  )
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `aes(x = conditie, fill = niveau_B2)`: per conditie één staaf; de kleur (`fill`) volgt het niveau.
+- `geom_bar()`: telt zelf het aantal rijen per staaf en per kleur. Je hoeft vooraf niets te tellen.
+- `position = "fill"`: stapel de kleuren en rek elke staaf uit tot 1 (100%). Zonder dit argument zie je frequenties.
+- `scale_y_continuous(labels = scales::percent)`: toon de y-as als percentages (0.25 wordt 25%).
+:::
+
+## Van steekproef naar populatie
+
+In onze steekproef verschillen de percentages duidelijk. Maar is dat verschil groot genoeg om te besluiten dat er ook in de populatie een verband is? Net als bij de t-test (@sec-ttest) formuleren we twee hypothesen:
+
+- **H0**: er is in de populatie geen verband tussen conditie en niveau. In elke conditie haalt hetzelfde percentage studenten B2.
+- **H1**: er is in de populatie wel een verband. Het percentage verschilt tussen minstens twee condities.
+
+### Verwachte frequenties
+
+Stel dat H0 juist is. Welke kruistabel zouden we dan verwachten? Over alle studenten samen haalden 72 van de 240 studenten B2, of 30%. Als de conditie geen verschil maakt, verwachten we in elke conditie ook 30%: 0.30 × 80 = 24 studenten met B2. Dat noemen we de **verwachte frequentie**.
+
+$$
+E = \frac{\text{rijtotaal} \times \text{kolomtotaal}}{N}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** de verwachte frequentie in een cel is het aantal dat je zou verwachten *als er geen verband is*. Je vindt het door het rijtotaal te vermenigvuldigen met het kolomtotaal, en te delen door het totaal aantal respondenten.
+
+| Deel van de formule | Spreek uit | Betekenis |
+|---|---|---|
+| $E$ | "E" (van *expected*) | de verwachte frequentie in één cel |
+| rijtotaal | | het totaal van de rij waarin de cel staat |
+| kolomtotaal | | het totaal van de kolom waarin de cel staat |
+| $N$ | "grote N" | het totaal aantal respondenten in de tabel |
+
+**Stap voor stap, voor de cel Engels / ja.**
+
+1. Rijtotaal (alle studenten in de Engelse conditie): 80.
+2. Kolomtotaal (alle studenten die B2 haalden): 72.
+3. Vermenigvuldigen: 80 × 72 = 5760.
+4. Delen door het totaal: 5760 / 240 = 24.
+
+Merk op dat dit hetzelfde is als wat we hierboven deden: 72 / 240 = 30% van de 80 studenten.
+
+**Van formule naar code.**
+
+| In de formule | In de code |
+|---|---|
+| rijtotaal | `rijtotaal = sum(geobserveerd)` na `group_by(conditie)` |
+| kolomtotaal | `kolomtotaal = sum(geobserveerd)` na `group_by(niveau_B2)` |
+| $N$ | `sum(geobserveerd)` zonder groepering |
+| de breukstreep | `/` |
+:::
+
+```{r}
+verwacht <- Ondertitels |>
+  count(
+    conditie,
+    niveau_B2,
+    name = "geobserveerd"
+  ) |>
+  group_by(conditie) |>
+  mutate(
+    rijtotaal = sum(geobserveerd)
+  ) |>
+  group_by(niveau_B2) |>
+  mutate(
+    kolomtotaal = sum(geobserveerd)
+  ) |>
+  ungroup() |>
+  mutate(
+    verwacht = rijtotaal * kolomtotaal / sum(geobserveerd)
+  )
+
+verwacht
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `count(..., name = "geobserveerd")`: tel zoals voorheen, maar noem de kolom met tellingen `geobserveerd` in plaats van `n`.
+- `group_by(conditie)` + `mutate(rijtotaal = ...)`: tel per conditie alle studenten op, en zet dat totaal in elke rij van die conditie.
+- `group_by(niveau_B2)` + `mutate(kolomtotaal = ...)`: hetzelfde, nu per niveau. Een nieuwe `group_by()` vervangt de vorige groepering.
+- `ungroup()` + `mutate(verwacht = ...)`: zonder groepering is `sum(geobserveerd)` het totaal van de hele tabel (240). Dan pas je de formule toe.
+:::
+
+We verwachten 24 studenten met B2 in elke conditie, maar we observeerden er 42, 17 en 13. Hoe groter de verschillen tussen geobserveerde en verwachte frequenties, hoe minder aannemelijk H0.
+
+### De $\chi^2$-toets
+
+De **$\chi^2$-toets** (spreek uit: "chi-kwadraat", met een *ch* zoals in *chaos*) vat al die verschillen samen in één getal.
+
+$$
+\chi^2 = \sum \frac{(O - E)^2}{E}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** neem in elke cel het verschil tussen wat je zag en wat je verwachtte. Kwadrateer dat verschil, zodat negatieve en positieve verschillen elkaar niet opheffen. Deel door de verwachte frequentie, zodat een verschil van 10 zwaarder weegt in een cel waar je 20 verwachtte dan in een cel waar je 200 verwachtte. Tel dat op over alle cellen.
+
+| Deel van de formule | Spreek uit | Betekenis |
+|---|---|---|
+| $\chi^2$ | "chi-kwadraat" | de toetsingsgrootheid |
+| $\sum$ | "de som van" | tel op over alle cellen van de tabel |
+| $O$ | "O" (van *observed*) | de geobserveerde frequentie in een cel |
+| $E$ | "E" (van *expected*) | de verwachte frequentie in die cel |
+| $(O - E)^2$ | "O min E, in het kwadraat" | het verschil, vermenigvuldigd met zichzelf |
+
+**Stap voor stap.** Per cel:
+
+| Cel | $O$ | $E$ | $O - E$ | $(O - E)^2$ | $(O - E)^2 / E$ |
+|---|---|---|---|---|---|
+| Engels / nee | 38 | 56 | −18 | 324 | 5.786 |
+| Engels / ja | 42 | 24 | 18 | 324 | 13.500 |
+| Spaans / nee | 63 | 56 | 7 | 49 | 0.875 |
+| Spaans / ja | 17 | 24 | −7 | 49 | 2.042 |
+| Geen / nee | 67 | 56 | 11 | 121 | 2.161 |
+| Geen / ja | 13 | 24 | −11 | 121 | 5.042 |
+
+Tel de laatste kolom op: 5.786 + 13.500 + 0.875 + 2.042 + 2.161 + 5.042 = 29.41.
+
+De cel Engels / ja draagt het meest bij: daar wijkt de werkelijkheid het sterkst af van wat je onder H0 zou verwachten.
+
+**Van formule naar code.**
+
+| In de formule | In de code |
+|---|---|
+| $(O - E)^2 / E$ | `(geobserveerd - verwacht)^2 / verwacht` |
+| $\sum$ | `sum(...)` in `summarise()` |
+:::
+
+```{r}
+verwacht |>
+  summarise(
+    chi_kwadraat = sum((geobserveerd - verwacht)^2 / verwacht)
+  )
+```
+
+Is 29.41 veel? Dat beoordelen we met de **$\chi^2$-verdeling**: de verdeling van $\chi^2$-waarden die je zou vinden als H0 juist is. Net als de t-verdeling hangt die af van het aantal vrijheidsgraden. Bij een kruistabel is dat (aantal rijen − 1) × (aantal kolommen − 1), hier (3 − 1) × (2 − 1) = 2. Waarom dat zo is, lees je in @sec-uitdieping-df-chi.
+
+```{r}
+pchisq(
+  29.41,
+  df = 2,
+  lower.tail = FALSE
+)
+```
+
+`lower.tail = FALSE` vraagt de kans op een waarde *groter dan* 29.41. Die kans is kleiner dan 0.001. In tegenstelling tot de t-test kijken we maar naar één kant: $\chi^2$ kan niet negatief zijn, en enkel grote waarden spreken H0 tegen.
+
+In de praktijk laat je R het rekenwerk doen met `chisq.test()`. Die functie verwacht een kruistabel zoals `table()` die maakt. Geef je `table()` een dataset met twee kolommen, dan maakt die er een kruistabel van.
+
+```{r}
+kruistabel <- Ondertitels |>
+  select(
+    conditie,
+    niveau_B2
+  ) |>
+  table()
+
+kruistabel
+
+chisq.test(kruistabel)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code en de output
+
+- `select(conditie, niveau_B2)`: houd enkel de twee variabelen van de kruistabel over. De eerste komt in de rijen, de tweede in de kolommen.
+- `table()`: maak er een kruistabel met frequenties van.
+- `chisq.test(kruistabel)`: voer de $\chi^2$-toets uit op die tabel.
+
+In de output vind je de $\chi^2$-waarde (`X-squared`), de vrijheidsgraden (`df`) en de p-waarde. R schrijft $\chi^2$ als `X-squared`, omdat de Griekse letter $\chi$ op een gewone X lijkt.
+:::
+
+R vindt dezelfde $\chi^2$-waarde als wij: $\chi^2$(2) = 29.41, *p* < 0.001. We verwerpen H0: er is een verband tussen de conditie en het halen van niveau B2.
+
+### Een voorwaarde: genoeg verwachte frequenties
+
+De p-waarde van de $\chi^2$-toets is enkel betrouwbaar als de verwachte frequenties niet te klein zijn. De vuistregel: **elke verwachte frequentie is minstens 5**. Je vindt ze in het resultaat van `chisq.test()`, achter `$expected`.
+
+```{r}
+chisq.test(kruistabel)$expected
+```
+
+De kleinste verwachte frequentie is 24: geen probleem. Wat je doet als de voorwaarde niet opgaat, lees je in @sec-uitdieping-verwacht.
+
+### De effectgrootte: Cramér's *V*
+
+Een significante $\chi^2$-toets zegt dat er *een* verband is, niet hoe *sterk* het is. Net als de t-waarde wordt $\chi^2$ groter naarmate je meer respondenten hebt: verdubbel je alle celfrequenties, dan verdubbelt ook $\chi^2$, terwijl de percentages gelijk blijven. Daarom berekenen we een effectgrootte die niet van de steekproefgrootte afhangt: **Cramér's *V***.
+
+$$
+V = \sqrt{\frac{\chi^2}{N \times (k - 1)}}
+$$
+
+::: {.callout-tip icon=false}
+## Lees de formule
+
+**In woorden:** deel $\chi^2$ door het aantal respondenten, zodat de steekproefgrootte er niet meer in zit. Deel ook door het kleinste aantal categorieën min 1, zodat grote en kleine tabellen vergelijkbaar worden. Neem daar de wortel van.
+
+| Deel van de formule | Spreek uit | Betekenis |
+|---|---|---|
+| $\chi^2$ | "chi-kwadraat" | de uitkomst van de $\chi^2$-toets |
+| $N$ | "grote N" | het aantal respondenten |
+| $k$ | "k" | het aantal rijen of het aantal kolommen, **het kleinste van de twee** |
+| $\sqrt{\ldots}$ | "de wortel van" | neem de vierkantswortel |
+
+**Stap voor stap.**
+
+1. De tabel heeft 3 rijen en 2 kolommen. Het kleinste is 2, dus $k - 1 = 1$.
+2. Noemer: 240 × 1 = 240.
+3. Delen: 29.41 / 240 = 0.1225.
+4. Wortel: √0.1225 = 0.35.
+
+*V* ligt altijd tussen 0 (geen verband) en 1 (perfect verband). Als vuistregel geldt 0.10 als een klein, 0.30 als een middelmatig en 0.50 als een sterk verband. Bij tabellen met meer dan twee rijen én kolommen liggen die grenzen lager.
+
+**Van formule naar code.**
+
+| In de formule | In de code |
+|---|---|
+| $\chi^2$ | `toets$statistic` |
+| $N$ | `n_totaal <- sum(kruistabel)` |
+| $k$ | `k <- min(dim(kruistabel))`: het kleinste van het aantal rijen en kolommen |
+| $\sqrt{\ldots}$ | `sqrt(...)` |
+:::
+
+```{r}
+toets <- chisq.test(kruistabel)
+
+n_totaal <- sum(kruistabel)
+k <- min(dim(kruistabel))
+
+sqrt(
+  toets$statistic / (n_totaal * (k - 1))
+)
+```
+
+::: {.callout-note collapse="true" icon=false}
+## Lees de code
+
+- `toets <- chisq.test(kruistabel)`: bewaar het resultaat van de toets, zodat je er onderdelen uit kan halen.
+- `toets$statistic`: haal de $\chi^2$-waarde uit dat resultaat. Met `$` haal je een onderdeel uit een object.
+- `n_totaal <- sum(kruistabel)`: tel alle celfrequenties op; dat is *N*.
+- `k <- min(dim(kruistabel))`: `dim()` geeft het aantal rijen en kolommen (hier 3 en 2), `min()` neemt het kleinste.
+- Door *N* en *k* eerst een naam te geven, blijft de laatste regel kort en lijkt hij op de formule.
+
+R toont boven het resultaat het woord `X-squared`: dat is gewoon de naam die het getal uit `toets$statistic` meekreeg. Het getal zelf is Cramér's *V*.
+:::
+
+Cramér's *V* is 0.35: een middelmatig sterk verband.
+
+::: {.callout-tip icon=false}
+## Zo rapporteer je
+
+In de Engelse conditie haalde 52.5% van de studenten niveau B2, tegenover 21.2% in de Spaanse conditie en 16.2% zonder ondertitels. Er is een significant verband tussen de conditie en het halen van niveau B2, $\chi^2$(2, *N* = 240) = 29.41, *p* < 0.001, Cramér's *V* = 0.35.
+:::
+
+::: {.callout-note icon=false}
+## Oefening 2.2
+
+Gebruik `Ondertitels`.
+
+a) Is er een verband tussen de voorkennis (`voorkennis`) en het halen van niveau B2? Maak een kruistabel met percentages, voer een $\chi^2$-toets uit, en bereken Cramér's *V*.
+
+b) Is er een verband tussen het geslacht (`geslacht`) en het halen van niveau B2?
+
+Voeg bij beide toetsen het argument `correct = FALSE` toe aan `chisq.test()`. Waarom, lees je in @sec-uitdieping-yates.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 2.2
+
+**a) Voorkennis**
+
+```{r}
+Ondertitels |>
+  count(
+    voorkennis,
+    niveau_B2
+  ) |>
+  group_by(voorkennis) |>
+  mutate(
+    percentage = round(100 * n / sum(n), 1)
+  ) |>
+  ungroup() |>
+  select(-n) |>
+  pivot_wider(
+    names_from = niveau_B2,
+    values_from = percentage
+  )
+
+kruistabel_vk <- Ondertitels |>
+  select(
+    voorkennis,
+    niveau_B2
+  ) |>
+  table()
+
+toets_vk <- chisq.test(
+  kruistabel_vk,
+  correct = FALSE
+)
+
+toets_vk
+
+toets_vk$expected
+
+n_totaal <- sum(kruistabel_vk)
+k <- min(dim(kruistabel_vk))
+
+sqrt(
+  toets_vk$statistic / (n_totaal * (k - 1))
+)
+```
+
+Van de studenten met hoge voorkennis haalde 50.8% niveau B2, van de studenten met lage voorkennis 9.2%. Alle verwachte frequenties zijn groter dan 5. Het verband is significant en sterk, $\chi^2$(1, *N* = 240) = 49.60, *p* < 0.001, Cramér's *V* = 0.45.
+
+**b) Geslacht**
+
+```{r}
+kruistabel_gs <- Ondertitels |>
+  select(
+    geslacht,
+    niveau_B2
+  ) |>
+  table()
+
+kruistabel_gs
+
+toets_gs <- chisq.test(
+  kruistabel_gs,
+  correct = FALSE
+)
+
+toets_gs
+
+n_totaal <- sum(kruistabel_gs)
+k <- min(dim(kruistabel_gs))
+
+sqrt(
+  toets_gs$statistic / (n_totaal * (k - 1))
+)
+```
+
+Van de vrouwen haalde 27.2% (41 van 151) niveau B2, van de mannen 34.8% (31 van 89). Dat verschil is niet significant, $\chi^2$(1, *N* = 240) = 1.57, *p* = 0.210, Cramér's *V* = 0.08. We hebben geen evidentie voor een verband tussen geslacht en het halen van B2.
+:::
+
+## Stappenplan
+
+1. **Teken** de onderzoeksvraag: welke variabele is onafhankelijk, welke afhankelijk?
+2. **Maak de kruistabel** met frequenties (`count()` + `pivot_wider()`).
+3. **Percenteer binnen de categorieën van de onafhankelijke variabele** (`group_by(X)` + `mutate(percentage = 100 * n / sum(n))`), en vergelijk die percentages. Toon ze eventueel in een grafiek (`geom_bar(position = "fill")`).
+4. **Voer de $\chi^2$-toets uit**: `table()` + `chisq.test()`. Gebruik bij een 2 × 2-tabel `correct = FALSE`.
+5. **Controleer de verwachte frequenties** (`$expected`): zijn ze allemaal minstens 5?
+6. **Bereken Cramér's *V***.
+7. **Rapporteer** de percentages, $\chi^2$ met vrijheidsgraden en *N*, *p* en *V*.
+
+## In een andere context
+
+::: {.callout-note icon=false}
+## Oefening 2.3: veiligheid
+
+Een politiezone bevroeg 500 inwoners. Ze wil weten of de woonbuurt samenhangt met de kans om in het voorbije jaar slachtoffer te zijn geweest van fietsdiefstal. De onderzoekers geven enkel de tellingen door (fictieve gegevens):
+
+| Woonbuurt | Slachtoffer | Geen slachtoffer |
+|---|---|---|
+| centrum | 48 | 152 |
+| rand | 30 | 170 |
+| landelijk | 12 | 88 |
+
+Je hebt dus geen dataset met één rij per inwoner, maar enkel de tabel. Typ de tellingen in met `tribble()` en maak er een kruistabel van met `xtabs()`:
+
+```r
+diefstal <- tribble(
+  ~woonbuurt, ~slachtoffer, ~n,
+  "centrum",   "ja",         48,
+  "centrum",   "nee",       152,
+  "rand",      "ja",         30,
+  "rand",      "nee",       170,
+  "landelijk", "ja",         12,
+  "landelijk", "nee",        88
+) |>
+  mutate(
+    woonbuurt = factor(woonbuurt, levels = c("centrum", "rand", "landelijk"))
+  )
+
+kruistabel_diefstal <- xtabs(
+  n ~ woonbuurt + slachtoffer,
+  data = diefstal
+)
+```
+
+Volg vanaf daar het stappenplan. Wat besluit je?
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 2.3
+
+```{r}
+diefstal <- tribble(
+  ~woonbuurt, ~slachtoffer, ~n,
+  "centrum",   "ja",         48,
+  "centrum",   "nee",       152,
+  "rand",      "ja",         30,
+  "rand",      "nee",       170,
+  "landelijk", "ja",         12,
+  "landelijk", "nee",        88
+) |>
+  mutate(
+    woonbuurt = factor(woonbuurt, levels = c("centrum", "rand", "landelijk"))
+  )
+
+diefstal |>
+  group_by(woonbuurt) |>
+  mutate(
+    percentage = round(100 * n / sum(n), 1)
+  ) |>
+  ungroup()
+
+kruistabel_diefstal <- xtabs(
+  n ~ woonbuurt + slachtoffer,
+  data = diefstal
+)
+
+toets_diefstal <- chisq.test(kruistabel_diefstal)
+
+toets_diefstal
+
+toets_diefstal$expected
+
+n_totaal <- sum(kruistabel_diefstal)
+k <- min(dim(kruistabel_diefstal))
+
+sqrt(
+  toets_diefstal$statistic / (n_totaal * (k - 1))
+)
+```
+
+Omdat de dataset al tellingen bevat, gebruiken we `group_by()` + `mutate()` meteen, zonder `count()`. `xtabs(n ~ woonbuurt + slachtoffer)` maakt een kruistabel waarin de cellen de waarden uit `n` krijgen.
+
+In het centrum werd 24.0% van de inwoners slachtoffer van fietsdiefstal, in de rand 15.0% en op het platteland 12.0%. Alle verwachte frequenties zijn groter dan 5 (de kleinste is 18). Het verband is significant maar zwak, $\chi^2$(2, *N* = 500) = 8.54, *p* = 0.014, Cramér's *V* = 0.13.
+
+Let op met causale taal: de woonbuurt werd niet willekeurig toegewezen. Er kunnen andere verschillen tussen de buurten meespelen, zoals hoeveel mensen er een fiets hebben.
+:::
+
+## Code lezen
+
+::: {.callout-note icon=false}
+## Oefening 2.4: voorspel
+
+Voorspel, zonder de code uit te voeren: hoeveel rijen heeft het resultaat, en waarom zijn de percentages anders dan in de tabel in dit hoofdstuk?
+
+```r
+Ondertitels |>
+  count(
+    conditie,
+    niveau_B2
+  ) |>
+  group_by(niveau_B2) |>
+  mutate(
+    percentage = 100 * n / sum(n)
+  )
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 2.4
+
+Het resultaat heeft zes rijen: één per combinatie van conditie en niveau. Maar er wordt gegroepeerd per **niveau**, niet per conditie. De percentages tellen dus op tot 100 binnen "ja" en binnen "nee". Je leest: *van de studenten die B2 haalden, zat 58.3% in de Engelse conditie*. Dat is percenteren in de verkeerde richting voor onze onderzoeksvraag (zie oefening 2.1c).
+
+```{r}
+Ondertitels |>
+  count(
+    conditie,
+    niveau_B2
+  ) |>
+  group_by(niveau_B2) |>
+  mutate(
+    percentage = 100 * n / sum(n)
+  )
+```
+:::
+
+::: {.callout-note icon=false}
+## Oefening 2.5: zoek de fout
+
+Deze code moet per conditie het percentage studenten geven dat B2 haalde. De code werkt zonder foutmelding, maar de percentages zijn veel te klein. Waar zit de fout?
+
+```r
+Ondertitels |>
+  count(
+    conditie,
+    niveau_B2
+  ) |>
+  mutate(
+    percentage = 100 * n / sum(n)
+  ) |>
+  filter(niveau_B2 == "ja")
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 2.5
+
+Er ontbreekt `group_by(conditie)` vóór `mutate()`. Nu deelt `sum(n)` door alle 240 studenten, en krijg je bijvoorbeeld 42 / 240 = 17.5% voor de Engelse conditie, in plaats van 42 / 80 = 52.5%. Zo percenteer je over de hele tabel. Ook hier helpt enkel lezen: R ziet geen fout.
+:::
+
+## Werken met AI
+
+::: {.callout-note icon=false}
+## Oefening 2.6: laat AI de code schrijven, en controleer ze
+
+1. Geef een AI-assistent naar keuze deze prompt:
+
+```text
+Ik werk in R met de tidyverse. Mijn dataset heet Ondertitels en bevat
+onder meer de factor voorkennis (laag, hoog) en de factor niveau_B2
+(nee, ja). Ik wil weten of de voorkennis een effect heeft op het halen
+van niveau B2.
+Schrijf code die:
+1. een kruistabel maakt met de juiste percentages;
+2. een chi-kwadraattoets uitvoert;
+3. Cramér's V berekent.
+Zet elke functie en elk argument op een eigen regel, en gebruik de
+native pipe |>. Gebruik geen andere packages dan de tidyverse.
+```
+
+2. Controleer de code met deze vragen:
+    - Percenteert de code binnen de categorieën van `voorkennis`? Zoek het `group_by()` (of het argument `margin` als de AI `prop.table()` gebruikt).
+    - Gebruikt de AI toch een ander package (bijvoorbeeld `janitor` of `rcompanion`)? Is dat geïnstalleerd op jouw pc?
+    - Staat `correct = FALSE` in de $\chi^2$-toets? Wat verandert er als je het weglaat?
+    - Klopt de formule voor Cramér's *V*: deelt ze door *N* × (*k* − 1)?
+3. Voer de code uit en vergelijk met respons 2.2a.
+:::
+
+::: {.callout-tip collapse="true"}
+## Respons 2.6
+
+AI-assistenten schrijven vaak `prop.table(table(...))` zonder `margin`-argument: dan percenteer je over de hele tabel, zoals in oefening 2.5. Met `margin = 1` percenteer je per rij, met `margin = 2` per kolom. Een andere veelvoorkomende fout is een Cramér's *V* zonder wortel, of met *k* het *grootste* in plaats van het kleinste aantal categorieën. Voor deze 2 × 2-tabel maakt dat laatste geen verschil, voor een 3 × 2-tabel wel.
+
+Laat de AI ook uitleggen waarom ze een bepaald package kiest. Code die werkt op de pc van de AI, werkt niet noodzakelijk op de jouwe.
+:::
+
+::: {.content-visible when-format="html"}
+::: callout-tip
+## Verder oefenen
+
+- [Online oefeningen kruistabellen](https://statb-2026-2027.netlify.app/Zelftest_kruistabellen.html): interactieve oefeningen in je browser.
+- [Code lezen](https://statb-2026-2027.netlify.app/Extra/Code_lezen.html): meer over code regel per regel lezen.
+:::
+:::
+
+## Uitdiepingen {#sec-uitdiepingen-kruistabellen}
+
+Deze uitdiepingen heb je niet nodig om de rest van het hoofdstuk te volgen. Ze zijn er voor wie wil begrijpen *waarom* iets zo berekend wordt.
+
+### Vrijheidsgraden in een kruistabel {#sec-uitdieping-df-chi}
+
+In @sec-uitdieping-df zagen we dat vrijheidsgraden tellen hoeveel getallen "vrij" kunnen variëren, als je bepaalde totalen al kent. Bij een kruistabel ken je de marginalen: de rij- en kolomtotalen.
+
+Neem onze 3 × 2-tabel. In elke rij is het totaal 80. Vul je in de rij Engels het aantal "ja" in (42), dan ligt het aantal "nee" vast: 80 − 42 = 38. Per rij is er dus maar één vrij getal. Bovendien is het kolomtotaal van "ja" gekend (72). Vul je "ja" in voor Engels (42) en Spaans (17), dan ligt "ja" voor Geen vast: 72 − 42 − 17 = 13. Van de zes cellen kan je er dus maar twee vrij kiezen: alle andere volgen uit de marginalen.
+
+Dat is precies (aantal rijen − 1) × (aantal kolommen − 1) = (3 − 1) × (2 − 1) = 2.
+
+### Te kleine verwachte frequenties {#sec-uitdieping-verwacht}
+
+De $\chi^2$-verdeling is een benadering. Ze werkt goed als de verwachte frequenties groot genoeg zijn, en minder goed als ze klein zijn: de p-waarde kan dan te optimistisch uitvallen. Daarom de vuistregel van minstens 5.
+
+Wat als die voorwaarde niet opgaat?
+
+- **Voeg categorieën samen**, als dat inhoudelijk zinvol is. Zo kan je "landelijk" en "rand" samennemen als "buiten het centrum". Met `fct_collapse()` gaat dat eenvoudig.
+- **Gebruik Fishers exacte toets**: `fisher.test(kruistabel)`. Die berekent de p-waarde exact, zonder benadering. Bij grote tabellen kan dat lang duren.
+
+```{r}
+fisher.test(kruistabel_gs)
+```
+
+Voor het verband tussen geslacht en niveau B2 geeft Fishers toets *p* = 0.244, vergelijkbaar met de $\chi^2$-toets (*p* = 0.210). Bij grote verwachte frequenties liggen beide dicht bij elkaar.
+
+### De continuïteitscorrectie van Yates {#sec-uitdieping-yates}
+
+Bij een 2 × 2-tabel past `chisq.test()` standaard een correctie toe: de **continuïteitscorrectie van Yates**. Ze trekt in elke cel 0.5 af van |O − E| voor je kwadrateert. Daardoor wordt $\chi^2$ wat kleiner en de toets wat strenger.
+
+De correctie werd bedacht in een tijd zonder computers, om de $\chi^2$-verdeling beter te laten aansluiten bij kleine tabellen. Vandaag vinden veel statistici ze overbodig en te streng: wie twijfelt over kleine frequenties, gebruikt beter Fishers exacte toets. In dit boek gebruiken we daarom `correct = FALSE`, zodat je $\chi^2$ zelf kan narekenen met de formule. Zie je in een output `with Yates' continuity correction`, dan weet je dat de correctie toegepast is.
+
+```{r}
+chisq.test(kruistabel_vk)
+```
+
+Met correctie is $\chi^2$ voor de voorkennis 47.64 in plaats van 49.60. De conclusie verandert niet.
+
+## Functies in dit hoofdstuk
+
+| Functie | Package | Doel |
+|---|---|---|
+| `count()` | tidyverse (dplyr) | het aantal rijen per combinatie van categorieën tellen |
+| `pivot_wider()` | tidyverse (tidyr) | een lange tabel omzetten naar een kruistabel |
+| `group_by()` + `mutate()` | tidyverse (dplyr) | percentages berekenen binnen elke groep |
+| `round()` | basis-R | afronden |
+| `geom_bar(position = "fill")` | tidyverse (ggplot2) | gestapeld staafdiagram met percentages |
+| `tribble()` | tidyverse (tibble) | een kleine tabel intypen, rij per rij |
+| `table()` | basis-R | kruistabel van twee kolommen |
+| `xtabs(n ~ a + b, data = )` | basis-R | kruistabel uit een tabel met tellingen |
+| `chisq.test()` | basis-R | $\chi^2$-toets; `$expected` geeft de verwachte frequenties |
+| `pchisq()` | basis-R | kans in de $\chi^2$-verdeling |
+| `fisher.test()` | basis-R | exacte toets bij kleine verwachte frequenties |
